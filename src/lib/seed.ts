@@ -1,28 +1,39 @@
+import MANIFEST from "./art-manifest.json";
 import type { Profile, RoomArt } from "./types";
 
-// Measured by scripts/process-room.mjs (transparent PNG size + slab anchors).
+// Each brand's building (logo on the roof) and the Tribe Center, from scripts/optimize-sprites.mjs.
+const SPRITES = MANIFEST as Record<string, RoomArt>;
+const SLUGS = ["srmedia", "virivox", "tommyyipxyz", "breezedeploy", "vital", "colateral", "dollarvibeclub", "b2g-pomodoro", "hey-quad", "yiplabs", "vestige", "novafront"];
 export const ART: Record<string, RoomArt> = {
-  plaza: { url: "/rooms/plaza.webp?v=5", w: 915, h: 664, left: 0, right: 914, cornerY: 321 },
-  tommyyipxyz: { url: "/rooms/tommyyipxyz.webp?v=3", w: 934, h: 846, left: 0, right: 933, cornerY: 487 },
-  breezedeploy: { url: "/rooms/breezedeploy.webp?v=4", w: 911, h: 730, left: 0, right: 910, cornerY: 338 },
-  vital: { url: "/rooms/vital.webp?v=3", w: 936, h: 848, left: 0, right: 936, cornerY: 487 },
-  colateral: { url: "/rooms/colateral.webp?v=3", w: 933, h: 845, left: 0, right: 933, cornerY: 485 },
-  dollarvibeclub: { url: "/rooms/dollarvibeclub.webp?v=3", w: 930, h: 846, left: 0, right: 930, cornerY: 540 },
-  "b2g-pomodoro": { url: "/rooms/b2g-pomodoro.webp?v=3", w: 936, h: 846, left: 0, right: 936, cornerY: 495 },
-  "hey-quad": { url: "/rooms/hey-quad.webp?v=3", w: 934, h: 858, left: 0, right: 933, cornerY: 500 },
-  yiplabs: { url: "/rooms/yiplabs.webp?v=3", w: 935, h: 846, left: 0, right: 935, cornerY: 540 },
-  vestige: { url: "/rooms/vestige.webp?v=3", w: 935, h: 845, left: 0, right: 934, cornerY: 483 },
-  novafront: { url: "/rooms/novafront.webp?v=3", w: 935, h: 845, left: 0, right: 935, cornerY: 488 },
+  plaza: SPRITES.plaza,
+  ...Object.fromEntries(SLUGS.map((s) => [s, SPRITES[`b-${s}`]])),
 };
 
-type SeedRoom = { slug: string; gx: number; gy: number; votes: number; profile: Profile };
+/** since: the seed version that first added the room (scripts add it once to an existing database). */
+type SeedRoom = { slug: string; gx: number; gy: number; votes: number; since?: number; profile: Profile };
 
-// Layout follows the brief's square map: 8 rooms share an edge with the 2×2 plaza
-// (cells 0..1 × 0..1), YipLabs.be joins the lower edge, Vestige sits above
-// breezedeploy and VITAL.
+// v11: the twelve campuses stand on six mirrored pairs of lots around the Tribe Center; open plots ring the outside.
+// Each brand stands on its own campus (scripts/make-lots.mjs BRAND_LOTS; the plate is painted around them).
+// nothing hidden behind the Tribe Center.
 export const SEED_ROOMS: SeedRoom[] = [
   {
-    slug: "breezedeploy", gx: -1, gy: 0, votes: 14,
+    slug: "srmedia", gx: 7, gy: -1, votes: 6, since: 8,
+    profile: {
+      name: "SR Media", category: "Video ads", tagline: "Video ads for product brands, without a shoot.",
+      story: "SR Media scripts, produces and edits video ads for DTC product brands, vertical and wide, with no shoot needed. Creative only: they make the ads, you run the campaigns.",
+      ctaLabel: "See the work", ctaUrl: "https://srmedia.studio", accent: "#f2bd2c",
+    },
+  },
+  {
+    slug: "virivox", gx: -1, gy: 7, votes: 5, since: 8,
+    profile: {
+      name: "ViriVox", category: "Productivity", tagline: "Private voice-to-text that runs on your own computer.",
+      story: "Dictate anywhere with Whisper AI running 100% on your machine: free, no cloud, no account and no subscription. Windows, with macOS and Linux in beta.",
+      ctaLabel: "Try ViriVox", ctaUrl: "https://virivox.net", accent: "#f05a24",
+    },
+  },
+  {
+    slug: "breezedeploy", gx: 1, gy: 5, votes: 14,
     profile: {
       name: "breezedeploy", category: "Developer tools", tagline: "Deploy a web app from a chat command.",
       story: "Tell your AI assistant “deploy this” and breezedeploy uploads the folder, builds it and hands back a live HTTPS link. No Dockerfile, no cold starts, managed Postgres when you need it.",
@@ -32,7 +43,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "colateral", gx: -1, gy: 1, votes: 9,
+    slug: "colateral", gx: 0, gy: -4, votes: 9,
     profile: {
       name: "CoLateral", category: "AI tools", tagline: "A shared canvas for AI-built tools.",
       story: "A project can end up scattered across notes, files and chats. CoLateral brings them onto one canvas, and its founder builds it live on YouTube, where viewers suggest what to tackle next.",
@@ -42,7 +53,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "vital", gx: 0, gy: -1, votes: 6,
+    slug: "vital", gx: 7, gy: 4, votes: 6,
     profile: {
       name: "VITAL", category: "Health & fitness", tagline: "Track workouts, food and water together.",
       story: "One simple log for training, meals and hydration, so you can see how they affect each other instead of juggling three apps.",
@@ -50,7 +61,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "novafront", gx: 1, gy: -1, votes: 4,
+    slug: "novafront", gx: -3, gy: -6, votes: 4,
     profile: {
       name: "NovaFront", category: "Freelance services", tagline: "Portfolio sites and bookings for freelancers.",
       story: "A polished portfolio and a booking calendar in one place, so clients can see your work and book you without the email ping-pong.",
@@ -58,7 +69,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "dollarvibeclub", gx: 2, gy: 0, votes: 18,
+    slug: "dollarvibeclub", gx: -3, gy: 4, votes: 18,
     profile: {
       name: "DollarVibeClub", category: "Community", tagline: "A virtual square for the Vibe Club community.",
       story: "The home of the Vibe Club: builders hang out, join hackathons and side quests, and earn DVC coins together.",
@@ -66,7 +77,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "b2g-pomodoro", gx: 2, gy: 1, votes: 7,
+    slug: "b2g-pomodoro", gx: 5, gy: 1, votes: 7,
     profile: {
       name: "B2G Pomodoro", category: "Productivity", tagline: "A focus timer set in painted scenery.",
       story: "Work in calm 25-minute sprints with a beautiful scene in the background instead of a ticking clock in your face.",
@@ -74,7 +85,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "tommyyipxyz", gx: 1, gy: 2, votes: 21,
+    slug: "tommyyipxyz", gx: 4, gy: -3, votes: 21,
     profile: {
       name: "TOMMYYIPXYZ", category: "YouTube creator", tagline: "YouTube channel for people building with AI.",
       story: "Watch a build from first prompt to working app, including the fixes that short tutorials skip.",
@@ -82,12 +93,13 @@ export const SEED_ROOMS: SeedRoom[] = [
       ctaLabel: "Watch the channel", ctaUrl: "https://youtube.com/@TOMMYYIPXYZ", accent: "#ff3355", billboard: "/brands/tommyyipxyz/board.webp?v=3", onAir: true,
       featured: [
         { title: "Live build replays", description: "Watch a build from scratch.", url: "https://youtube.com/@TOMMYYIPXYZ" },
+        { title: "tommyyipxyz.com", description: "Daily stream recaps and the road to $1M.", url: "https://tommyyipxyz.com" },
         { title: "DollarVibeClub", description: "Meet the builder community.", url: "https://dollarvibeclub.com" },
       ],
     },
   },
   {
-    slug: "hey-quad", gx: 0, gy: 2, votes: 5,
+    slug: "hey-quad", gx: -6, gy: -3, votes: 5,
     profile: {
       name: "Hey Quad", category: "Business phones", tagline: "Business phones with an AI receptionist.",
       story: "Never miss a call: an AI receptionist answers, books and routes callers for your business around the clock.",
@@ -95,7 +107,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "yiplabs", gx: 2, gy: 2, votes: 3,
+    slug: "yiplabs", gx: 4, gy: 7, votes: 3,
     profile: {
       name: "YipLabs.be", category: "Web agency", tagline: "Hunter builds custom WordPress websites.",
       story: "Custom WordPress sites, designed and built by Hunter for businesses that want something better than a template.",
@@ -103,7 +115,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "vestige", gx: -1, gy: -1, votes: 8,
+    slug: "vestige", gx: -4, gy: 0, votes: 8,
     profile: {
       name: "Vestige", category: "Education", tagline: "Read or hear stories of history and myth.",
       story: "Short, beautifully told stories from history and mythology that you can read or listen to wherever you are.",

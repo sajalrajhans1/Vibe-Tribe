@@ -43,3 +43,7 @@ next-env.d.ts
 # local
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
+
+# raw Skycastle renders and cutouts (hundreds of MB); the shipped art is in public/, the log in design/ASSETS.md
+/design/raw3/
+/design/cut3/

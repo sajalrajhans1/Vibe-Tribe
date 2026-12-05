@@ -1,0 +1,321 @@
+{
+  "plaza": {
+    "url": "/sprites/plaza-1280.webp?v=fa7ccfe4",
+    "base": "/sprites/plaza",
+    "widths": [
+      640,
+      960,
+      1280
+    ],
+    "v": "fa7ccfe4",
+    "w": 1648,
+    "h": 1990,
+    "left": 3,
+    "right": 1645,
+    "cornerY": 1387,
+    "topY": 1277,
+    "sy": 0.917,
+    "fill": 0.98,
+    "src": "b051ad6e134e",
+    "plinth": 149
+  },
+  "plot-c": {
+    "url": "/sprites/plot-c-480.webp?v=a719b1df",
+    "base": "/sprites/plot-c",
+    "widths": [
+      320,
+      480
+    ],
+    "v": "a719b1df",
+    "w": 872,
+    "h": 539,
+    "left": 2,
+    "right": 869,
+    "cornerY": 268,
+    "topY": 250,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "c873b0edd14a",
+    "plinth": 40
+  },
+  "site-a": {
+    "url": "/sprites/site-a-720.webp?v=81f46c34",
+    "base": "/sprites/site-a",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "81f46c34",
+    "w": 1740,
+    "h": 1492,
+    "left": 2,
+    "right": 1737,
+    "cornerY": 954,
+    "topY": 914,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "c1c7883353f8",
+    "plinth": 82
+  },
+  "site-b": {
+    "url": "/sprites/site-b-720.webp?v=8de5650b",
+    "base": "/sprites/site-b",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "8de5650b",
+    "w": 1740,
+    "h": 1432,
+    "left": 2,
+    "right": 1737,
+    "cornerY": 894,
+    "topY": 854,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "1cf505381bac",
+    "plinth": 83
+  },
+  "b-breezedeploy": {
+    "url": "/sprites/b-breezedeploy-720.webp?v=7d4314c2",
+    "base": "/sprites/b-breezedeploy",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "7d4314c2",
+    "w": 1949,
+    "h": 1830,
+    "left": 2,
+    "right": 1946,
+    "cornerY": 1231,
+    "topY": 1185,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "6b40b4e5dc3a",
+    "plinth": 93
+  },
+  "b-colateral": {
+    "url": "/sprites/b-colateral-720.webp?v=0d5a3dab",
+    "base": "/sprites/b-colateral",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "0d5a3dab",
+    "w": 1740,
+    "h": 1756,
+    "left": 2,
+    "right": 1737,
+    "cornerY": 1218,
+    "topY": 1177,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "b7ebfd918fcc",
+    "plinth": 83
+  },
+  "b-vital": {
+    "url": "/sprites/b-vital-720.webp?v=92b707c7",
+    "base": "/sprites/b-vital",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "92b707c7",
+    "w": 2000,
+    "h": 1671,
+    "left": 2,
+    "right": 1997,
+    "cornerY": 1038,
+    "topY": 1007,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "da9b4eee1efa",
+    "plinth": 80
+  },
+  "b-novafront": {
+    "url": "/sprites/b-novafront-720.webp?v=aec66d50",
+    "base": "/sprites/b-novafront",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "aec66d50",
+    "w": 1741,
+    "h": 1708,
+    "left": 2,
+    "right": 1738,
+    "cornerY": 1151,
+    "topY": 1111,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "2e10e5a6c6f5",
+    "plinth": 82
+  },
+  "b-dollarvibeclub": {
+    "url": "/sprites/b-dollarvibeclub-720.webp?v=4d3687b2",
+    "base": "/sprites/b-dollarvibeclub",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "4d3687b2",
+    "w": 1740,
+    "h": 1736,
+    "left": 2,
+    "right": 1737,
+    "cornerY": 1198,
+    "topY": 1158,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "e80d851b6894",
+    "plinth": 82
+  },
+  "b-b2g-pomodoro": {
+    "url": "/sprites/b-b2g-pomodoro-720.webp?v=156797d8",
+    "base": "/sprites/b-b2g-pomodoro",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "156797d8",
+    "w": 1741,
+    "h": 1412,
+    "left": 2,
+    "right": 1737,
+    "cornerY": 873,
+    "topY": 832,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "0ee543794336",
+    "plinth": 83
+  },
+  "b-tommyyipxyz": {
+    "url": "/sprites/b-tommyyipxyz-720.webp?v=0c80eff3",
+    "base": "/sprites/b-tommyyipxyz",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "0c80eff3",
+    "w": 1741,
+    "h": 1631,
+    "left": 2,
+    "right": 1738,
+    "cornerY": 1093,
+    "topY": 1052,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "084c909adf25",
+    "plinth": 83
+  },
+  "b-hey-quad": {
+    "url": "/sprites/b-hey-quad-720.webp?v=dd436fd0",
+    "base": "/sprites/b-hey-quad",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "dd436fd0",
+    "w": 1848,
+    "h": 1708,
+    "left": 3,
+    "right": 1844,
+    "cornerY": 1119,
+    "topY": 1084,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "3a1d17306f4a",
+    "plinth": 79
+  },
+  "b-yiplabs": {
+    "url": "/sprites/b-yiplabs-720.webp?v=2d23de24",
+    "base": "/sprites/b-yiplabs",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "2d23de24",
+    "w": 1741,
+    "h": 1400,
+    "left": 2,
+    "right": 1737,
+    "cornerY": 861,
+    "topY": 820,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "73eae03ea159",
+    "plinth": 83
+  },
+  "b-vestige": {
+    "url": "/sprites/b-vestige-720.webp?v=06c272ab",
+    "base": "/sprites/b-vestige",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "06c272ab",
+    "w": 1756,
+    "h": 1717,
+    "left": 2,
+    "right": 1753,
+    "cornerY": 1165,
+    "topY": 1124,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "d5cce6acf534",
+    "plinth": 83
+  },
+  "b-srmedia": {
+    "url": "/sprites/b-srmedia-720.webp?v=c203db1b",
+    "base": "/sprites/b-srmedia",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "c203db1b",
+    "w": 1740,
+    "h": 1410,
+    "left": 2,
+    "right": 1737,
+    "cornerY": 871,
+    "topY": 831,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "739e180c69a6",
+    "plinth": 82
+  },
+  "b-virivox": {
+    "url": "/sprites/b-virivox-720.webp?v=1e401fca",
+    "base": "/sprites/b-virivox",
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "v": "1e401fca",
+    "w": 1740,
+    "h": 1465,
+    "left": 2,
+    "right": 1737,
+    "cornerY": 927,
+    "topY": 886,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "b7192ba3331b",
+    "plinth": 83
+  }
+}

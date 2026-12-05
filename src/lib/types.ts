@@ -5,6 +5,16 @@ export type RoomArt = {
   left: number; // slab left/right extreme x in png pixels
   right: number;
   cornerY: number; // y of the slab's left/right corners in png pixels
+  topY?: number; // y of the top surface's left/right corners (plots and podiums), in png pixels
+  // v2 sprites (scripts/optimize-sprites.mjs): files are `${base}-${width}.{avif,webp}?v=${v}`
+  base?: string;
+  widths?: number[];
+  v?: string;
+  sy?: number; // vertical scale that puts the art's footprint on the 2:1 grid
+  fill?: number; // footprint width relative to the cell(s)
+  mainframe?: { x: number; y: number }; // mainframe screen, in art pixels
+  interior?: string; // base path of the interior cutaway
+  plinth?: number; // height of the plinth face, in art pixels (vote slabs)
 };
 
 export type Profile = {
@@ -29,6 +39,7 @@ export type Profile = {
 };
 
 export type RoomStatus = "draft" | "pending" | "approved" | "rejected";
+export type DraftSource = "mcp" | "api" | "pdf" | "upload";
 
 export type Room = {
   id: string;
@@ -40,6 +51,9 @@ export type Room = {
   live: { profile: Profile; art: RoomArt } | null; // last approved version (what visitors see)
   draft: { profile: Profile; art: RoomArt; source: string; submittedAt: string } | null;
   reviewNote: string | null;
+  // when each of the four routes last touched the draft (a real authenticated call, never a click)
+  routes?: Partial<Record<DraftSource, string>>;
+  revisions?: { source: DraftSource; at: string }[];
   votes: number; // net votes
   createdAt: string;
   approvedAt: string | null;

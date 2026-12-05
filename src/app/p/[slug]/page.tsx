@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import World from "@/components/World";
+import World from "@/components/world/World";
 import { loadWorld } from "@/lib/world";
 
 export const dynamic = "force-dynamic";

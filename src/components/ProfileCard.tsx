@@ -36,8 +36,8 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
       setMyVote(next);
       onVoted(d.votes);
       const after = towerLevels(d.votes);
-      if (after > before) onToast(`${p.name}'s tower just grew to ${after + 1} tiles!`);
-      else if (after < before) onToast(`${p.name}'s tower dropped to ${after + 1} tiles`);
+      if (after > before) onToast(`${p.name} just grew! Now size ${after} of 6`);
+      else if (after < before) onToast(after ? `${p.name} shrank to size ${after} of 6` : `${p.name} is back to its starting size`);
     } finally {
       setBusy(false);
     }
@@ -86,7 +86,7 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
             <span className={styles.count}>{votes} net</span>
             <button className={`${styles.vote} ${myVote === -1 ? styles.onDown : ""}`} onClick={() => vote(-1)} aria-pressed={myVote === -1}>↓ Downvote</button>
           </div>
-          <span className={styles.tower}>Tower {levels + 1} tile{levels ? "s" : ""} high · {toNext} vote{toNext === 1 ? "" : "s"} to grow</span>
+          <span className={styles.tower}>{levels ? `Grown ${levels} of 6 times` : "Starting size"} · {levels >= 6 ? "as big as it gets" : `${toNext} vote${toNext === 1 ? "" : "s"} to grow`}</span>
         </div>
 
         <nav className={styles.tabs}>

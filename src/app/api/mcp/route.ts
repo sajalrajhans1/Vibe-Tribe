@@ -1,0 +1,139 @@
+// MCP server (docs/world-v2-plan.md 11.4): stateless Streamable HTTP with plain JSON responses, Bearer API keys.
+// Every tool works on the caller's private draft and creates it if missing (source: mcp).
+import { ArtError, pngFrom, processRoomPng } from "@/lib/art";
+import { userFromBearer, type User } from "@/lib/auth";
+import { brief, draftView, myRoom, ProfileInput, submitDraft, touchDraft } from "@/lib/drafts";
+import { HOW_TO_KEY, origin } from "@/lib/http";
+
+const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+
+type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> };
+
+const str = (description: string) => ({ type: "string", description });
+const TOOLS = [
+  {
+    name: "get_room_brief",
+    description: "Everything needed to build this member's Vibe Tribe room: the template image URL, camera and light, art rules, the profile questions and a ready prompt for an image model. Creates the private draft if missing.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "save_profile",
+    description: "Save profile fields to the member's private draft. Send only the fields you have; ask the member the questions from get_room_brief first.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: str("Product or brand name"), tagline: str("One line: what it does"), story: str("Why it was built and where it is going"),
+        category: str("e.g. Developer tools"), audience: str("Who it is for"), problem: str("The problem it solves"), price: str("What it costs"),
+        location: str("Country"), stat: str('A dated user or sales count, e.g. "1,200 users on 5 Dec 2026"'), contact: str("How to get in touch"),
+        ctaLabel: str("Main button label"), ctaUrl: str("Main button link (https://…)"), accent: str("Brand colour, hex like #3ee08a"),
+        featured: { type: "array", maxItems: 6, items: { type: "object", properties: { title: str("Title"), description: str("One line"), url: str("Link") }, required: ["title"] } },
+      },
+    },
+  },
+  {
+    name: "upload_room_art",
+    description: "Upload the room's building as a transparent PNG built on the template (512-4096 px a side, at most 8 MB, at least 25% transparent, clear corners and edges). Send png_base64 or an https url.",
+    inputSchema: { type: "object", properties: { png_base64: str("The PNG file, base64-encoded"), url: str("An https URL of the PNG") } },
+  },
+  {
+    name: "submit_for_review",
+    description: "Submit the draft for admin review. It needs at least a tagline and a story. Visitors keep seeing the last approved version until an admin approves this one.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "get_status",
+    description: "The draft's status (draft, pending, approved or sent back with a note) and which routes have touched it.",
+    inputSchema: { type: "object", properties: {} },
+  },
+];
+
+const text = (data: unknown, isError = false) => ({ content: [{ type: "text", text: typeof data === "string" ? data : JSON.stringify(data, null, 2) }], ...(isError ? { isError: true } : {}) });
+
+async function callTool(u: User, name: string, args: Record<string, unknown>, req: Request) {
+  switch (name) {
+    case "get_room_brief": {
+      const r = await touchDraft(u, "mcp");
+      return text(brief(origin(req), u, r));
+    }
+    case "save_profile": {
+      const p = ProfileInput.safeParse(args);
+      if (!p.success) return text({ error: "Some fields are invalid", issues: p.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) }, true);
+      return text({ saved: Object.keys(p.data), ...draftView(await touchDraft(u, "mcp", { profile: p.data })) });
+    }
+    case "upload_room_art": {
+      try {
+        const { art, warnings } = await processRoomPng(await pngFrom(args as { png_base64?: string; url?: string }));
+        return text({ ...draftView(await touchDraft(u, "mcp", { art })), warnings });
+      } catch (e) {
+        if (e instanceof ArtError) return text({ error: e.message }, true);
+        throw e;
+      }
+    }
+    case "submit_for_review": {
+      await touchDraft(u, "mcp");
+      const out = await submitDraft(u);
+      return "error" in out ? text({ error: out.error }, true) : text({ submitted: true, ...draftView(out.room) });
+    }
+    case "get_status": {
+      const r = (await myRoom(u)) ?? (await touchDraft(u, "mcp"));
+      return text(draftView(r));
+    }
+  }
+  return null;
+}
+
+const reply = (id: Rpc["id"], result: unknown) => ({ jsonrpc: "2.0", id: id ?? null, result });
+const error = (id: Rpc["id"], code: number, message: string) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
+
+async function handle(msg: Rpc, u: User, req: Request) {
+  const isNote = msg.id === undefined;
+  switch (msg.method) {
+    case "initialize": {
+      const asked = String(msg.params?.protocolVersion ?? "");
+      return reply(msg.id, {
+        protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: "vibe-tribe", title: "Vibe Tribe", version: "1.0.0" },
+        instructions: "Builds the member's room in the Vibe Tribe city. Start with get_room_brief, ask the member its questions, save_profile, make the building on the template and upload_room_art, then submit_for_review.",
+      });
+    }
+    case "ping":
+      return reply(msg.id, {});
+    case "tools/list":
+      return reply(msg.id, { tools: TOOLS });
+    case "tools/call": {
+      const name = String(msg.params?.name ?? "");
+      const out = await callTool(u, name, (msg.params?.arguments as Record<string, unknown>) ?? {}, req);
+      return out ? reply(msg.id, out) : error(msg.id, -32602, `Unknown tool: ${name}`);
+    }
+    default:
+      return isNote ? null : error(msg.id, -32601, `Method not found: ${msg.method}`);
+  }
+}
+
+export async function POST(req: Request) {
+  let body: Rpc | Rpc[];
+  try {
+    body = await req.json();
+  } catch {
+    return Response.json(error(null, -32700, "Parse error"), { status: 400 });
+  }
+  const u = await userFromBearer(req);
+  if (!u || !u.listingPaidAt) {
+    const why = u ? "List your room first: finish step 2 on /join ($10, test mode)." : `Missing or invalid API key. ${HOW_TO_KEY}`;
+    const id = Array.isArray(body) ? null : body?.id;
+    return Response.json(error(id, -32001, why), { status: 401 });
+  }
+  const msgs = Array.isArray(body) ? body : [body];
+  const out = (await Promise.all(msgs.map((m) => handle(m, u, req)))).filter(Boolean);
+  if (!out.length) return new Response(null, { status: 202 });
+  return Response.json(Array.isArray(body) ? out : out[0], { headers: { "cache-control": "no-store" } });
+}
+
+// stateless: no SSE stream to resume, no session to delete
+export async function GET() {
+  return new Response("Method Not Allowed", { status: 405, headers: { allow: "POST" } });
+}
+export async function DELETE() {
+  return new Response("Method Not Allowed", { status: 405, headers: { allow: "POST" } });
+}

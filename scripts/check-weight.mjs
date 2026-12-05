@@ -1,16 +1,25 @@
-// Weight budget: the site must stay light. Runs before every build and fails it if
-// anything in public/ is too big. Fix by resizing/compressing (scripts/optimize-art.mjs),
-// never by raising the limits casually.
+// Weight budget v2: the site must stay light. Runs before every build and fails it when art grows.
+// Fix by resizing/compressing (scripts/optimize-sprites.mjs), never by raising the limits casually.
+//
+// Every sprite ships in a few widths, each as AVIF and WebP, and a browser loads one of each at most,
+// so the folder total says little. Instead this bounds what a first view can load (images and the font):
+//   desktop: the world base and every detail tile, every sprite at its largest width, outer city, logos, font
+//   phone:   the world base (at a phone's home zoom the L0 plate is sharp enough, so no detail tiles), every
+//            sprite at its middle width, outer city, logos, font
+// v5 (5 Dec 2026): the plate is cut to the camera bounds at 0.57 px per world unit, so its tiles weigh more.
 import fs from "fs";
 import path from "path";
 
-const FILE_MAX = 120 * 1024; // any single public file
-const TOTAL_MAX = 1.5 * 1024 * 1024; // everything in public/
-const BANNED = /\.(png|jpe?g|gif|bmp|tiff?|mp4|mov|wav)$/i; // ship WebP/SVG/AVIF instead
+const KB = 1024;
+const FILE_MAX = 120 * KB; // any single public file
+const DESKTOP_MAX = 1100 * KB;
+const PHONE_MAX = 750 * KB;
+const FONT = 48 * KB; // Inter, latin subset, one variable file
+const BANNED = /\.(png|jpe?g|gif|bmp|tiff?|mp4|mov|wav)$/i; // ship WebP/AVIF/SVG instead
 const ALLOW = new Set(["favicon.ico"]);
 
-let total = 0;
 const problems = [];
+let total = 0;
 (function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
@@ -18,14 +27,40 @@ const problems = [];
     const size = fs.statSync(p).size;
     total += size;
     if (ALLOW.has(e.name)) continue;
-    if (size > FILE_MAX) problems.push(`${p} is ${Math.round(size / 1024)}KB (max ${FILE_MAX / 1024}KB)`);
-    if (BANNED.test(e.name)) problems.push(`${p} uses a heavy format; convert it to .webp`);
+    if (size > FILE_MAX) problems.push(`${p} is ${Math.round(size / KB)}KB (max ${FILE_MAX / KB}KB)`);
+    if (BANNED.test(e.name)) problems.push(`${p} uses a heavy format; convert it to .webp or .avif`);
   }
 })("public");
-if (total > TOTAL_MAX) problems.push(`public/ totals ${Math.round(total / 1024)}KB (max ${TOTAL_MAX / 1024}KB)`);
+
+const size = (f) => (fs.existsSync(f) ? fs.statSync(f).size : 0);
+const manifest = JSON.parse(fs.readFileSync("src/lib/art-manifest.json", "utf8"));
+const tiles = fs.existsSync("public/world/l1") ? fs.readdirSync("public/world/l1").filter((f) => f.endsWith(".avif")) : [];
+const l0 = size("public/world/l0.avif");
+const base = l0 + tiles.reduce((a, f) => a + size(`public/world/l1/${f}`), 0);
+const marks = fs.existsSync("public/brands")
+  ? fs.readdirSync("public/brands").reduce((a, d) => a + size(`public/brands/${d}/mark.webp`), 0)
+  : 0;
+let big = 0, mid = 0;
+for (const [id, a] of Object.entries(manifest)) {
+  if (!a.base || !a.widths?.length) continue;
+  const file = (w) => `public${a.base}-${w}.avif`;
+  const largest = a.widths[a.widths.length - 1], middle = a.widths[Math.min(1, a.widths.length - 1)];
+  if (!fs.existsSync(file(largest))) problems.push(`${id}: ${file(largest)} is missing (run node scripts/optimize-sprites.mjs)`);
+  big += size(file(largest));
+  mid += size(file(middle));
+}
+// v7: the outer city under the plate loads on every view (no cloud atlas or water glints any more)
+const motion = size("public/world/outer-0.avif") + size("public/world/outer-1.avif");
+const desktop = base + big + marks + motion + FONT;
+const phone = l0 + mid + marks + motion + FONT;
+if (desktop > DESKTOP_MAX) problems.push(`desktop first view can reach ${Math.round(desktop / KB)}KB (max ${DESKTOP_MAX / KB}KB)`);
+if (phone > PHONE_MAX) problems.push(`phone first view can reach ${Math.round(phone / KB)}KB (max ${PHONE_MAX / KB}KB)`);
 
 if (problems.length) {
   console.error("Weight budget failed:\n  " + problems.join("\n  "));
   process.exit(1);
 }
-console.log(`Weight budget ok: public/ is ${Math.round(total / 1024)}KB`);
+console.log(
+  `Weight budget ok: first view at most ${Math.round(desktop / KB)}KB desktop / ${Math.round(phone / KB)}KB phone ` +
+    `(budgets ${DESKTOP_MAX / KB}/${PHONE_MAX / KB}KB); every file under ${FILE_MAX / KB}KB; public/ holds ${Math.round(total / KB)}KB in all sizes`,
+);

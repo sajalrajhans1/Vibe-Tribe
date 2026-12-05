@@ -1,4 +1,4 @@
-import World from "@/components/World";
+import World from "@/components/world/World";
 import { loadWorld } from "@/lib/world";
 
 export const dynamic = "force-dynamic";

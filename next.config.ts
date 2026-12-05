@@ -5,12 +5,14 @@ const longCache = [{ key: "Cache-Control", value: "public, max-age=31536000, imm
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // lets a phone on the same Wi-Fi load the dev server (http://192.168.29.62:3000)
+  allowedDevOrigins: ["192.168.29.62"],
   compress: true,
   async headers() {
     return [
-      { source: "/rooms/:path*", headers: longCache },
       { source: "/brands/:path*", headers: longCache },
-      { source: "/scenery/:path*", headers: longCache },
+      { source: "/world/:path*", headers: longCache },
+      { source: "/sprites/:path*", headers: longCache },
     ];
   },
 };
