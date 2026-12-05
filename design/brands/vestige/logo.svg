@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Vestige</title>
+  <rect width="128" height="128" rx="22" fill="#070806"/>
+  <circle cx="64" cy="64" r="49" fill="none" stroke="#C18A36" stroke-width="3"/>
+  <circle cx="64" cy="64" r="41" fill="none" stroke="#C18A36" stroke-width="1" stroke-dasharray="2 5" opacity="0.65"/>
+  <path d="M37 34h14l13 52 14-52h14L73 96H55L37 34Z" fill="#EADCC5"/>
+  <path d="M64 18v12M99 64h19" fill="none" stroke="#D6A44D" stroke-width="2" stroke-linecap="round"/>
+  <path d="m64 12 3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6Z" fill="#D6A44D"/>
+  <circle cx="64" cy="91" r="3.5" fill="#070806" stroke="#D6A44D" stroke-width="1.5"/>
+</svg>

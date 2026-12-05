@@ -2,17 +2,17 @@ import type { Profile, RoomArt } from "./types";
 
 // Measured by scripts/process-room.mjs (transparent PNG size + slab anchors).
 export const ART: Record<string, RoomArt> = {
-  plaza: { url: "/rooms/plaza.png", w: 1001, h: 905, left: 0, right: 1000, cornerY: 439 },
-  tommyyipxyz: { url: "/rooms/tommyyipxyz.png", w: 971, h: 728, left: 0, right: 970, cornerY: 396 },
-  breezedeploy: { url: "/rooms/breezedeploy.png", w: 969, h: 682, left: 0, right: 968, cornerY: 350 },
-  vital: { url: "/rooms/vital.png", w: 920, h: 644, left: 0, right: 919, cornerY: 304 },
-  colateral: { url: "/rooms/colateral.png", w: 933, h: 761, left: 0, right: 932, cornerY: 402 },
-  dollarvibeclub: { url: "/rooms/dollarvibeclub.png", w: 980, h: 784, left: 0, right: 979, cornerY: 434 },
-  "b2g-pomodoro": { url: "/rooms/b2g-pomodoro.png", w: 998, h: 717, left: 0, right: 997, cornerY: 372 },
-  "hey-quad": { url: "/rooms/hey-quad.png", w: 990, h: 798, left: 0, right: 990, cornerY: 489 },
-  yiplabs: { url: "/rooms/yiplabs.png", w: 987, h: 790, left: 0, right: 987, cornerY: 452 },
-  vestige: { url: "/rooms/vestige.png", w: 977, h: 705, left: 0, right: 976, cornerY: 371 },
-  novafront: { url: "/rooms/novafront.png", w: 1001, h: 664, left: 0, right: 1000, cornerY: 302 },
+  plaza: { url: "/rooms/plaza.png?v=2", w: 968, h: 857, left: 0, right: 967, cornerY: 468 },
+  tommyyipxyz: { url: "/rooms/tommyyipxyz.png?v=2", w: 934, h: 846, left: 0, right: 933, cornerY: 487 },
+  breezedeploy: { url: "/rooms/breezedeploy.png?v=2", w: 912, h: 730, left: 0, right: 911, cornerY: 338 },
+  vital: { url: "/rooms/vital.png?v=2", w: 936, h: 848, left: 0, right: 936, cornerY: 487 },
+  colateral: { url: "/rooms/colateral.png?v=2", w: 933, h: 845, left: 0, right: 933, cornerY: 485 },
+  dollarvibeclub: { url: "/rooms/dollarvibeclub.png?v=2", w: 930, h: 846, left: 0, right: 930, cornerY: 540 },
+  "b2g-pomodoro": { url: "/rooms/b2g-pomodoro.png?v=2", w: 936, h: 846, left: 0, right: 936, cornerY: 495 },
+  "hey-quad": { url: "/rooms/hey-quad.png?v=2", w: 934, h: 858, left: 0, right: 933, cornerY: 500 },
+  yiplabs: { url: "/rooms/yiplabs.png?v=2", w: 935, h: 846, left: 0, right: 935, cornerY: 540 },
+  vestige: { url: "/rooms/vestige.png?v=2", w: 935, h: 845, left: 0, right: 934, cornerY: 483 },
+  novafront: { url: "/rooms/novafront.png?v=2", w: 935, h: 845, left: 0, right: 935, cornerY: 488 },
 };
 
 type SeedRoom = { slug: string; gx: number; gy: number; votes: number; profile: Profile };
@@ -27,7 +27,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       name: "breezedeploy", category: "Developer tools", tagline: "Deploy a web app from a chat command.",
       story: "Tell your AI assistant “deploy this” and breezedeploy uploads the folder, builds it and hands back a live HTTPS link. No Dockerfile, no cold starts, managed Postgres when you need it.",
       location: "Belgium", audience: "Builders shipping with AI agents", problem: "Getting from a working prototype to a live URL takes too many steps.",
-      price: "From €9 / month", ctaLabel: "Deploy an app", ctaUrl: "https://breezedeploy.dev", accent: "#59c3c3",
+      price: "From €9 / month", ctaLabel: "Deploy an app", ctaUrl: "https://breezedeploy.dev", accent: "#0fb5ae", billboard: "/brands/breezedeploy/board.jpg",
       featured: [{ title: "Official DVC hackathon host", description: "Every hacker today deploys on breezedeploy.", url: "https://breezedeploy.dev/hackathon/" }],
     },
   },
@@ -37,7 +37,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       name: "CoLateral", category: "AI tools", tagline: "A shared canvas for AI-built tools.",
       story: "A project can end up scattered across notes, files and chats. CoLateral brings them onto one canvas, and its founder builds it live on YouTube, where viewers suggest what to tackle next.",
       owner: "Nic Vandewetering", location: "Ontario, Canada", price: "CA$139 one-time license", stat: "10 licenses sold as of 3 Dec 2026",
-      ctaLabel: "Explore the tools", ctaUrl: "https://colateralai.com", accent: "#8fb8ff",
+      ctaLabel: "Explore the tools", ctaUrl: "https://colateralai.com", accent: "#2f8cff", billboard: "/brands/colateral/board.jpg",
       featured: [{ title: "Watch a build with Nic", description: "Follow a feature from idea to demo." }],
     },
   },
@@ -46,7 +46,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     profile: {
       name: "VITAL", category: "Health & fitness", tagline: "Track workouts, food and water together.",
       story: "One simple log for training, meals and hydration, so you can see how they affect each other instead of juggling three apps.",
-      ctaLabel: "Try VITAL", ctaUrl: "https://vital-web-sigma.vercel.app", accent: "#e07a5f",
+      ctaLabel: "Try VITAL", ctaUrl: "https://vital-web-sigma.vercel.app", accent: "#e0553a", billboard: "/brands/vital/board.jpg",
     },
   },
   {
@@ -54,7 +54,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     profile: {
       name: "NovaFront", category: "Freelance services", tagline: "Portfolio sites and bookings for freelancers.",
       story: "A polished portfolio and a booking calendar in one place, so clients can see your work and book you without the email ping-pong.",
-      ctaLabel: "See NovaFront", ctaUrl: "https://novafront.cc", accent: "#c9a7ff",
+      ctaLabel: "See NovaFront", ctaUrl: "https://novafront.cc", accent: "#365cf5", billboard: "/brands/novafront/board.jpg",
     },
   },
   {
@@ -62,7 +62,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     profile: {
       name: "DollarVibeClub", category: "Community", tagline: "A virtual square for the Vibe Club community.",
       story: "The home of the Vibe Club: builders hang out, join hackathons and side quests, and earn DVC coins together.",
-      ctaLabel: "Visit the club", ctaUrl: "https://dollarvibeclub.com", accent: "#f2c06b",
+      ctaLabel: "Visit the club", ctaUrl: "https://dollarvibeclub.com", accent: "#d9b25f", billboard: "/brands/dollarvibeclub/board.jpg",
     },
   },
   {
@@ -70,7 +70,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     profile: {
       name: "B2G Pomodoro", category: "Productivity", tagline: "A focus timer set in painted scenery.",
       story: "Work in calm 25-minute sprints with a beautiful scene in the background instead of a ticking clock in your face.",
-      ctaLabel: "Start focusing", ctaUrl: "https://b2gpomodoro.me", accent: "#f4a7b9",
+      ctaLabel: "Start focusing", ctaUrl: "https://b2gpomodoro.me", accent: "#f2b84b", billboard: "/brands/b2g-pomodoro/board.jpg",
     },
   },
   {
@@ -79,7 +79,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       name: "TOMMYYIPXYZ", category: "YouTube creator", tagline: "YouTube channel for people building with AI.",
       story: "Watch a build from first prompt to working app, including the fixes that short tutorials skip.",
       owner: "Tommy", location: "Belgium", stat: "305K YouTube subscribers on 3 Dec 2026",
-      ctaLabel: "Watch the channel", ctaUrl: "https://youtube.com/@TOMMYYIPXYZ", accent: "#ff5a5a", onAir: true,
+      ctaLabel: "Watch the channel", ctaUrl: "https://youtube.com/@TOMMYYIPXYZ", accent: "#ff3355", billboard: "/brands/tommyyipxyz/board.jpg", onAir: true,
       featured: [
         { title: "Live build replays", description: "Watch a build from scratch.", url: "https://youtube.com/@TOMMYYIPXYZ" },
         { title: "DollarVibeClub", description: "Meet the builder community.", url: "https://dollarvibeclub.com" },
@@ -91,7 +91,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     profile: {
       name: "Hey Quad", category: "Business phones", tagline: "Business phones with an AI receptionist.",
       story: "Never miss a call: an AI receptionist answers, books and routes callers for your business around the clock.",
-      ctaLabel: "Meet the receptionist", ctaUrl: "https://heyquad.com", accent: "#7bd389",
+      ctaLabel: "Meet the receptionist", ctaUrl: "https://heyquad.com", accent: "#b9f34b", billboard: "/brands/hey-quad/board.jpg",
     },
   },
   {
@@ -99,7 +99,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     profile: {
       name: "YipLabs.be", category: "Web agency", tagline: "Hunter builds custom WordPress websites.",
       story: "Custom WordPress sites, designed and built by Hunter for businesses that want something better than a template.",
-      owner: "Hunter", location: "Belgium", ctaLabel: "Get a website", ctaUrl: "https://yiplabs.be", accent: "#6fa8dc",
+      owner: "Hunter", location: "Belgium", ctaLabel: "Get a website", ctaUrl: "https://yiplabs.be", accent: "#0f9b7a", billboard: "/brands/yiplabs/board.jpg",
     },
   },
   {
@@ -107,7 +107,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     profile: {
       name: "Vestige", category: "Education", tagline: "Read or hear stories of history and myth.",
       story: "Short, beautifully told stories from history and mythology that you can read or listen to wherever you are.",
-      ctaLabel: "Start a story", ctaUrl: "https://learnvestige.app", accent: "#d8c39a",
+      ctaLabel: "Start a story", ctaUrl: "https://learnvestige.app", accent: "#c18a36", billboard: "/brands/vestige/board.jpg",
     },
   },
 ];

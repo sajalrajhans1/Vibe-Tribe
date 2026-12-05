@@ -10,21 +10,31 @@ const NEW_FOR_MS = 1000 * 60 * 60 * 24 * 3; // "new arrival" badge for 3 days
 export const PLAZA_CELLS = [[0, 0], [1, 0], [0, 1], [1, 1]] as const;
 export const isPlaza = (x: number, y: number) => (x === 0 || x === 1) && (y === 0 || y === 1);
 
+// Bump when the demo rooms' art or profiles change; existing seed rooms are refreshed in place (votes kept).
+const SEED_VERSION = 2;
+
 let seeding: Promise<void> | null = null;
 async function ensureSeed() {
   seeding ??= (async () => {
     const existing = await all<Room & { id: string }>(ROOMS);
-    if (existing.length) return;
+    const meta = await get<{ id: string; version: number }>("meta", "seed");
+    if (existing.length && meta?.version === SEED_VERSION) return;
     const now = Date.now();
     for (const [i, s] of SEED_ROOMS.entries()) {
-      const at = new Date(now - (SEED_ROOMS.length - i) * 3600_000 * 20).toISOString();
+      const prev = existing.find((r) => r.slug === s.slug && !r.ownerId);
+      if (existing.length && !prev) continue; // never re-add a demo room an admin removed
+      const at = prev?.createdAt ?? new Date(now - (SEED_ROOMS.length - i) * 3600_000 * 20).toISOString();
       await put(ROOMS, {
-        id: randomUUID(), slug: s.slug, ownerId: null, gx: s.gx, gy: s.gy, status: "approved",
+        id: prev?.id ?? randomUUID(), slug: s.slug, ownerId: null, gx: s.gx, gy: s.gy, status: "approved",
         live: { profile: s.profile, art: ART[s.slug] }, draft: null, reviewNote: null,
-        votes: s.votes, createdAt: at, approvedAt: at,
+        votes: prev?.votes ?? s.votes, createdAt: at, approvedAt: prev?.approvedAt ?? at,
       } satisfies Room);
     }
-  })();
+    await put("meta", { id: "seed", version: SEED_VERSION });
+  })().catch((e) => {
+    seeding = null;
+    throw e;
+  });
   return seeding;
 }
 

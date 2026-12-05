@@ -2,15 +2,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PublicRoom, RoomArt } from "@/lib/types";
-import { cellCenter, placeArt, TILE_W, TILE_H, LEVEL_H, towerLevels } from "@/lib/iso";
+import { cellCenter, cellCorners, diamond, placeArt, PLAZA_FILL, TILE_W, TILE_H, LEVEL_H, towerLevels } from "@/lib/iso";
 import ProfileCard from "./ProfileCard";
 import styles from "./World.module.css";
 
 type Cam = { x: number; y: number; z: number };
 type Placed = PublicRoom & { box: ReturnType<typeof placeArt>; cx: number; cy: number; levels: number; order: number };
 
-const PLAZA_ART: RoomArt = { url: "/rooms/plaza.png", w: 1001, h: 905, left: 0, right: 1000, cornerY: 439 };
+const PLAZA_ART: RoomArt = { url: "/rooms/plaza.png?v=2", w: 968, h: 857, left: 0, right: 967, cornerY: 468 };
 const MIN_Z = 0.25;
+
+/** Dark or white text, whichever reads better on the given hex colour. */
+function inkOn(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return l > 0.6 ? "#0d1418" : "#ffffff";
+}
 const MAX_Z = 2.4;
 
 // Alpha masks so hover/click only hit the visible building, not the transparent PNG box.
@@ -59,8 +66,31 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
 
   const plaza = useMemo(() => {
     const c = cellCenter(0.5, 0.5);
-    return { c, box: placeArt(PLAZA_ART, c.x, c.y, 2) };
+    return { c, box: placeArt(PLAZA_ART, c.x, c.y, 2, PLAZA_FILL) };
   }, []);
+
+  // road network: every occupied cell is a block surrounded by street; shared edges get a lane marking
+  const ground = useMemo(() => {
+    const rooms = placed.map((p) => [p.gx, p.gy] as [number, number]);
+    const cells: [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1], ...rooms];
+    const has = new Set(cells.map(([x, y]) => `${x},${y}`));
+    const plaza = (x: number, y: number) => (x === 0 || x === 1) && (y === 0 || y === 1);
+    const lanes: number[][] = [];
+    for (const [x, y] of cells) {
+      const k = cellCorners(x, y);
+      if (has.has(`${x + 1},${y}`) && !(plaza(x, y) && plaza(x + 1, y))) lanes.push([k.right.x, k.right.y, k.bottom.x, k.bottom.y]);
+      if (has.has(`${x},${y + 1}`) && !(plaza(x, y) && plaza(x, y + 1))) lanes.push([k.left.x, k.left.y, k.bottom.x, k.bottom.y]);
+    }
+    // street trees on the side corners of each block's sidewalk
+    const trees: number[][] = [];
+    for (const [x, y] of rooms) {
+      const c = cellCenter(x, y);
+      trees.push([c.x - (TILE_W / 2) * 0.86, c.y + 4], [c.x + (TILE_W / 2) * 0.86, c.y + 4]);
+    }
+    const pc = cellCenter(0.5, 0.5);
+    trees.push([pc.x - TILE_W * 0.9, pc.y + 6], [pc.x + TILE_W * 0.9, pc.y + 6]);
+    return { cells, rooms, lanes, trees: trees.sort((a, b) => a[1] - b[1]) };
+  }, [placed]);
 
   useEffect(() => {
     placed.forEach((p) => loadMask(p.art.url));
@@ -275,22 +305,36 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
         onWheel={onWheel}
       >
         <div className={styles.world} style={{ transform: world, ["--iz" as string]: Math.min(2.2, 1 / cam.z) }}>
-          {/* ground plots: dashed outlines where the next rooms can join */}
-          <svg className={styles.ground} viewBox="-3000 -2000 6000 4400" style={{ left: -3000, top: -2000, width: 6000, height: 4400 }}>
-            {openCells.map(([x, y]) => {
-              const c = cellCenter(x, y);
-              const w = (TILE_W / 2) * 0.9;
-              const h = (TILE_H / 2) * 0.9;
-              return (
-                <polygon key={`${x},${y}`} className={styles.plot} points={`${c.x},${c.y - h} ${c.x + w},${c.y} ${c.x},${c.y + h} ${c.x - w},${c.y}`} />
-              );
-            })}
+          {/* ground: roads between blocks, sidewalks, street trees, and dashed plots where the next rooms can join */}
+          <svg className={styles.ground} viewBox="-4000 -2400 8000 5600" style={{ left: -4000, top: -2400, width: 8000, height: 5600 }}>
+            <defs>
+              <radialGradient id="vt-tree" cx="35%" cy="30%" r="75%">
+                <stop offset="0" stopColor="#8fb36a" /><stop offset=".6" stopColor="#4f7d3c" /><stop offset="1" stopColor="#2f5228" />
+              </radialGradient>
+            </defs>
+            {openCells.map(([x, y]) => (
+              <g key={`o${x},${y}`}>
+                <polygon className={styles.lawn} points={diamond(x, y, 1, 0.98)} />
+                <polygon className={styles.plot} points={diamond(x, y, 1, 0.74)} />
+              </g>
+            ))}
+            {ground.cells.map(([x, y]) => <polygon key={`r${x},${y}`} className={styles.road} points={diamond(x, y, 1, 1.0)} />)}
+            {ground.lanes.map((l, i) => <line key={`l${i}`} className={styles.lane} x1={l[0]} y1={l[1]} x2={l[2]} y2={l[3]} />)}
+            <polygon className={styles.walk} points={diamond(0, 0, 2, 0.93)} />
+            {ground.rooms.map(([x, y]) => <polygon key={`w${x},${y}`} className={styles.walk} points={diamond(x, y, 1, 0.83)} />)}
+            {ground.trees.map((t, i) => (
+              <g key={`t${i}`} transform={`translate(${t[0]} ${t[1]})`}>
+                <ellipse cx="9" cy="5" rx="17" ry="8" fill="rgba(20,30,25,.22)" />
+                <rect x="-1.5" y="-12" width="3" height="14" fill="#5a4636" />
+                <circle cy="-20" r="13" fill="url(#vt-tree)" />
+              </g>
+            ))}
           </svg>
 
           {/* the plaza: 2×2 landmark at the centre */}
           <img className={styles.art} src={PLAZA_ART.url} alt="Tribe Center plaza" draggable={false}
             style={{ left: plaza.box.left, top: plaza.box.top, width: plaza.box.width, height: plaza.box.height, zIndex: 3 }} />
-          <div className={styles.plazaLabel} style={{ left: plaza.c.x, top: plaza.c.y + TILE_H * 0.62 }}>Tribe Center</div>
+          <div className={styles.plazaLabel} style={{ left: plaza.c.x, top: plaza.c.y + TILE_H * 0.78, zIndex: 200 }}>Tribe Center</div>
 
           {placed.map((p) => {
             const lifted = hover === p.slug || focus === p.slug;
@@ -307,10 +351,28 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
                     <polyline points="-50,0 0,25 50,0" fill="none" stroke={accent} strokeOpacity=".7" strokeWidth=".8" />
                   </svg>
                 ))}
+                {p.profile.billboard && (() => {
+                  // roadside billboard on the block's back-left edge, skewed onto the isometric plane
+                  const bw = TILE_W * 0.26;
+                  const bh = bw * 0.68;
+                  const gx = p.cx - TILE_W * 0.2;
+                  const gy = p.cy - TILE_H * 0.2 - p.levels * LEVEL_H;
+                  const by = Math.min(gy - 40, p.box.top + p.box.height * 0.34);
+                  return (
+                    <div className={styles.billboard} style={{ left: gx - bw / 2, top: by - bh, width: bw, height: gy - by + bh }}>
+                      <i className={styles.pole} style={{ left: bw * 0.22 }} />
+                      <i className={styles.pole} style={{ left: bw * 0.74 }} />
+                      <div className={styles.board} style={{ height: bh }}>
+                        <span className={styles.boardHead} style={{ color: inkOn(accent) }}>{p.profile.name}</span>
+                        <img src={p.profile.billboard} alt="" draggable={false} />
+                      </div>
+                    </div>
+                  );
+                })()}
                 <img className={styles.art} src={p.art.url} alt={p.profile.name} draggable={false}
                   style={{ left: p.box.left, top: p.box.top, width: p.box.width, height: p.box.height }} />
                 {p.profile.onAir && (
-                  <div className={styles.onAir} style={{ left: p.cx - 20, top: p.box.top + p.box.height * 0.08 }}>ON AIR</div>
+                  <div className={styles.onAir} style={{ left: p.cx + TILE_W * 0.2, top: p.box.top + p.box.height * 0.3 }}>ON AIR</div>
                 )}
                 {p.isNew && <div className={styles.newBadge} style={{ left: p.cx, top: p.box.top - 6 }}>NEW</div>}
                 {/* the room's "mainframe": click to open the full profile */}

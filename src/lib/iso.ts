@@ -5,7 +5,8 @@ export const TILE_W = 360;
 export const TILE_H = 180;
 export const LEVEL_H = 34; // height of one extra "tower" slab
 export const VOTES_PER_LEVEL = 10;
-const FILL = 0.94; // slab width relative to the cell, leaves a small street between blocks
+export const FILL = 0.74; // slab width relative to the cell; the rest is sidewalk + road
+export const PLAZA_FILL = 0.96; // Tribe Center uses almost its whole 2x2 footprint
 
 /** World position of the centre of cell (gx, gy). */
 export function cellCenter(gx: number, gy: number) {
@@ -15,8 +16,8 @@ export function cellCenter(gx: number, gy: number) {
 }
 
 /** Where to draw a room image so its slab sits on the diamond at (x, y). `cells` = 2 for the plaza. */
-export function placeArt(art: RoomArt, x: number, y: number, cells = 1) {
-  const s = (TILE_W * cells * FILL) / Math.max(1, art.right - art.left);
+export function placeArt(art: RoomArt, x: number, y: number, cells = 1, fill = FILL) {
+  const s = (TILE_W * cells * fill) / Math.max(1, art.right - art.left);
   return {
     scale: s,
     left: x - ((art.left + art.right) / 2) * s,
@@ -28,4 +29,23 @@ export function placeArt(art: RoomArt, x: number, y: number, cells = 1) {
 
 export function towerLevels(votes: number) {
   return Math.max(0, Math.min(6, Math.floor(Math.max(0, votes) / VOTES_PER_LEVEL)));
+}
+
+/** Diamond polygon points for a cells-by-cells block starting at (gx, gy), shrunk by k. */
+export function diamond(gx: number, gy: number, cells = 1, k = 1) {
+  const c = cellCenter(gx + (cells - 1) / 2, gy + (cells - 1) / 2);
+  const w = (TILE_W / 2) * cells * k;
+  const h = (TILE_H / 2) * cells * k;
+  return `${c.x},${c.y - h} ${c.x + w},${c.y} ${c.x},${c.y + h} ${c.x - w},${c.y}`;
+}
+
+/** World-space corners of cell (gx, gy): top, right, bottom, left. */
+export function cellCorners(gx: number, gy: number) {
+  const c = cellCenter(gx, gy);
+  return {
+    top: { x: c.x, y: c.y - TILE_H / 2 },
+    right: { x: c.x + TILE_W / 2, y: c.y },
+    bottom: { x: c.x, y: c.y + TILE_H / 2 },
+    left: { x: c.x - TILE_W / 2, y: c.y },
+  };
 }

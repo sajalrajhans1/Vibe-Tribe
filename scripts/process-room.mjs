@@ -5,7 +5,10 @@
 import sharp from "sharp";
 
 const [, , input, output, lightArg] = process.argv;
-const LIGHT = Number(lightArg || 168); // pale pixels brighter than this count as background
+// Pass "green" instead of a number for renders made on a chroma-key green background
+// (use it for white or very pale buildings that a white background would swallow).
+const GREEN = lightArg === "green";
+const LIGHT = GREEN ? 999 : Number(lightArg || 168); // pale pixels brighter than this count as background
 if (!input || !output) {
   console.error("usage: node scripts/process-room.mjs <input> <output>");
   process.exit(1);
@@ -18,6 +21,7 @@ const px = (i) => [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
 // "darkness" of a near-neutral pixel; background is white (≈0), shadows are light grey.
 const neutralDark = (i) => {
   const [r, g, b] = px(i);
+  if (GREEN) return g > 140 && g - Math.max(r, b) > 70 ? 0 : -1;
   const chroma = Math.max(r, g, b) - Math.min(r, g, b);
   if (chroma > 38) return -1;
   return 255 - Math.min(r, g, b);
@@ -49,6 +53,11 @@ for (let i = 0; i < w * h; i++) {
     out[i * 4 + 3] = 0;
   } else {
     out[i * 4] = data[i * 4]; out[i * 4 + 1] = data[i * 4 + 1]; out[i * 4 + 2] = data[i * 4 + 2]; out[i * 4 + 3] = 255;
+    if (GREEN) {
+      // remove green spill on edges next to the key colour
+      const [r, g, b] = px(i);
+      if (g > Math.max(r, b)) out[i * 4 + 1] = Math.max(r, b);
+    }
   }
 }
 

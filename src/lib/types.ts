@@ -24,6 +24,8 @@ export type Profile = {
   featured?: { title: string; description: string; url?: string }[];
   accent?: string; // hex colour used for the room's glow and card
   onAir?: boolean; // shows the animated ON AIR sign
+  billboard?: string; // image shown on the room's roadside billboard (e.g. a landing-page screenshot)
+  logo?: string; // small brand mark for the billboard header
 };
 
 export type RoomStatus = "draft" | "pending" | "approved" | "rejected";

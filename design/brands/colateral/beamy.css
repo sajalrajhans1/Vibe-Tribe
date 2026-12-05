@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<script src="/site-config-2478885345b35dbc.js"></script>
+<meta name="colateral-build" content="617a5e3bd5f7491a6c068929cfbf56b065e5df9d" />
+<link rel="preload" href="/src/public/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<script defer src="/_vercel/insights/script.js"></script>
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Page not found | CoLateral</title>
+<meta name="description" content="That page does not exist on the CoLateral website." />
+<meta name="robots" content="noindex, follow" />
+<link rel="stylesheet" href="/src/styles/themes.css" />
+<script src="/src/scripts/apply-theme.js"></script>
+<style>
+:root{
+  --bg:#eef2f7;
+  --paper:#ffffff;
+  --ink:#182130;
+  --muted:#42597a;
+  --quiet:#526988;
+  --line:rgba(15,23,42,.10);
+  --line-strong:rgba(0,120,212,.45);
+  --blue:#0067c0;
+  --nf-accent:#005a9e;
+  --nf-soft:rgba(0,103,192,.08);
+  --nf-soft-line:rgba(0,103,192,.26);
+  --nf-card:linear-gradient(180deg,#ffffff 0%,#fbfcfe 100%);
+  --nf-card-line:rgba(15,23,42,.09);
+  --nf-ghost:rgba(15,23,42,.035);
+  --nf-ghost-line:rgba(15,23,42,.12);
+}
+html body.light,html.light body{
+  --blue:#0067c0;
+  --blue2:#106ebe;
+  --r:10px;
+}
+html[data-site-theme="dark"]{
+  --nf-accent:#9fd0ff;
+  --nf-soft:rgba(77,166,255,.12);
+  --nf-soft-line:rgba(77,166,255,.38);
+  --nf-card:linear-gradient(180deg,rgba(20,29,48,.92) 0%,rgba(12,18,32,.92) 100%);
+  --nf-card-line:rgba(148,178,220,.13);
+  --nf-ghost:rgba(148,178,220,.05);
+  --nf-ghost-line:rgba(148,178,220,.2);
+}
+*{box-sizing:border-box}
+::selection{background:#005a9e;color:#fff;text-shadow:none}
+::-moz-selection{background:#005a9e;color:#fff;text-shadow:none}
+html{background:var(--bg,#eef2f7)}
+html body,html body[data-site][data-theme]{margin:0;background:transparent;color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.55}
+.canvas-bg{position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg,#eef2f7)}
+.canvas-dots{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(70,90,120,.22) 1px,transparent 1.5px);
+  background-size:26px 26px}
+a{color:inherit;text-decoration:none}
+.wrap{position:relative;width:min(1160px,calc(100% - 36px));margin:0 auto}
+
+/* One lost card, floating in an otherwise tidy patch of canvas. */
+.nf{min-height:calc(100vh - 68px);min-height:calc(100svh - 68px);display:grid;place-items:center;padding:56px 18px 72px;overflow-x:clip}
+.nf-stage{position:relative;isolation:isolate;width:min(560px,100%)}
+.nf-stage::before{content:"";position:absolute;z-index:-1;inset:-14% -18%;border-radius:50%;
+  background:radial-gradient(closest-side at 32% 42%,var(--atm-glow-a,rgba(0,120,212,.13)),transparent),
+             radial-gradient(closest-side at 70% 64%,var(--atm-glow-b,rgba(112,96,255,.08)),transparent);
+  filter:blur(34px);pointer-events:none}
+.nf-card{position:relative;padding:34px 36px 30px;border:1px solid var(--nf-card-line);border-radius:22px;
+  background:var(--nf-card);box-shadow:var(--atm-card-shadow,0 1px 2px rgba(15,23,42,.04),0 18px 44px -18px rgba(15,23,42,.18));
+  text-align:center}
+html[data-site-theme="dark"] .nf-card{box-shadow:var(--atm-card-halo,0 0 80px -24px rgba(77,166,255,.35))}
+.nf-art{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 22px;color:var(--nf-accent)}
+.nf-art .ghost{fill:var(--nf-ghost);stroke:var(--nf-ghost-line)}
+.nf-art .ghost-bar{fill:var(--nf-ghost-line)}
+.nf-art .wire{stroke:var(--nf-ghost-line)}
+.nf-art .slot{fill:var(--nf-soft);stroke:var(--nf-soft-line)}
+.nf-art .slot-text{fill:var(--nf-accent);font:800 22px/1 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.02em}
+/* The site eyebrow: a small blue dot and uppercase, letter-spaced blue ink. */
+.nf-eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--nf-accent);font-size:12px;font-weight:800;
+  letter-spacing:.14em;line-height:1.4;text-transform:uppercase}
+.nf-eyebrow::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;
+  box-shadow:0 0 0 4px color-mix(in srgb,currentColor 16%,transparent)}
+.nf h1{margin:16px 0 10px;font-size:clamp(28px,4.4vw,40px);font-weight:830;line-height:1.08;letter-spacing:-.04em;text-wrap:balance}
+.nf-lede{margin:0 auto 26px;max-width:42ch;text-wrap:pretty;color:var(--muted);font-size:16px}
+.nf-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.nf-actions a{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid var(--nf-card-line);
+  border-radius:12px;background:var(--nf-ghost);color:var(--ink);font-size:14px;font-weight:650;
+  transition:border-color .2s ease,color .2s ease,transform .2s ease,background-color .2s ease}
+.nf-actions a:hover{border-color:var(--nf-soft-line);color:var(--nf-accent);transform:translateY(-2px)}
+.nf-actions a.primary{border-color:transparent;background:var(--blue,#0067c0);color:var(--on-blue,#fff);
+  box-shadow:0 12px 26px -12px rgba(0,103,192,.7)}
+html[data-site-theme="dark"] .nf-actions a.primary{background:#4da6ff;color:#041018}
+.nf-actions a.primary:hover{color:var(--on-blue,#fff);filter:brightness(1.06)}
+html[data-site-theme="dark"] .nf-actions a.primary:hover{color:#041018}
+.nf-actions svg{width:16px;height:16px;flex:none}
+.nf-next{margin:28px 0 0;padding-top:20px;border-top:1px solid var(--nf-card-line)}
+.nf-next h2{margin:0 0 8px;color:var(--quiet);font-size:11.5px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+html[data-site-theme="dark"] .nf-next h2{color:var(--quiet,#8b9cb1)}
+.nf-next ul{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin:0;padding:0;list-style:none}
+.nf-next li{margin:0}
+.nf-next a{display:inline-block;padding:6px 0;color:var(--muted);font-size:14.5px;font-weight:600}
+.nf-next a:hover{color:var(--nf-accent)}
+/* The machine-readable guides stay on the page for agents, quietly. */
+.agent-recovery{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 14px;margin:14px 0 0;
+  color:var(--quiet);font-size:12.5px}
+.agent-recovery span{font-weight:600}
+.agent-recovery a{padding:4px 0;color:var(--quiet);text-decoration:underline;text-decoration-color:var(--nf-card-line);text-underline-offset:3px}
+.agent-recovery a:hover{color:var(--nf-accent);text-decoration-color:currentColor}
+.nf-float{animation:nf-float 9s ease-in-out infinite}
+@keyframes nf-float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-10px,0)}}
+@media (max-width:560px){
+  .nf{padding:36px 16px 56px;min-height:0}
+  .nf-card{padding:26px 20px 22px;border-radius:18px}
+  .nf-next ul{gap:0 18px}
+  .nf-actions{display:grid;grid-template-columns:1fr 1fr}
+  .nf-actions a{justify-content:center}
+  .nf-actions a.primary{grid-column:1 / -1}
+}
+@media (prefers-reduced-motion:reduce){
+  .nf-float{animation:none}
+  .nf-actions a{transition:none}
+  .nf-actions a:hover{transform:none}
+}
+</style>
+
+
+
+
+
+
+<link rel="stylesheet" href="/src/public/site-chrome.css" />
+<link rel="stylesheet" href="/src/public/mobile-nav.css" />
+<link rel="stylesheet" href="/src/public/site-header.css" />
+<link rel="stylesheet" href="/src/public/sale-banner.css" />
+<link rel="stylesheet" href="/src/public/site-atmosphere.css" />
+<script src="/src/public/site-atmosphere.js" defer></script>
+<link rel="stylesheet" href="/src/public/site-elevate.css" />
+<script src="/src/public/site-elevate.js" defer></script>
+<link rel="stylesheet" href="/src/public/site-prefs.css" />
+<script src="/src/public/site-prefs.js"></script>
+<link rel="icon" href="/favicon.svg?v=3077daf6b691" type="image/svg+xml" sizes="any" />
+<link rel="icon" href="/favicon.ico?v=3077daf6b691" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3077daf6b691" sizes="180x180" />
+<link rel="manifest" href="/site.webmanifest?v=3077daf6b691" />
+</head>
+<body data-site-header="spaced" data-has-sale-banner>
+<aside class="sale-banner" data-sale-banner data-sale-ends="2027-01-01T05:00:00.000Z" aria-label="Year-end price"><div class="sale-banner-inner"><p class="sale-banner-copy"><span class="sale-banner-tag">Year-end price</span><span class="sale-banner-text">CoLateral is <strong><span class="price-usd">$99</span><span class="price-cad">CA$139</span></strong> until December 31, then <span class="price-usd">$149</span><span class="price-cad">CA$209</span></span><span class="sale-banner-short"><strong><span class="price-usd">$99</span><span class="price-cad">CA$139</span></strong> until Dec 31</span></p><p class="sale-banner-clock" role="timer" aria-live="off" aria-label="Time left at $99"><span class="sb-unit sb-d"><b data-sb="d">--</b><i data-short="d">days</i></span><span class="sb-unit sb-h"><b data-sb="h">--</b><i data-short="h">hrs</i></span><span class="sb-unit sb-m"><b data-sb="m">--</b><i data-short="m">min</i></span><span class="sb-unit sb-s"><b data-sb="s">--</b><i data-short="s">sec</i></span></p><a class="sale-banner-cta" href="/pricing"><span class="sb-cta-long">Get it for</span><span class="sb-cta-short">Buy</span> <span class="sb-cta-price"><span class="price-usd">$99</span><span class="price-cad">CA$139</span></span></a></div></aside>
+<header class="public-nav site-header"><div class="wrap public-nav-inner"><a class="public-brand" href="/"><svg class="public-brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="9" fill="var(--beamy-mark-plate,rgba(0,120,212,.12))"/><g transform="translate(20 20) scale(1.65) translate(-16 -17)" shape-rendering="crispEdges"><path fill="var(--beamy-mark-hi,#5eb2f2)" d="M8 18h2v1h-2z"/><path fill="var(--beamy-mark-body,#0078d4)" d="M6 19h3v2h-3z"/><path fill="var(--beamy-mark-hi,#5eb2f2)" d="M6 19h3v1h-3z"/><path fill="var(--beamy-mark-body,#0078d4)" d="M22 18h2v1h-2zM23 19h3v2h-3z"/><path fill="var(--beamy-mark-shadow,#005a9e)" d="M23 20h3v1h-3z"/><path fill="var(--beamy-mark-body,#0078d4)" d="M6 12h20v3h-20zM10 15h12v9h-12zM6 24h20v2h-20z"/><path fill="var(--beamy-mark-hi,#5eb2f2)" d="M6 12h20v1h-20zM10 15h1v9h-1zM6 24h20v1h-20z"/><path fill="var(--beamy-mark-shadow,#005a9e)" d="M21 15h1v9h-1zM25 12h1v3h-1zM6 25h20v1h-20zM11 26h3v1h-3zM10 27h3v1h-3zM18 26h3v1h-3zM19 27h3v1h-3z"/><path fill="var(--beamy-mark-hat,#ffffff)" d="M13 6h6v1h-6zM12 7h8v1h-8zM11 8h10v1h-10zM11 9h10v1h-10zM11 10h10v1h-10z"/><path fill="var(--beamy-mark-hatsh,#a8c4de)" d="M18 6h1v1h-1zM19 7h1v1h-1zM20 8h1v3h-1z"/><path fill="var(--beamy-mark-hat,#ffffff)" d="M9 11h14v1h-14z"/><path fill="var(--beamy-mark-hatsh,#a8c4de)" d="M9 12h14v1h-14z"/><path fill="var(--beamy-mark-ink,#102a43)" d="M13 17h2v2h-2zM17 17h2v2h-2zM13 20h1v1h-1zM18 20h1v1h-1zM14 21h4v1h-4z"/></g></svg><span class="public-brand-word">Co<span>Lateral</span></span></a><nav class="public-links" aria-label="Primary navigation"><a class="nav-destination nav-marketplace" href="/store" >Marketplace</a><a class="nav-destination nav-community" href="/community" >Community</a><a class="nav-destination nav-merch" href="/merch" >Merch</a><a class="nav-destination nav-pricing" href="/pricing" >Pricing</a><a class="nav-destination nav-download" href="/download" >Download</a><a class="nav-destination nav-blog" href="/blog" >Blog</a><a class="nav-destination nav-about" href="/about" >About</a><a class="nav-cta" data-stripe-plan="current"  href="https://buy.stripe.com/00w4gz6Ji0ME29Xccjes004" data-stripe-fallback="/pricing" target="_blank" rel="noopener nofollow">Buy CoLateral</a></nav></div></header>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="canvas-bg" aria-hidden="true"></div>
+<div class="canvas-dots" aria-hidden="true"></div>
+<main class="nf" id="main" tabindex="-1">
+  <div class="nf-stage">
+    <div class="nf-float">
+      <div class="nf-card">
+        <svg class="nf-art" viewBox="0 0 340 128" fill="none" aria-hidden="true">
+          <path class="wire" d="M96 44 C 128 44, 120 64, 132 64" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/>
+          <path class="wire" d="M208 64 C 222 64, 214 86, 244 86" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/>
+          <rect class="ghost" x="8.5" y="18.5" width="88" height="54" rx="9"/>
+          <rect class="ghost-bar" x="18" y="28" width="34" height="5" rx="2.5"/>
+          <rect class="ghost-bar" x="18" y="42" width="60" height="4" rx="2" opacity=".6"/>
+          <rect class="ghost-bar" x="18" y="52" width="46" height="4" rx="2" opacity=".6"/>
+          <rect class="ghost" x="244.5" y="60.5" width="88" height="54" rx="9"/>
+          <rect class="ghost-bar" x="254" y="70" width="30" height="5" rx="2.5"/>
+          <rect class="ghost-bar" x="254" y="84" width="58" height="4" rx="2" opacity=".6"/>
+          <rect class="ghost-bar" x="254" y="94" width="40" height="4" rx="2" opacity=".6"/>
+          <rect class="slot" x="132.5" y="30.5" width="76" height="68" rx="12" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <text class="slot-text" x="170.5" y="72" text-anchor="middle">404</text>
+        </svg>
+        <span class="nf-eyebrow">Error 404</span>
+        <h1>This page isn't in the workspace.</h1>
+        <p class="nf-lede">The link may be out of date, or the page may have moved. Everything else is still where you left it.</p>
+        <div class="nf-actions">
+          <a class="primary" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Back to home</a>
+          <a href="/store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4v10l-8 4-8-4V7l8-4Z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg>Marketplace</a>
+          <a href="/pricing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Pricing</a>
+        </div>
+        <nav class="nf-next" aria-labelledby="nf-next-title">
+          <h2 id="nf-next-title">Where to look next</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/resources">Resources</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </nav>
+        <nav class="agent-recovery" aria-label="Agent recovery links">
+          <span>For agents</span>
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/sitemap.xml">sitemap.xml</a>
+          <a href="/404.md">404.md</a>
+        </nav>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="site-footer"><div class="wrap footer-layout"><section class="footer-brand" aria-label="CoLateral footer"><a class="footer-logo" href="/">Co<span>Lateral</span></a><p class="footer-note">The desktop canvas where you build with your own AI and share what you make. Come build alongside us.</p><div class="footer-socials" role="group" aria-label="Social links"><a class="social-btn" href="mailto:support@colateral.engineering" aria-label="Email CoLateral support"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></a><a class="social-btn" href="https://discord.gg/xT5BcZCzr" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 17c-2.2 0-3.6-1.1-3.6-1.1.3-2.5 1-4.9 2.1-7.2 0 0 1.4-1 3.2-1.2l.4.9c1-.2 1.9-.2 2.8 0l.4-.9c1.8.2 3.2 1.2 3.2 1.2 1.1 2.3 1.8 4.7 2.1 7.2 0 0-1.4 1.1-3.6 1.1l-.8-1.2c.5-.2 1-.4 1.5-.7-2.5 1.2-5.9 1.2-8.4 0 .5.3 1 .5 1.5.7L8.5 17Z"/><circle cx="9.7" cy="12.6" r=".4"/><circle cx="14.3" cy="12.6" r=".4"/></svg></a><a class="social-btn" href="https://www.youtube.com/@nicvandewetering" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"></rect><path d="m10 9.5 4.5 2.5-4.5 2.5z"></path></svg></a></div></section><nav class="footer-col" aria-label="Product links"><h3>Product</h3><a href="/store">Marketplace</a><a href="/community">Community</a><a href="/store/arcade">Arcade</a><a href="/merch">Merch</a><a href="/pricing">Pricing</a><a href="/download">Download</a><a href="/library">Your library</a><a href="/billing">Billing</a><a data-stripe-plan="current" href="https://buy.stripe.com/00w4gz6Ji0ME29Xccjes004" data-stripe-fallback="/pricing" target="_blank" rel="noopener nofollow">Buy CoLateral</a></nav><nav class="footer-col" aria-label="Learn links"><h3>Learn</h3><a href="/resources">Resources</a><a href="/blog">Blog</a><a href="/faq">FAQ</a></nav><nav class="footer-col" aria-label="Company links"><h3>Company</h3><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms of Use</a><a href="/refund">Refund Policy</a><a href="/security">Security</a></nav></div><div class="wrap"><div class="footer-legal-bar"><p>&copy; <span id="footer-year">2026</span> CoLateral. All rights reserved. CoLateral is workspace software. You review and stay responsible for the work you make with it.</p></div></div></footer>
+<script src="/src/public/legal-pages.js" defer></script>
+<script src="/src/public/stripe-links.js"></script>
+<script src="/src/public/mobile-nav.js"></script>
+<script src="/src/public/sale-banner.js" defer></script>
+</body>
+</html>
