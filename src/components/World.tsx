@@ -2,15 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PublicRoom, RoomArt } from "@/lib/types";
-import { cellCenter, cellCorners, diamond, placeArt, PLAZA_FILL, TILE_W, TILE_H, LEVEL_H, towerLevels } from "@/lib/iso";
+import { cellCenter, cellCorners, cellHash, clampCam, diamond, placeArt, PLAZA_FILL, TILE_W, TILE_H, LEVEL_H, towerLevels, worldCells, WORLD, MAX_ZOOM } from "@/lib/iso";
+import { SCENERY } from "@/lib/scenery";
 import ProfileCard from "./ProfileCard";
 import styles from "./World.module.css";
 
 type Cam = { x: number; y: number; z: number };
 type Placed = PublicRoom & { box: ReturnType<typeof placeArt>; cx: number; cy: number; levels: number; order: number };
 
-const PLAZA_ART: RoomArt = { url: "/rooms/plaza.webp?v=3", w: 968, h: 857, left: 0, right: 967, cornerY: 468 };
-const MIN_Z = 0.25;
+const PLAZA_ART: RoomArt = { url: "/rooms/plaza.webp?v=5", w: 915, h: 664, left: 0, right: 914, cornerY: 321 };
+const MIN_Z = 0.3;
 
 /** Dark or white text, whichever reads better on the given hex colour. */
 function inkOn(hex: string) {
@@ -18,7 +19,7 @@ function inkOn(hex: string) {
   const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
   return l > 0.6 ? "#0d1418" : "#ffffff";
 }
-const MAX_Z = 2.4;
+const MAX_Z = MAX_ZOOM;
 
 // Alpha masks so hover/click only hit the visible building, not the transparent PNG box.
 const MASK_W = 192;
@@ -52,6 +53,9 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
   const [votes, setVotes] = useState<Record<string, number>>(() => Object.fromEntries(rooms.map((r) => [r.slug, r.votes])));
   const [toast, setToast] = useState<string | null>(null);
   const [size, setSize] = useState({ w: 1200, h: 800 });
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
+  const put = useCallback((c: Cam) => setCam(clampCam(c, sizeRef.current)), []);
 
   const placed: Placed[] = useMemo(() => {
     return rooms
@@ -69,32 +73,37 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
     return { c, box: placeArt(PLAZA_ART, c.x, c.y, 2, PLAZA_FILL) };
   }, []);
 
-  // road network: every occupied cell is a block surrounded by street; shared edges get a lane marking
+  // The whole world is city: a road grid, member rooms, open plots, and ambient scenery in every other cell.
   const ground = useMemo(() => {
-    const rooms = placed.map((p) => [p.gx, p.gy] as [number, number]);
-    const cells: [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1], ...rooms];
-    const has = new Set(cells.map(([x, y]) => `${x},${y}`));
-    const plaza = (x: number, y: number) => (x === 0 || x === 1) && (y === 0 || y === 1);
+    const region = worldCells();
+    const inRegion = new Set(region.map(([x, y]) => `${x},${y}`));
+    const isPlaza = (x: number, y: number) => (x === 0 || x === 1) && (y === 0 || y === 1);
+    const roomCells = new Set(placed.map((p) => `${p.gx},${p.gy}`));
+    const openSet = new Set(openCells.map(([x, y]) => `${x},${y}`));
+    const blocks = region.filter(([x, y]) => !isPlaza(x, y) && !openSet.has(`${x},${y}`));
+    const scenery = SCENERY.length
+      ? blocks.filter(([x, y]) => !roomCells.has(`${x},${y}`)).map(([x, y]) => {
+          const art = SCENERY[Math.floor(cellHash(x, y) * SCENERY.length)];
+          const c = cellCenter(x, y);
+          return { key: `${x},${y}`, art, box: placeArt(art, c.x, c.y), order: x + y };
+        })
+      : [];
+    // lane markings on every street between two cells of the world (not inside the plaza)
     const lanes: number[][] = [];
-    for (const [x, y] of cells) {
+    for (const [x, y] of region) {
       const k = cellCorners(x, y);
-      if (has.has(`${x + 1},${y}`) && !(plaza(x, y) && plaza(x + 1, y))) lanes.push([k.right.x, k.right.y, k.bottom.x, k.bottom.y]);
-      if (has.has(`${x},${y + 1}`) && !(plaza(x, y) && plaza(x, y + 1))) lanes.push([k.left.x, k.left.y, k.bottom.x, k.bottom.y]);
+      if (inRegion.has(`${x + 1},${y}`) && !(isPlaza(x, y) && isPlaza(x + 1, y))) lanes.push([k.right.x, k.right.y, k.bottom.x, k.bottom.y]);
+      if (inRegion.has(`${x},${y + 1}`) && !(isPlaza(x, y) && isPlaza(x, y + 1))) lanes.push([k.left.x, k.left.y, k.bottom.x, k.bottom.y]);
     }
-    // street trees on the side corners of each block's sidewalk
+    // street trees at the side corners of every block's sidewalk
     const trees: number[][] = [];
-    for (const [x, y] of rooms) {
+    for (const [x, y] of blocks) {
       const c = cellCenter(x, y);
-      trees.push([c.x - (TILE_W / 2) * 0.86, c.y + 4], [c.x + (TILE_W / 2) * 0.86, c.y + 4]);
+      if (cellHash(x + 7, y) > 0.35) trees.push([c.x - (TILE_W / 2) * 0.84, c.y + 4]);
+      if (cellHash(x, y + 7) > 0.35) trees.push([c.x + (TILE_W / 2) * 0.84, c.y + 4]);
     }
-    const pc = cellCenter(0.5, 0.5);
-    trees.push([pc.x - TILE_W * 0.9, pc.y + 6], [pc.x + TILE_W * 0.9, pc.y + 6]);
-    const all = [...cells, ...openCells].map(([x, y]) => cellCenter(x, y));
-    const xs = all.map((c) => c.x);
-    const ys = all.map((c) => c.y);
-    const x = Math.min(...xs) - TILE_W, y = Math.min(...ys) - TILE_H;
-    const box = { x, y, w: Math.max(...xs) + TILE_W - x, h: Math.max(...ys) + TILE_H - y };
-    return { cells, rooms, lanes, trees: trees.sort((a, b) => a[1] - b[1]), box };
+    const box = { x: WORLD.cx - WORLD.hx, y: WORLD.cy - WORLD.hy, w: WORLD.hx * 2, h: WORLD.hy * 2 };
+    return { blocks, scenery, lanes, trees: trees.sort((p, q) => p[1] - q[1]), box };
   }, [placed, openCells]);
 
   useEffect(() => {
@@ -108,15 +117,15 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
   useEffect(() => {
     let raf = 0;
     const tick = () => {
-      const t = target.current;
+      const t = target.current && clampCam(target.current, sizeRef.current);
       if (t) {
         const c = camRef.current;
         const k = 0.14;
         const n = { x: c.x + (t.x - c.x) * k, y: c.y + (t.y - c.y) * k, z: c.z + (t.z - c.z) * k };
         if (Math.abs(n.x - t.x) < 0.5 && Math.abs(n.y - t.y) < 0.5 && Math.abs(n.z - t.z) < 0.002) {
           target.current = null;
-          setCam(t);
-        } else setCam(n);
+          put(t);
+        } else put(n);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -125,7 +134,11 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
   }, []);
 
   useEffect(() => {
-    const onResize = () => setSize({ w: window.innerWidth, h: window.innerHeight });
+    const onResize = () => {
+      sizeRef.current = { w: window.innerWidth, h: window.innerHeight };
+      setSize(sizeRef.current);
+      setCam((c) => clampCam(c, sizeRef.current));
+    };
     onResize();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -134,15 +147,15 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
   // fit the whole city on first load (or fly to a shared room)
   useEffect(() => {
     const w = window.innerWidth;
-    const fit = Math.min(0.62, Math.max(0.3, w / 2600));
+    const fit = w < 700 ? 0.42 : Math.min(0.85, Math.max(0.55, w / 2000));
     if (initialSlug) {
       const p = placed.find((r) => r.slug === initialSlug);
       if (p) {
-        setCam({ x: p.cx, y: p.cy - 40, z: w < 700 ? 0.8 : 1.15 });
+        put({ x: p.cx, y: p.cy - 40, z: w < 700 ? 0.8 : 1.15 });
         return;
       }
     }
-    setCam({ x: 0, y: TILE_H * 0.9, z: fit });
+    put({ x: 0, y: TILE_H * 0.75, z: fit });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -187,7 +200,7 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
       const nx = before.x - (sx - size.w / 2) / z;
       const ny = before.y - (sy - size.h / 2) / z;
       target.current = null;
-      setCam({ x: nx, y: ny, z });
+      put({ x: nx, y: ny, z });
     },
     [size],
   );
@@ -222,7 +235,7 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
     d.moved += Math.abs(dx) + Math.abs(dy);
     if (d.moved > 6) {
       const c = camRef.current;
-      setCam({ ...c, x: c.x - dx / c.z, y: c.y - dy / c.z });
+      put({ ...c, x: c.x - dx / c.z, y: c.y - dy / c.z });
       if (e.pointerType !== "mouse") setHover(null);
     } else if (e.pointerType !== "mouse") {
       // press-and-hold lifts the block on touch, like hover on desktop
@@ -296,7 +309,8 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
 
   // The city layer only changes on hover/focus/votes, not while panning: memoised so a camera
   // move re-renders one transform instead of every building.
-  const city = useMemo(() => (
+  // Static layer: ground, scenery and the plaza never change while you hover or pan.
+  const scene = useMemo(() => (
     <>
           {/* ground: roads between blocks, sidewalks, street trees, and dashed plots where the next rooms can join */}
           <svg className={styles.ground} viewBox={`${ground.box.x} ${ground.box.y} ${ground.box.w} ${ground.box.h}`} style={{ left: ground.box.x, top: ground.box.y, width: ground.box.w, height: ground.box.h }}>
@@ -305,16 +319,16 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
                 <stop offset="0" stopColor="#8fb36a" /><stop offset=".6" stopColor="#4f7d3c" /><stop offset="1" stopColor="#2f5228" />
               </radialGradient>
             </defs>
+            <rect x={ground.box.x} y={ground.box.y} width={ground.box.w} height={ground.box.h} className={styles.asphalt} />
+            {ground.lanes.map((l, i) => <line key={`l${i}`} className={styles.lane} x1={l[0]} y1={l[1]} x2={l[2]} y2={l[3]} />)}
             {openCells.map(([x, y]) => (
               <g key={`o${x},${y}`}>
-                <polygon className={styles.lawn} points={diamond(x, y, 1, 0.98)} />
-                <polygon className={styles.plot} points={diamond(x, y, 1, 0.74)} />
+                <polygon className={styles.lawn} points={diamond(x, y, 1, 0.86)} />
+                <polygon className={styles.plot} points={diamond(x, y, 1, 0.66)} />
               </g>
             ))}
-            {ground.cells.map(([x, y]) => <polygon key={`r${x},${y}`} className={styles.road} points={diamond(x, y, 1, 1.0)} />)}
-            {ground.lanes.map((l, i) => <line key={`l${i}`} className={styles.lane} x1={l[0]} y1={l[1]} x2={l[2]} y2={l[3]} />)}
-            <polygon className={styles.walk} points={diamond(0, 0, 2, 0.93)} />
-            {ground.rooms.map(([x, y]) => <polygon key={`w${x},${y}`} className={styles.walk} points={diamond(x, y, 1, 0.83)} />)}
+            <polygon className={styles.walk} points={diamond(0, 0, 2, 0.95)} />
+            {ground.blocks.map(([x, y]) => <polygon key={`w${x},${y}`} className={styles.walk} points={diamond(x, y, 1, 0.83)} />)}
             {ground.trees.map((t, i) => (
               <g key={`t${i}`} transform={`translate(${t[0]} ${t[1]})`}>
                 <ellipse cx="9" cy="5" rx="17" ry="8" fill="rgba(20,30,25,.22)" />
@@ -324,17 +338,38 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
             ))}
           </svg>
 
-          {/* the plaza: 2×2 landmark at the centre */}
-          <img className={styles.art} src={PLAZA_ART.url} alt="Tribe Center plaza" draggable={false} fetchPriority="high"
-            style={{ left: plaza.box.left, top: plaza.box.top, width: plaza.box.width, height: plaza.box.height, zIndex: 3 }} />
-          <div className={styles.plazaLabel} style={{ left: plaza.c.x, top: plaza.c.y + TILE_H * 0.78, zIndex: 200 }}>Tribe Center</div>
+          {/* ambient scenery in every free cell (decorative, not clickable) */}
+          {ground.scenery.map((g) => (
+            <img key={g.key} className={styles.scenery} src={g.art.url} alt="" draggable={false} decoding="async" loading="lazy"
+              style={{ left: g.box.left, top: g.box.top, width: g.box.width, height: g.box.height, zIndex: 1000 + g.order * 10 }} />
+          ))}
 
+          {/* Tribe Center: the 2x2 landmark, drawn larger than any room, with the biggest sign in the city */}
+          <img className={styles.art} src={PLAZA_ART.url} alt="Tribe Center plaza" draggable={false} fetchPriority="high"
+            style={{ left: plaza.box.left, top: plaza.box.top, width: plaza.box.width, height: plaza.box.height, zIndex: 1012 }} />
+          <div className={styles.mega} style={{ left: plaza.c.x, top: plaza.box.top + plaza.box.height * 0.06, zIndex: 1013 }}>
+            <div className={styles.megaBoard}>
+              <span className={styles.megaKicker}>Welcome to</span>
+              <span className={styles.megaTitle}>VIBE TRIBE</span>
+              <span className={styles.megaSub}>Tribe Center · {placed.length} rooms open</span>
+            </div>
+            <i className={styles.megaLeg} style={{ left: "22%" }} />
+            <i className={styles.megaLeg} style={{ left: "78%" }} />
+          </div>
+
+    </>
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [ground, plaza, openCells, placed.length]);
+
+  const city = useMemo(() => (
+    <>
+          {scene}
           {placed.map((p) => {
             const lifted = hover === p.slug || focus === p.slug;
             const accent = p.profile.accent ?? "#72c6bd";
             return (
               <div key={p.slug} className={`${styles.room} ${lifted ? styles.lifted : ""} ${focus && focus !== p.slug ? styles.dim : ""}`}
-                style={{ zIndex: 10 + (p.order + 4) * 10, ["--accent" as string]: accent }}>
+                style={{ zIndex: hover === p.slug || focus === p.slug ? 1000 + p.order * 10 + 8 : 1000 + p.order * 10 + 5, ["--accent" as string]: accent }}>
                 {Array.from({ length: p.levels }).map((_, i) => (
                   <svg key={i} className={styles.level} viewBox="-50 -25 100 60"
                     style={{ left: p.cx - TILE_W * 0.47, top: p.cy - TILE_H * 0.47 - (i + 1) * LEVEL_H, width: TILE_W * 0.94, height: TILE_H * 0.94 * 1.2 }}>
@@ -388,7 +423,7 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
           })}
     </>
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [placed, hover, focus, ground, plaza, openCells]);
+  ), [placed, hover, focus, scene]);
 
   const world = `translate(${size.w / 2}px, ${size.h / 2}px) scale(${cam.z}) translate(${-cam.x}px, ${-cam.y}px)`;
 

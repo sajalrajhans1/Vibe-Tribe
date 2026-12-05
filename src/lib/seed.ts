@@ -2,9 +2,9 @@ import type { Profile, RoomArt } from "./types";
 
 // Measured by scripts/process-room.mjs (transparent PNG size + slab anchors).
 export const ART: Record<string, RoomArt> = {
-  plaza: { url: "/rooms/plaza.webp?v=3", w: 968, h: 857, left: 0, right: 967, cornerY: 468 },
+  plaza: { url: "/rooms/plaza.webp?v=5", w: 915, h: 664, left: 0, right: 914, cornerY: 321 },
   tommyyipxyz: { url: "/rooms/tommyyipxyz.webp?v=3", w: 934, h: 846, left: 0, right: 933, cornerY: 487 },
-  breezedeploy: { url: "/rooms/breezedeploy.webp?v=3", w: 912, h: 730, left: 0, right: 911, cornerY: 338 },
+  breezedeploy: { url: "/rooms/breezedeploy.webp?v=4", w: 911, h: 730, left: 0, right: 910, cornerY: 338 },
   vital: { url: "/rooms/vital.webp?v=3", w: 936, h: 848, left: 0, right: 936, cornerY: 487 },
   colateral: { url: "/rooms/colateral.webp?v=3", w: 933, h: 845, left: 0, right: 933, cornerY: 485 },
   dollarvibeclub: { url: "/rooms/dollarvibeclub.webp?v=3", w: 930, h: 846, left: 0, right: 930, cornerY: 540 },

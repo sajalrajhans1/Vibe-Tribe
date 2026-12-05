@@ -21,7 +21,7 @@ const px = (i) => [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
 // "darkness" of a near-neutral pixel; background is white (≈0), shadows are light grey.
 const neutralDark = (i) => {
   const [r, g, b] = px(i);
-  if (GREEN) return g > 140 && g - Math.max(r, b) > 70 ? 0 : -1;
+  if (GREEN) return g > 50 && g - Math.max(r, b) > Math.max(40, g * 0.55) ? 0 : -1; // key colour and its shadows
   const chroma = Math.max(r, g, b) - Math.min(r, g, b);
   if (chroma > 38) return -1;
   return 255 - Math.min(r, g, b);

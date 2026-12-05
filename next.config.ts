@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/rooms/:path*", headers: longCache },
       { source: "/brands/:path*", headers: longCache },
+      { source: "/scenery/:path*", headers: longCache },
     ];
   },
 };

@@ -51,8 +51,8 @@
   pointer-events: none;
 }
 .plot {
-  fill: rgba(255, 255, 255, 0.35);
-  stroke: rgba(60, 80, 90, 0.35);
+  fill: rgba(255, 255, 255, 0.28);
+  stroke: rgba(255, 255, 255, 0.9);
   stroke-width: 2.5;
   stroke-dasharray: 10 9;
   animation: march 1.6s linear infinite;
@@ -67,8 +67,11 @@
   position: absolute;
   max-width: none;
   pointer-events: none;
-  filter: drop-shadow(0 18px 22px rgba(30, 45, 55, 0.22));
-  transition: filter 0.25s ease;
+}
+.scenery {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
 }
 
 .plazaLabel {
@@ -91,17 +94,20 @@
   position: absolute;
   left: 0;
   top: 0;
-  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.3s ease, filter 0.3s ease;
+  transition: opacity 0.3s ease;
 }
-.lifted {
-  transform: translateY(-16px);
-}
+/* hover/focus: a glowing outline that follows the building's silhouette (no movement) */
 .lifted .art {
-  filter: drop-shadow(0 30px 26px rgba(30, 45, 55, 0.3)) drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 55%, transparent));
+  filter: drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 70%, transparent));
+  animation: halo 1.8s ease-in-out infinite;
+}
+@keyframes halo {
+  50% {
+    filter: drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent));
+  }
 }
 .dim {
-  opacity: 0.55;
-  filter: saturate(0.6);
+  opacity: 0.7;
 }
 
 .level {
@@ -255,7 +261,7 @@
 @keyframes pop {
   from {
     opacity: 0;
-    translate: 0 6px;
+    translate: 0 10px;
   }
 }
 
@@ -485,10 +491,13 @@
 }
 
 /* ---------- city ground ---------- */
+.asphalt {
+  fill: #5d646b;
+}
 .lawn {
-  fill: #dfe6da;
-  stroke: rgba(255, 255, 255, 0.6);
-  stroke-width: 2;
+  fill: #c9d8bf;
+  stroke: #e6ece1;
+  stroke-width: 3;
 }
 .road {
   fill: #5d646b;
@@ -562,4 +571,85 @@
   width: 100%;
   object-fit: cover;
   object-position: top;
+}
+
+/* ---------- Tribe Center mega sign: the biggest board in the city ---------- */
+.mega {
+  position: absolute;
+  width: 520px;
+  height: 430px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+.megaBoard {
+  position: absolute;
+  inset: 0 0 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #18262f, #0e171d);
+  color: #f4f1e9;
+  box-shadow: 0 0 0 5px #2a3a44, 0 24px 40px rgba(10, 20, 26, 0.45), 0 0 60px rgba(242, 192, 107, 0.35);
+  overflow: hidden;
+}
+/* chasing marquee bulbs around the board */
+.megaBoard::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 9px;
+  border: 4px dotted #f2c06b;
+  animation: bulbs 1.2s steps(2) infinite;
+}
+@keyframes bulbs {
+  50% {
+    border-color: #fff3d1;
+    filter: drop-shadow(0 0 6px #f2c06b);
+  }
+}
+.megaBoard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.14) 45%, transparent 60%);
+  background-size: 250% 100%;
+  animation: sweep 5s ease-in-out infinite;
+}
+@keyframes sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.megaKicker {
+  font: 600 15px/1 var(--font-sans);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #72c6bd;
+}
+.megaTitle {
+  font: 900 74px/0.95 var(--font-sans);
+  letter-spacing: 0.04em;
+  color: #f2c06b;
+  text-shadow: 0 0 22px rgba(242, 192, 107, 0.55);
+}
+.megaSub {
+  font: 600 16px/1 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 233, 0.75);
+}
+.megaLeg {
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 252px;
+  margin-left: -4px;
+  background: linear-gradient(90deg, #8a9299, #3e454b);
+  border-radius: 3px;
 }
