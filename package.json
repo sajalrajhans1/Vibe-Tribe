@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start -p ${PORT:-8080}",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prebuild": "node scripts/check-weight.mjs",
+    "check:weight": "node scripts/check-weight.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.20.0",

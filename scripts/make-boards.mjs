@@ -6,6 +6,6 @@ for (const s of slugs) {
   const src = `design/brands/${s}/landing.png`;
   if (!fs.existsSync(src)) { console.log("missing", s); continue; }
   fs.mkdirSync(`public/brands/${s}`, { recursive: true });
-  await sharp(src).resize(640, 400, { fit: "cover", position: "top" }).jpeg({ quality: 78, mozjpeg: true }).toFile(`public/brands/${s}/board.jpg`);
+  await sharp(src).resize(320, 200, { fit: "cover", position: "top" }).webp({ quality: 70, effort: 6 }).toFile(`public/brands/${s}/board.webp`);
   console.log("ok", s);
 }

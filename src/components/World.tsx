@@ -9,7 +9,7 @@ import styles from "./World.module.css";
 type Cam = { x: number; y: number; z: number };
 type Placed = PublicRoom & { box: ReturnType<typeof placeArt>; cx: number; cy: number; levels: number; order: number };
 
-const PLAZA_ART: RoomArt = { url: "/rooms/plaza.png?v=2", w: 968, h: 857, left: 0, right: 967, cornerY: 468 };
+const PLAZA_ART: RoomArt = { url: "/rooms/plaza.webp?v=3", w: 968, h: 857, left: 0, right: 967, cornerY: 468 };
 const MIN_Z = 0.25;
 
 /** Dark or white text, whichever reads better on the given hex colour. */
@@ -89,8 +89,13 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
     }
     const pc = cellCenter(0.5, 0.5);
     trees.push([pc.x - TILE_W * 0.9, pc.y + 6], [pc.x + TILE_W * 0.9, pc.y + 6]);
-    return { cells, rooms, lanes, trees: trees.sort((a, b) => a[1] - b[1]) };
-  }, [placed]);
+    const all = [...cells, ...openCells].map(([x, y]) => cellCenter(x, y));
+    const xs = all.map((c) => c.x);
+    const ys = all.map((c) => c.y);
+    const x = Math.min(...xs) - TILE_W, y = Math.min(...ys) - TILE_H;
+    const box = { x, y, w: Math.max(...xs) + TILE_W - x, h: Math.max(...ys) + TILE_H - y };
+    return { cells, rooms, lanes, trees: trees.sort((a, b) => a[1] - b[1]), box };
+  }, [placed, openCells]);
 
   useEffect(() => {
     placed.forEach((p) => loadMask(p.art.url));
@@ -289,24 +294,12 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
   const focused = placed.find((p) => p.slug === focus) ?? null;
   const profRoom = placed.find((p) => p.slug === profile) ?? null;
 
-  const world = `translate(${size.w / 2}px, ${size.h / 2}px) scale(${cam.z}) translate(${-cam.x}px, ${-cam.y}px)`;
-
-  return (
-    <div className={styles.root}>
-      <div className={styles.sky} />
-      <div
-        ref={stage}
-        className={`${styles.stage} ${hover ? styles.pointer : ""}`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onPointerLeave={() => setHover(null)}
-        onWheel={onWheel}
-      >
-        <div className={styles.world} style={{ transform: world, ["--iz" as string]: Math.min(2.2, 1 / cam.z) }}>
+  // The city layer only changes on hover/focus/votes, not while panning: memoised so a camera
+  // move re-renders one transform instead of every building.
+  const city = useMemo(() => (
+    <>
           {/* ground: roads between blocks, sidewalks, street trees, and dashed plots where the next rooms can join */}
-          <svg className={styles.ground} viewBox="-4000 -2400 8000 5600" style={{ left: -4000, top: -2400, width: 8000, height: 5600 }}>
+          <svg className={styles.ground} viewBox={`${ground.box.x} ${ground.box.y} ${ground.box.w} ${ground.box.h}`} style={{ left: ground.box.x, top: ground.box.y, width: ground.box.w, height: ground.box.h }}>
             <defs>
               <radialGradient id="vt-tree" cx="35%" cy="30%" r="75%">
                 <stop offset="0" stopColor="#8fb36a" /><stop offset=".6" stopColor="#4f7d3c" /><stop offset="1" stopColor="#2f5228" />
@@ -332,7 +325,7 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
           </svg>
 
           {/* the plaza: 2×2 landmark at the centre */}
-          <img className={styles.art} src={PLAZA_ART.url} alt="Tribe Center plaza" draggable={false}
+          <img className={styles.art} src={PLAZA_ART.url} alt="Tribe Center plaza" draggable={false} fetchPriority="high"
             style={{ left: plaza.box.left, top: plaza.box.top, width: plaza.box.width, height: plaza.box.height, zIndex: 3 }} />
           <div className={styles.plazaLabel} style={{ left: plaza.c.x, top: plaza.c.y + TILE_H * 0.78, zIndex: 200 }}>Tribe Center</div>
 
@@ -364,12 +357,12 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
                       <i className={styles.pole} style={{ left: bw * 0.74 }} />
                       <div className={styles.board} style={{ height: bh }}>
                         <span className={styles.boardHead} style={{ color: inkOn(accent) }}>{p.profile.name}</span>
-                        <img src={p.profile.billboard} alt="" draggable={false} />
+                        <img src={p.profile.billboard} alt="" draggable={false} loading="lazy" decoding="async" />
                       </div>
                     </div>
                   );
                 })()}
-                <img className={styles.art} src={p.art.url} alt={p.profile.name} draggable={false}
+                <img className={styles.art} src={p.art.url} alt={p.profile.name} draggable={false} decoding="async"
                   style={{ left: p.box.left, top: p.box.top, width: p.box.width, height: p.box.height }} />
                 {p.profile.onAir && (
                   <div className={styles.onAir} style={{ left: p.cx + TILE_W * 0.2, top: p.box.top + p.box.height * 0.3 }}>ON AIR</div>
@@ -393,6 +386,27 @@ export default function World({ rooms, openCells, initialSlug }: { rooms: Public
               </div>
             );
           })}
+    </>
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [placed, hover, focus, ground, plaza, openCells]);
+
+  const world = `translate(${size.w / 2}px, ${size.h / 2}px) scale(${cam.z}) translate(${-cam.x}px, ${-cam.y}px)`;
+
+  return (
+    <div className={styles.root}>
+      <div className={styles.sky} />
+      <div
+        ref={stage}
+        className={`${styles.stage} ${hover ? styles.pointer : ""}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onPointerLeave={() => setHover(null)}
+        onWheel={onWheel}
+      >
+        <div className={styles.world} style={{ transform: world, ["--iz" as string]: Math.min(2.2, 1 / cam.z) }}>
+          {city}
         </div>
       </div>
 
