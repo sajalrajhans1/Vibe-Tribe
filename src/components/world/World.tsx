@@ -13,15 +13,13 @@ import { plateFor, pickLevel, visibleTiles, type PlateInfo } from "@/lib/plate";
 import { currentDistrict, shownPlots } from "@/lib/districts";
 import { dprFor, tier as readTier, type Tier } from "@/lib/perf";
 import MANIFEST from "@/lib/art-manifest.json";
-import ProfileCard from "../ProfileCard";
-import JoinRing, { type Ring } from "./JoinRing";
+import JoinRing, { SIGNED_IN_PHRASE, type Ring } from "./JoinRing";
 import PlateLayer from "./PlateLayer";
 import { Pic, maskSources, maskUrl } from "./Pic";
 import { useStage } from "./useStage";
-import { BaseGlow, CloudShadows, RoomMotion } from "./Motion";
-import Community from "@/components/community/Community";
+import { BaseGlow, RoomMotion } from "./Motion";
+import Shell, { goAuth } from "@/components/shell/Shell";
 import Sign from "./Sign";
-import { Grain } from "./Frame";
 import OUTER from "@/lib/world-outer.json";
 import styles from "./world.module.css";
 
@@ -116,7 +114,9 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   const router = useRouter();
   const [hover, setHover] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(initialSlug ?? null);
+  // v16: project details live in the shell (Browse Projects); `profile` is the slug open there, if any
   const [profile, setProfile] = useState<string | null>(peek ? null : initialSlug ?? null);
+  const [signedIn, setSignedIn] = useState(false);
   const [votes, setVotes] = useState<Record<string, number>>(() => Object.fromEntries(rooms.map((r) => [r.slug, r.votes])));
   const [toast, setToast] = useState<string | null>(null);
   // v14: a vote that changes a building's size plays a grow (or shrink) pulse once the profile closes and it is in view
@@ -263,11 +263,18 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   const anchor = useRef<{ x: number; y: number } | null>(null);
   const baseReadyRef = useRef(false);
 
+  // v16.2: the pill grows with the zoom (bigger up close, smaller over the whole city) and never leaves the screen
   const placeTag = (c: Cam, v: View) => {
     const el = tagRef.current;
     if (el && anchor.current) {
       const s = toScreen(c, v, anchor.current.x, anchor.current.y);
-      el.style.transform = `translate3d(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px,0)`;
+      const k = Math.min(1.6, Math.max(0.85, 0.72 + c.z * 0.55));
+      const pill = el.firstElementChild as HTMLElement | null;
+      const w = (pill?.offsetWidth ?? 160) * k, h = (pill?.offsetHeight ?? 44) * k, m = 12;
+      const x = Math.min(Math.max(s.x, w / 2 + m), v.w - w / 2 - m);
+      const y = Math.min(Math.max(s.y, h + 72), v.h - m); // 72: below the projects pill at the top
+      el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+      el.style.setProperty("--k", k.toFixed(3));
     }
   };
 
@@ -276,12 +283,22 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
     const n = c.z * dprFor(t);
     setNeed((old) => (n > old * 1.1 ? n : old));
     if (!baseReadyRef.current) return;
-    const lvl = pickLevel(plate, n);
-    if (lvl === plate.levels[0]) return;
-    const keys = visibleTiles(plate, lvl, c, v, t === "high" ? 0.15 : 0);
+    // v15: districts 3-5 have a middle level; a retina screen showing the whole wide city takes it (at up to 1.5x)
+    // rather than every full-detail tile
+    const lvl = pickLevel(plate, plate.levels.length > 2 ? c.z * Math.min(dprFor(t), 1.5) : n);
+    // v16.3: the sharp level comes in whole (a district's L1 is 8-18 small tiles, already inside the weight budget), so
+    // a sharp patch never sits next to a soft one: on desktops right after the base, on phones at the first zoom-in
+    const base = lvl === plate.levels[0];
     setTiles((old) => {
-      const add = keys.filter((k) => !old.includes(k));
-      return add.length ? [...old, ...add] : old;
+      const L = plate.levels[1];
+      if (!L || (base && t !== "high")) return old;
+      // (keys carry their level id, so a district switch still loads its own level)
+      if (old.some((k) => k.slice(0, k.lastIndexOf("/")) === L.id)) return old;
+      // nearest first, so what is on screen sharpens first
+      const near = new Set(visibleTiles(plate, L, c, v, 0));
+      const all: string[] = [];
+      for (let r = 0; r < L.rows; r++) for (let q = 0; q < L.cols; q++) all.push(`${L.id}/${q}-${r}`);
+      return [...old, ...all.filter((k) => near.has(k)), ...all.filter((k) => !near.has(k))];
     });
   };
 
@@ -329,8 +346,12 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
           }
           return;
         }
-        if (hit === PLAZA_KEY || hit.startsWith("@plot:")) router.push("/join");
-        else selectRoom(hit);
+        if (hit === PLAZA_KEY) { if (signedIn) openScreen({ kind: "center" }); else goAuth(router, "signup"); }
+        else if (hit.startsWith("@plot:")) { if (signedIn) router.push("/join"); else goAuth(router, "signup"); }
+        else {
+          selectRoom(hit);
+          openProfile(hit);
+        }
       },
     },
     { dragging: styles.dragging },
@@ -425,24 +446,44 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
     stage.flyTo(roomCam(p, phone(), stage.state.view));
   };
 
+  const openScreen = (detail: unknown) => window.dispatchEvent(new CustomEvent("vt-open", { detail }));
   const openProfile = (slug: string) => {
     setProfile(slug);
     setFocus(slug);
-    window.history.replaceState(null, "", `/p/${slug}`);
-    const r = rooms.find((x) => x.slug === slug);
-    if (r) document.title = `${r.profile.name} — Vibe Tribe`;
+    openScreen({ kind: "browse", slug });
   };
-  const closeProfile = () => {
-    if (pendingPulse.current) {
-      const p = pendingPulse.current;
-      pendingPulse.current = null;
-      setTimeout(() => setPulse(p), 350);
-      setTimeout(() => setPulse((q) => (q === p ? null : q)), 2600);
-    }
-    setProfile(null);
-    window.history.replaceState(null, "", "/");
-    document.title = "Vibe Tribe — a living city of builders";
-  };
+  // v16: the shell reports who's signed in, which screen is open, and votes (the building grows once you're back)
+  useEffect(() => {
+    const onMe = (e: Event) => setSignedIn(!!(e as CustomEvent<{ signedIn: boolean }>).detail.signedIn);
+    const onScreen = (e: Event) => {
+      const d = (e as CustomEvent<{ open: boolean; slug: string | null }>).detail;
+      setProfile(d.slug);
+      // v16.3: nothing in the city animates under an open window (its blurred backdrop would redraw every frame)
+      document.documentElement.toggleAttribute("data-vt-still", d.open);
+      if (!d.open && pendingPulse.current) {
+        const p = pendingPulse.current;
+        pendingPulse.current = null;
+        setTimeout(() => setPulse(p), 350);
+        setTimeout(() => setPulse((q) => (q === p ? null : q)), 2600);
+      }
+    };
+    const onVoted = (e: Event) => {
+      const { slug, votes: n } = (e as CustomEvent<{ slug: string; votes: number }>).detail;
+      setVotes((v) => {
+        const was = towerLevels(v[slug] ?? rooms.find((r) => r.slug === slug)?.votes ?? 0), now = towerLevels(n);
+        if (now !== was) pendingPulse.current = { slug, dir: now > was ? 1 : -1 };
+        return { ...v, [slug]: n };
+      });
+    };
+    window.addEventListener("vt-me", onMe);
+    window.addEventListener("vt-screen", onScreen);
+    window.addEventListener("vt-voted", onVoted);
+    return () => {
+      window.removeEventListener("vt-me", onMe);
+      window.removeEventListener("vt-screen", onScreen);
+      window.removeEventListener("vt-voted", onVoted);
+    };
+  }, [rooms]);
 
   // keyboard: arrows / WASD pan, + / - zoom, Esc closes the profile, then the focus
   useEffect(() => {
@@ -450,8 +491,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (e.key === "Escape") {
-        if (profile) closeProfile();
-        else setFocus(null);
+        if (!profile) setFocus(null);
         return;
       }
       if (profile || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -476,7 +516,6 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   };
 
   const focused = placed.find((p) => p.slug === focus) ?? null;
-  const profRoom = placed.find((p) => p.slug === profile) ?? null;
   const hoverRoom = hover && !hover.startsWith("@") ? placed.find((p) => p.slug === hover) ?? null : null;
 
   // light around the base of what is hovered (breathing) or in focus (steady)
@@ -514,7 +553,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
             {/* the halo over the dome breathes all the time and brightens when pointed at */}
             <div className={`${styles.halo} ${hover === PLAZA_KEY ? styles.haloHot : ""}`} style={{ left: halo.x, top: halo.y, zIndex: plaza.depth + 1 }} />
             {/* the ring goes around the tower: its far half under the plaza art (the tower hides it), its near half over it */}
-            <JoinRing ring={ring} back={plaza.depth - 1} front={plaza.depth + 1} hot={hover === PLAZA_KEY} />
+            <JoinRing ring={ring} back={plaza.depth - 1} front={plaza.depth + 1} hot={hover === PLAZA_KEY} phrase={signedIn ? SIGNED_IN_PHRASE : undefined} />
           </>
         )}
 
@@ -552,25 +591,13 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
             {p.profile.onAir && (
               <div className={styles.onAir} style={{ left: p.cx + TILE_W * 0.2, top: p.box.top + p.box.height * 0.3 }}>ON AIR</div>
             )}
-            {/* the room's mainframe: opens the full profile (only the focused room has one) */}
-            {focus === p.slug && (
-              <button className={styles.mainframe} aria-label={`Open ${p.profile.name} profile`}
-                style={{ left: p.cx + TILE_W * 0.12, top: p.cy + TILE_H * 0.12 }}
-                onPointerDown={(e) => e.stopPropagation()}
-                onPointerUp={(e) => e.stopPropagation()}
-                onClick={() => openProfile(p.slug)}>
-                <span className={styles.screen}><span className={styles.scan} /></span>
-                <span className={styles.mfLabel}>Open profile</span>
-              </button>
-            )}
           </div>
           );
         })}
-        {hi && <CloudShadows x={plate.cx - plate.w / 2} y={plate.cy - plate.h / 2} w={plate.w} h={plate.h} />}
       </>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tiles, sites, plaza, ring, placed, hover, focus, ghosts, need, onBaseLoad, towerReady, glow, plate, arriving, pulse, hi],
+    [tiles, sites, plaza, ring, placed, hover, focus, ghosts, need, onBaseLoad, towerReady, glow, plate, arriving, pulse, hi, signedIn],
   );
 
   return (
@@ -582,57 +609,23 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
           </div>
         </div>
 
-        {hi && <Grain />}
+
         <div className={styles.vignette} aria-hidden />
 
-        {/* hover label, positioned by the camera every frame */}
+        {/* v16.2: a hover pill over the building (name and what it is), sized with the zoom, kept on screen */}
         <div ref={tagRef} className={styles.tagWrap}>
-          {/* v15: empty plots carry no label, they simply glow when pointed at */}
-          {hover && hover !== focus && !hover.startsWith("@plot:") && (
-            <div className={styles.tag} key={hover} style={{ ["--accent" as string]: hoverRoom?.profile.accent ?? MINT }}>
-              {hover === PLAZA_KEY ? (
-                <>
-                  Tribe Center
-                  <small>Join Vibe Tribe</small>
-                </>
-              ) : (
-                <>
-                  {hoverRoom?.profile.name}
-                  <small>{hoverRoom?.profile.category}</small>
-                </>
-              )}
+          {hover && hover !== focus && (
+            <div className={styles.tag} key={hover}>
+              <b>{hover === PLAZA_KEY ? "Vibe Center" : hover.startsWith("@plot:") ? "Empty plot" : hoverRoom?.profile.name}</b>
+              <small>{hover === PLAZA_KEY ? (signedIn ? "Everything in one place" : "Join Vibe Tribe") : hover.startsWith("@plot:") ? "Put your project here" : hoverRoom?.profile.category}</small>
             </div>
           )}
         </div>
-
-        {focused && !profile && (
-          <div className={styles.focusBar}>
-            <div>
-              <div className={styles.fbName}>{focused.profile.name}</div>
-              <div className={styles.fbTag}>{focused.profile.tagline}</div>
-            </div>
-            <button className={styles.primary} onClick={() => openProfile(focused.slug)}>Meet them</button>
-            <button className={styles.close} onClick={() => setFocus(null)} aria-label="Back to map">✕</button>
-          </div>
-        )}
-
-        <div className={styles.bottom}>
-          <button className={styles.round} onClick={randomRoom} title="Jump to a random room" aria-label="Random room">⤨</button>
-          <a className={styles.cta} href="/join">Join Vibe Tribe</a>
-        </div>
       </div>
 
-      {profRoom && (
-        <ProfileCard room={profRoom} votes={votes[profRoom.slug] ?? profRoom.votes} onClose={closeProfile}
-          onVoted={(n) => {
-            const was = towerLevels(votes[profRoom.slug] ?? profRoom.votes), now = towerLevels(n);
-            if (now !== was) pendingPulse.current = { slug: profRoom.slug, dir: now > was ? 1 : -1 };
-            setVotes((v) => ({ ...v, [profRoom.slug]: n }));
-          }} onToast={setToast} />
-      )}
       {toast && <div className={styles.toast} onAnimationEnd={() => setToast(null)}>{toast}</div>}
-      {/* v15: chat, clans, friends and meetings over the city */}
-      {!peek && <Community onOpenProfile={openProfile} />}
+      {/* v16: the glass HUD, chat panel and every screen over the city */}
+      {!peek && <Shell initialSlug={initialSlug} />}
     </div>
   );
 }

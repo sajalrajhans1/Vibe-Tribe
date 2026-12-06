@@ -87,7 +87,10 @@ export function useStage(
     s.idle = setTimeout(() => {
       s.idle = 0;
       s.moving = false;
-      if (worldRef.current) worldRef.current.style.willChange = "auto";
+      if (worldRef.current) {
+        worldRef.current.style.willChange = "auto";
+        delete worldRef.current.dataset.moving;
+      }
       h.current.onSettle?.(s.cam, s.view);
     }, 150);
   }, [s]);
@@ -155,7 +158,11 @@ export function useStage(
   const kick = useCallback(() => {
     if (!s.moving) {
       s.moving = true;
-      if (worldRef.current) worldRef.current.style.willChange = "transform";
+      if (worldRef.current) {
+        worldRef.current.style.willChange = "transform";
+        // v16.3: the city's little loops (ring, beacons, halos) pause while moving, so a zoom only moves pixels
+        worldRef.current.dataset.moving = "1";
+      }
     }
     if (s.idle) {
       clearTimeout(s.idle);

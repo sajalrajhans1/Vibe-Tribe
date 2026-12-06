@@ -1,43 +1,181 @@
 "use client";
+// v16: sign in / create an account on one 50/50 screen: a calm city picture on the left, a short onboarding on the
+// right (account → picture and headline → add your project or skip), or enter the city as a guest.
 import Link from "next/link";
-import { useState } from "react";
-import Shell from "@/components/member/Shell";
-import s from "@/components/member/member.module.css";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { api } from "@/components/community/client";
+import { Glass, Icon, Seg, cx, u } from "@/components/shell/kit";
+import { AvatarPicker } from "@/components/shell/Hub";
+import s from "./login.module.css";
 
-/** Sign in with an email and an access code (member or admin). */
 export default function LoginPage() {
+  return <Suspense><Login /></Suspense>;
+}
+
+function Login() {
+  const router = useRouter();
+  const qs = useSearchParams();
+  const [mode, setMode] = useState<"signin" | "signup">(qs.get("mode") === "signup" ? "signup" : "signin");
+  const [how, setHow] = useState<"password" | "code">("password");
+  const [step, setStep] = useState(1);
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [pw, setPw] = useState("");
   const [code, setCode] = useState("");
+  const [avatar, setAvatar] = useState<{ v: string; p: string }>({ v: "av-1", p: "/ui/av-1.webp" });
+  const [headline, setHeadline] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // v16.3: the email check: the address the code went to, the typed code, and (local dev without email) the code itself
+  const [verify, setVerify] = useState<{ email: string; dev?: string } | null>(null);
+  const [otp, setOtp] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => setErr(null), [mode, how, step, verify]);
+  // v16.2: arriving from the city, the veil it left behind fades away as this screen comes in
+  useEffect(() => {
+    document.getElementById("vt-veil")?.remove();
+    sessionStorage.removeItem("vt-from-city");
+  }, []);
+  const [leaving, setLeaving] = useState(false);
+  const toCity = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    setLeaving(true);
+    setTimeout(() => (window.location.href = "/"), 380);
+  };
 
-  async function submit(e: React.FormEvent) {
+  async function signIn(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    setErr(null);
-    const res = await fetch("/api/auth/code", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, code }) });
-    const data = await res.json().catch(() => ({}));
+    const r = how === "password" ? await api<{ user: { role: string } }>("/api/auth/password", { email, password: pw }) : await api<{ user: { role: string } }>("/api/auth/code", { email, code });
     setBusy(false);
-    if (!res.ok) return setErr(data.error ?? "Something went wrong.");
-    window.location.href = data.user?.role === "admin" ? "/admin" : "/dashboard";
+    if (!r.ok) return setErr(r.data.error ?? "Something went wrong.");
+    const d = r.data as { verify?: boolean; email?: string; devCode?: string };
+    if (d.verify) return setVerify({ email: d.email ?? email, dev: d.devCode });
+    window.location.href = "/";
+  }
+  async function createAccount(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const r = await api("/api/auth/join", { name, email, password: pw });
+    setBusy(false);
+    if (!r.ok) return setErr(r.status === 409 ? "That email already has an account. Sign in instead." : r.data.error ?? "Something went wrong.");
+    const d = r.data as { email?: string; devCode?: string };
+    setVerify({ email: d.email ?? email, dev: d.devCode });
+  }
+  async function confirm(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const r = await api("/api/auth/verify", { code: otp });
+    setBusy(false);
+    if (!r.ok) return setErr(r.data.error ?? "Something went wrong.");
+    setVerify(null);
+    setOtp("");
+    if (mode === "signup") setStep(2);
+    else window.location.href = "/";
+  }
+  async function resend() {
+    setNote(null);
+    const r = await api("/api/auth/verify", { resend: true });
+    if (!r.ok) return setErr(r.data.error ?? "Something went wrong.");
+    const d = r.data as { devCode?: string };
+    setVerify((v) => (v ? { ...v, dev: d.devCode ?? v.dev } : v));
+    setNote("A new code is on its way.");
+  }
+  async function saveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const r = await api("/api/me", { avatar: avatar.v, headline });
+    setBusy(false);
+    if (!r.ok) return setErr(r.data.error ?? "Couldn't save that.");
+    setStep(3);
   }
 
   return (
-    <Shell narrow>
-      <form onSubmit={submit}>
-        <h1 className={s.h1}>Sign in</h1>
-        <p className={s.lead}>Use the access code you were given. New here? <Link href="/join">Join the tribe</Link> instead.</p>
-        <label className={s.field}>
-          Email
-          <input className={s.input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoFocus />
-        </label>
-        <label className={s.field}>
-          Access code
-          <input className={s.input} value={code} onChange={(e) => setCode(e.target.value)} required autoComplete="one-time-code" />
-        </label>
-        <button className={s.btn} disabled={busy} style={{ width: "100%" }}>{busy ? "Signing in…" : "Sign in"}</button>
-        {err && <p className={s.error}>{err}</p>}
-      </form>
-    </Shell>
+    <div className={cx(u.root, s.page, leaving && s.leaving)}>
+      <div className={s.art}>
+        <Glass as="div" className={s.brand}><img src="/ui/app-1.webp" alt="" />Vibe Tribe</Glass>
+        <div className={s.artText}>
+          <h2>A living city of real companies.</h2>
+          <p>Put your company&apos;s building on the map, meet the teams behind the others and grow a community around your work.</p>
+        </div>
+      </div>
+      <div className={s.side}>
+        <div className={s.form}>
+          {verify ? (
+            <form key="verify" className={s.step} onSubmit={confirm}>
+              {mode === "signup" && <div className={s.dots} aria-label="Step 1 of 3">{[1, 2, 3].map((i) => <i key={i} className={i <= 1 ? s.on : undefined} />)}</div>}
+              <h1 className={s.h1}>Check your email</h1>
+              <p className={s.lead}>We sent a 6-digit code to <b>{verify.email}</b>. Type it here to confirm it&apos;s you.</p>
+              <label className={u.field}>Code<input className={cx(u.input, s.otp)} required inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={7} placeholder="000000"
+                value={otp} onChange={(e) => setOtp(e.target.value.replace(/[^\d ]/g, ""))} /></label>
+              {verify.dev && <p className={s.devCode}>Local test mode (no email service set up): your code is <b>{verify.dev}</b></p>}
+              <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy || otp.replace(/\D/g, "").length < 6}>{busy ? <><span className={u.spin} />Checking…</> : "Confirm email"}</button>
+              {err && <p className={u.error}>{err}</p>}
+              {note && !err && <p className={u.muted} style={{ marginTop: "0.8rem", textAlign: "center" }}>{note}</p>}
+              <p className={s.foot}>No email? Check spam, or <button type="button" className={s.link} onClick={resend}>send a new code</button>. Wrong address? <button type="button" className={s.link} onClick={() => { setVerify(null); setMode("signup"); setStep(1); }}>Start again</button></p>
+            </form>
+          ) : mode === "signin" ? (
+            <form key="in" className={s.step} onSubmit={signIn}>
+              <h1 className={s.h1}>Welcome back</h1>
+              <p className={s.lead}>Sign in to your Vibe Tribe account.</p>
+              <div style={{ marginBottom: "1.2rem" }}><Seg value={how} options={[["password", "Password"], ["code", "Access code"]]} onChange={setHow} /></div>
+              <label className={u.field}>Email<input className={u.input} type="email" required autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+              {how === "password" ? (
+                <label className={u.field}>Password<input className={u.input} type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label>
+              ) : (
+                <label className={u.field}>Access code <small>for judges and admins</small><input className={u.input} required autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} /></label>
+              )}
+              <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy}>{busy ? <><span className={u.spin} />Signing in…</> : "Sign in"}</button>
+              {err && <p className={u.error}>{err}</p>}
+              <div className={s.or}>or</div>
+              <Link className={cx(u.btn, u.btnLight, u.btnLg, u.wide)} href="/" onClick={toCity}>Enter as guest</Link>
+              <p className={s.foot}>New here? <button type="button" className={s.link} onClick={() => { setMode("signup"); setStep(1); }}>Create an account</button></p>
+            </form>
+          ) : (
+            <>
+              <div className={s.dots} aria-label={`Step ${step} of 3`}>{[1, 2, 3].map((i) => <i key={i} className={i <= step ? s.on : undefined} />)}</div>
+              {step === 1 && (
+                <form key="s1" className={s.step} onSubmit={createAccount}>
+                  <h1 className={s.h1}>Join Vibe Tribe</h1>
+                  <p className={s.lead}>A free account lets you chat, join project communities and meet other builders.</p>
+                  <label className={u.field}>Your name<input className={u.input} required maxLength={60} autoComplete="name" autoFocus value={name} onChange={(e) => setName(e.target.value)} /></label>
+                  <label className={u.field}>Email <small>we&apos;ll send you a code</small><input className={u.input} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+                  <label className={u.field}>Password <small>at least 8 characters</small><input className={u.input} type="password" required minLength={8} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label>
+                  <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy}>{busy ? <><span className={u.spin} />Creating…</> : "Continue"}</button>
+                  {err && <p className={u.error}>{err}</p>}
+                  <div className={s.or}>or</div>
+                  <Link className={cx(u.btn, u.btnLight, u.btnLg, u.wide)} href="/" onClick={toCity}>Enter as guest</Link>
+                  <p className={s.foot}>Have an account? <button type="button" className={s.link} onClick={() => setMode("signin")}>Sign in</button></p>
+                </form>
+              )}
+              {step === 2 && (
+                <form key="s2" className={s.step} onSubmit={saveProfile}>
+                  <h1 className={s.h1}>Pick your picture</h1>
+                  <p className={s.lead}>Choose one of ours or upload your own. You can change it any time.</p>
+                  <div className={s.preview}><img key={avatar.p} src={avatar.p} alt="" /><div><b>{name}</b><div className={u.muted} style={{ fontSize: "0.88rem" }}>{headline || "Your headline"}</div></div></div>
+                  <AvatarPicker value={avatar.v} onChange={(v, p) => setAvatar({ v, p })} />
+                  <label className={u.field} style={{ marginTop: "1.2rem" }}>Headline <small>optional</small><input className={u.input} maxLength={80} placeholder="Founder at Acme" value={headline} onChange={(e) => setHeadline(e.target.value)} /></label>
+                  <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy}>{busy ? <><span className={u.spin} />Saving…</> : "Continue"}</button>
+                  {err && <p className={u.error}>{err}</p>}
+                </form>
+              )}
+              {step === 3 && (
+                <div key="s3" className={s.step}>
+                  <h1 className={s.h1}>Add your project?</h1>
+                  <p className={s.lead}>List your company to get a building in the city, a public page and its own community.</p>
+                  <button className={s.choice} onClick={() => router.push("/join")}>
+                    <img src="/ui/app-11.webp" alt="" /><span style={{ flex: 1 }}><b>Add my project</b><small>One-time $10 listing (test mode), then build it with your AI agent, the API or an upload.</small></span><Icon name="chevron" className={u.muted} />
+                  </button>
+                  <button className={s.choice} onClick={() => (window.location.href = "/")}>
+                    <img src="/ui/app-15.webp" alt="" /><span style={{ flex: 1 }}><b>Skip for now</b><small>Explore the city, join communities and add a project later.</small></span><Icon name="chevron" className={u.muted} />
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

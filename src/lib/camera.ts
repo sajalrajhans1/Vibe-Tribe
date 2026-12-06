@@ -20,7 +20,9 @@ export const INERTIA_STOP = 0.02;
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 export function limits(v: View, p: Plate, phone: boolean): Limits {
-  const tierMin = phone ? 0.16 : 0.24; // v10: pulled back far enough to see the whole commons, not the whole world
+  // v10: pulled back far enough to see the whole commons, not the whole world. v15: districts 3-5 are wider, so the
+  // floor drops with the world's width and the whole city still fits
+  const tierMin = (phone ? 0.16 : 0.24) * Math.min(1, 7000 / p.w);
   const zMin = Math.max(v.w / (p.w - 2 * EDGE), v.h / (p.h - 2 * EDGE), tierMin);
   // v8: never closer than the art stays sharp (the plate is 0.57 px per unit, the buildings about 0.9)
   return { zMin, zMax: Math.max(zMin, phone ? 0.7 : 0.8) };

@@ -5,6 +5,7 @@ import { randomUUID } from "crypto";
 import { all, get, put, remove } from "./store";
 import type { User } from "./auth";
 import { listRooms } from "./rooms";
+import { avatarUrl } from "./avatars";
 import type { Room } from "./types";
 
 export const AVATARS = [
@@ -15,7 +16,7 @@ export type Avatar = (typeof AVATARS)[number];
 
 export type ClanMember = { id: string; slug: string; userId: string; joinedAt: string };
 export type Friendship = { id: string; a: string; b: string; requestedBy: string; status: "pending" | "accepted"; createdAt: string };
-export type Meeting = { id: string; slug: string; hostId: string; title: string; status: "live" | "ended"; startedAt: string; endedAt: string | null };
+export type Meeting = { id: string; slug: string; hostId: string; title: string; status: "live" | "ended" | "scheduled"; startedAt: string; endedAt: string | null };
 export type Peer = { id: string; meetingId: string; userId: string; joinedAt: string; lastSeen: string; mic: boolean; cam: boolean; screen: boolean };
 
 const ONLINE_MS = 75_000;
@@ -32,7 +33,7 @@ function hash(s: string) {
 export const isOnline = (u: { lastSeenAt?: string }) => !!u.lastSeenAt && Date.now() - Date.parse(u.lastSeenAt) < ONLINE_MS;
 
 /** What anyone may see about a person: never their email. */
-export const person = (u: User) => ({ id: u.id, name: u.name, avatar: avatarOf(u), online: isOnline(u), admin: u.role === "admin", bio: u.bio ?? "" });
+export const person = (u: User) => ({ id: u.id, name: u.name, avatar: avatarUrl(u), headline: u.headline ?? "", online: isOnline(u), admin: u.role === "admin", bio: u.bio ?? "" });
 export type Person = ReturnType<typeof person>;
 
 export async function people() {

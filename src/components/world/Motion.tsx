@@ -20,16 +20,16 @@ export const BaseGlow = memo(function BaseGlow({ x, y, hw, hh, z, color, steady,
     <svg className={`${styles.glow} ${steady ? styles.glowSteady : ""} ${soft ? styles.glowSoft : ""}`} aria-hidden viewBox={`${-W / 2} ${-H / 2} ${W} ${H}`}
       style={{ left: x - W / 2, top: y - H / 2, width: W, height: H, zIndex: z, ["--glow" as string]: color }}>
       <defs>
-        <filter id="vt-glow-blur" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="16" />
-        </filter>
         <radialGradient id="vt-glow-fill">
           <stop offset="0.55" stopColor={color} stopOpacity="0" />
           <stop offset="1" stopColor={color} stopOpacity="0.5" />
         </radialGradient>
       </defs>
       <path d={d} fill="url(#vt-glow-fill)" />
-      <path d={d} fill="none" stroke={color} strokeWidth="46" filter="url(#vt-glow-blur)" opacity="0.95" />
+      {/* v16.5: three wide translucent strokes read as a soft glow without a blur filter */}
+      <path d={d} fill="none" stroke={color} strokeWidth="64" strokeLinejoin="round" opacity="0.14" />
+      <path d={d} fill="none" stroke={color} strokeWidth="38" strokeLinejoin="round" opacity="0.22" />
+      <path d={d} fill="none" stroke={color} strokeWidth="16" strokeLinejoin="round" opacity="0.4" />
       <path d={d} fill="none" stroke="#fff" strokeWidth="7" strokeLinejoin="round" opacity="0.9" />
       {/* an open plot under the pointer: marching ants around its edge */}
       {ants && <path d={d} className={styles.ants} fill="none" stroke="#fff" strokeWidth="9" strokeLinejoin="round" />}
@@ -48,15 +48,8 @@ export const RoomMotion = memo(function RoomMotion({ kind, x, y, w, color }: {
   const style = { left: x, top: y, ["--s" as string]: s, ["--fx" as string]: color } as React.CSSProperties;
   if (kind === "beacon") return <div className={`${styles.fx} ${styles.beacon}`} style={style} aria-hidden />;
   if (kind === "steam") return <div className={`${styles.fx} ${styles.steam}`} style={style} aria-hidden><i /><i /><i /></div>;
-  if (kind === "signal")
-    return (
-      <svg className={`${styles.fx} ${styles.signal}`} style={style} viewBox="-60 -60 120 70" aria-hidden>
-        {[0, 1, 2].map((i) => (
-          <path key={i} d={`M${-20 - i * 18} ${-4 - i * 8} Q0 ${-30 - i * 22} ${20 + i * 18} ${-4 - i * 8}`} style={{ animationDelay: `${i * 0.45}s` }} />
-        ))}
-        <circle cx="0" cy="2" r="5" />
-      </svg>
-    );
+  // v16: the old radio waves became three soft pulsing dots (a quiet "live" signal)
+  if (kind === "signal") return <div className={`${styles.fx} ${styles.dots}`} style={style} aria-hidden><i /><i /><i /></div>;
   return null; // an effect that no longer exists (v15 dropped sparkle) draws nothing
 });
 

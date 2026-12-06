@@ -17,7 +17,7 @@ type SeedRoom = { slug: string; gx: number; gy: number; votes: number; since?: n
 // nothing hidden behind the Tribe Center.
 export const SEED_ROOMS: SeedRoom[] = [
   {
-    slug: "srmedia", gx: 7, gy: -1, votes: 6, since: 8,
+    slug: "srmedia", gx: 7, gy: -1, votes: 0, since: 8,
     profile: {
       name: "SR Media", category: "Video ads", tagline: "Video ads for product brands, without a shoot.",
       story: "SR Media scripts, produces and edits video ads for DTC product brands, vertical and wide, with no shoot needed. Creative only: they make the ads, you run the campaigns.",
@@ -27,7 +27,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "virivox", gx: -1, gy: 7, votes: 5, since: 8,
+    slug: "virivox", gx: -1, gy: 7, votes: 0, since: 8,
     profile: {
       name: "ViriVox", category: "Productivity", tagline: "Private voice-to-text that runs on your own computer.",
       story: "Dictate anywhere with Whisper AI running 100% on your machine: free, no cloud, no account and no subscription. Windows, with macOS and Linux in beta.",
@@ -37,7 +37,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "breezedeploy", gx: 1, gy: 5, votes: 14,
+    slug: "breezedeploy", gx: 1, gy: 5, votes: 0,
     profile: {
       name: "breezedeploy", category: "Developer tools", tagline: "Deploy a web app from a chat command.",
       story: "Tell your AI assistant “deploy this” and breezedeploy uploads the folder, builds it and hands back a live HTTPS link. No Dockerfile, no cold starts, managed Postgres when you need it.",
@@ -48,7 +48,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "colateral", gx: 0, gy: -4, votes: 9,
+    slug: "colateral", gx: 0, gy: -4, votes: 0,
     profile: {
       name: "CoLateral", category: "AI tools", tagline: "A shared canvas for AI-built tools.",
       story: "A project can end up scattered across notes, files and chats. CoLateral brings them onto one canvas, and its founder builds it live on YouTube, where viewers suggest what to tackle next.",
@@ -59,17 +59,17 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "vital", gx: 7, gy: 4, votes: 6,
+    slug: "vital", gx: 7, gy: 4, votes: 0,
     profile: {
       name: "VITAL", category: "Health & fitness", tagline: "Track workouts, food and water together.",
       story: "One simple log for training, meals and hydration, so you can see how they affect each other instead of juggling three apps.",
-      owner: "Yin-Ti Yip", audience: "People who train and want workouts, meals and water in one log", problem: "Workouts, macros and habits end up spread over several apps.", price: "Free · Pro $9.99 / month", contact: "https://vital-web-sigma.vercel.app/help",
+      owner: "Hunter Yip", audience: "People who train and want workouts, meals and water in one log", problem: "Workouts, macros and habits end up spread over several apps.", price: "Free · Pro $9.99 / month", contact: "https://vital-web-sigma.vercel.app/help",
       featured: [{ title: "Exercise progress charts", description: "Estimated one-rep max over time, best set and last session.", url: "https://vital-web-sigma.vercel.app/#tour" }, { title: "Food photo estimates", description: "Calories and macros from a meal photo, reviewed before logging.", url: "https://vital-web-sigma.vercel.app/#nutrition" }, { title: "Free fitness calculators", description: "Five calculators, including one-rep max and macro targets.", url: "https://vital-web-sigma.vercel.app/tools" }],
       motion: "beacon", ctaLabel: "Try VITAL", ctaUrl: "https://vital-web-sigma.vercel.app", accent: "#e0553a", billboard: "/brands/vital/board.webp?v=3", logo: "/brands/vital/mark.webp",
     },
   },
   {
-    slug: "novafront", gx: -3, gy: -6, votes: 4,
+    slug: "novafront", gx: -3, gy: -6, votes: 0,
     profile: {
       name: "NovaFront", category: "Freelance services", tagline: "Portfolio sites and bookings for freelancers.",
       story: "A polished portfolio and a booking calendar in one place, so clients can see your work and book you without the email ping-pong.",
@@ -79,7 +79,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "dollarvibeclub", gx: -3, gy: 4, votes: 18,
+    slug: "dollarvibeclub", gx: -3, gy: 4, votes: 0,
     profile: {
       name: "DollarVibeClub", category: "Community", tagline: "A virtual square for the Vibe Club community.",
       story: "The home of the Vibe Club: builders hang out, join hackathons and side quests, and earn DVC coins together.",
@@ -87,22 +87,22 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "b2g-pomodoro", gx: 5, gy: 1, votes: 7,
+    slug: "b2g-pomodoro", gx: 5, gy: 1, votes: 0,
     profile: {
       name: "B2G Pomodoro", category: "Productivity", tagline: "A focus timer set in painted scenery.",
       story: "Work in calm 25-minute sprints with a beautiful scene in the background instead of a ticking clock in your face.",
-      owner: "SR Productions", audience: "Students and anyone who wants a calm focus timer on their computer", problem: "Tabs and notifications eat working hours; one quiet screen keeps you on task.", price: "Free · themes $2.99 each",
+      owner: "Sajal Rajhans", audience: "Students and anyone who wants a calm focus timer on their computer", problem: "Tabs and notifications eat working hours; one quiet screen keeps you on task.", price: "Free · themes $2.99 each",
       featured: [{ title: "Warcry theme", description: "Eight battlefield scenes, a raven companion and a forged dock.", url: "https://b2gpomodoro.me/app/" }, { title: "Rainy Days theme", description: "Eight rainy scenes that follow your day.", url: "https://b2gpomodoro.me/app/" }, { title: "B2G Radio", description: "Live stations in six moods, one tap away.", url: "https://b2gpomodoro.me/#features" }],
       motion: "steam", ctaLabel: "Start focusing", ctaUrl: "https://b2gpomodoro.me", accent: "#f2b84b", billboard: "/brands/b2g-pomodoro/board.webp?v=3", logo: "/brands/b2g-pomodoro/mark.webp",
     },
   },
   {
-    slug: "tommyyipxyz", gx: 4, gy: -3, votes: 21,
+    slug: "tommyyipxyz", gx: 4, gy: -3, votes: 0,
     profile: {
       name: "TOMMYYIPXYZ", category: "YouTube creator", tagline: "YouTube channel for people building with AI.",
       story: "Watch a build from first prompt to working app, including the fixes that short tutorials skip.",
-      owner: "Tommy", location: "Belgium", stat: "305K YouTube subscribers on 3 Dec 2026",
-      motion: "signal", ctaLabel: "Watch the channel", ctaUrl: "https://youtube.com/@TOMMYYIPXYZ", accent: "#ff3355", billboard: "/brands/tommyyipxyz/board.webp?v=3", logo: "/brands/tommyyipxyz/mark.webp", onAir: true,
+      owner: "Tommy Yip", location: "Belgium", stat: "305K YouTube subscribers on 3 Dec 2026",
+      motion: "signal", ctaLabel: "Watch the channel", ctaUrl: "https://youtube.com/@TOMMYYIPXYZ", accent: "#ff3355", billboard: "/brands/tommyyipxyz/board.webp?v=3", logo: "/brands/tommyyipxyz/mark.webp",
       featured: [
         { title: "Live build replays", description: "Watch a build from scratch.", url: "https://youtube.com/@TOMMYYIPXYZ" },
         { title: "tommyyipxyz.com", description: "Daily stream recaps and the road to $1M.", url: "https://tommyyipxyz.com" },
@@ -111,7 +111,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "hey-quad", gx: -6, gy: -3, votes: 5,
+    slug: "hey-quad", gx: -6, gy: -3, votes: 0,
     profile: {
       name: "Hey Quad", category: "Business phones", tagline: "Business phones with an AI receptionist.",
       story: "Never miss a call: an AI receptionist answers, books and routes callers for your business around the clock.",
@@ -121,17 +121,17 @@ export const SEED_ROOMS: SeedRoom[] = [
     },
   },
   {
-    slug: "yiplabs", gx: 4, gy: 7, votes: 3,
+    slug: "yiplabs", gx: 4, gy: 7, votes: 0,
     profile: {
       name: "YipLabs.be", category: "Web agency", tagline: "Hunter builds custom WordPress websites.",
       story: "Custom WordPress sites, designed and built by Hunter for businesses that want something better than a template.",
       audience: "Freelancers and small businesses in Belgium", problem: "Small businesses need a clear, well-made site that tells their story.", price: "Quoted per project", stat: "227 websites built as of 6 Dec 2026", contact: "https://yiplabs.be/nl/contact/",
       featured: [{ title: "Banditworks", description: "Festival decor site with a configurator for organisers.", url: "https://banditworks.co.uk/" }, { title: "Koko Café", description: "Booking site for pottery-painting workshops.", url: "https://kokocreatief.nl/" }, { title: "Sankalpa Retreats", description: "Alpine retreat site with stays, dates and activities.", url: "https://sankalpa-retreats.com/" }],
-      owner: "Hunter", location: "Belgium", motion: "beacon", ctaLabel: "Get a website", ctaUrl: "https://yiplabs.be", accent: "#0f9b7a", billboard: "/brands/yiplabs/board.webp?v=3", logo: "/brands/yiplabs/mark.webp",
+      owner: "Hunter Yip", location: "Belgium", motion: "beacon", ctaLabel: "Get a website", ctaUrl: "https://yiplabs.be", accent: "#0f9b7a", billboard: "/brands/yiplabs/board.webp?v=3", logo: "/brands/yiplabs/mark.webp",
     },
   },
   {
-    slug: "vestige", gx: -4, gy: 0, votes: 8,
+    slug: "vestige", gx: -4, gy: 0, votes: 0,
     profile: {
       name: "Vestige", category: "Education", tagline: "Read or hear stories of history and myth.",
       story: "Short, beautifully told stories from history and mythology that you can read or listen to wherever you are.",
@@ -139,5 +139,61 @@ export const SEED_ROOMS: SeedRoom[] = [
       featured: [{ title: "The City the Sea Swallowed", description: "A free 10-minute story about a drowned ancient city.", url: "https://learnvestige.app/article/thonis?lang=en" }, { title: "The Antikythera Mechanism", description: "A free 11-minute story about an ancient astronomical machine.", url: "https://learnvestige.app/article/the-antikythera-mechanism?lang=en" }, { title: "Göbekli Tepe Before Cities", description: "A Vestige Plus story about a site older than cities.", url: "https://learnvestige.app/article/gobekli-tepe-before-cities?lang=en" }],
       motion: "steam", ctaLabel: "Start a story", ctaUrl: "https://learnvestige.app", accent: "#c18a36", billboard: "/brands/vestige/board.webp?v=3", logo: "/brands/vestige/mark.webp",
     },
+  },
+];
+
+// v16.9: the people behind the founding projects, as builder profiles. They are shown, never signed in to: no password,
+// made "via join" (so no access code opens them) and an address that can't receive mail. `avatar` is a builder photo
+// (public/ui/b-*.webp) or a preset mascot.
+export type SeedBuilder = {
+  id: string; name: string; avatar: string; headline: string; bio: string; location?: string;
+  links: { label: string; url: string }[]; projects: string[];
+};
+export const SEED_BUILDERS: SeedBuilder[] = [
+  {
+    id: "builder-sajal", name: "Sajal Rajhans", avatar: "b-sajal", location: "Bengaluru, India",
+    headline: "Founder of SR Media · video ads and small useful apps",
+    bio: "I run SR Media, a studio that makes fresh short video ads for direct-to-consumer brands, and I build calm little tools like B2G Pomodoro on the side. I also built Vibe Tribe.",
+    links: [{ label: "Fiverr", url: "https://www.fiverr.com/phoenixedit4you" }, { label: "SR Media", url: "https://srmedia.studio" }],
+    projects: ["srmedia", "b2g-pomodoro"],
+  },
+  {
+    id: "builder-przemek", name: "Przemek", avatar: "b-przemek", location: "Poland",
+    headline: "Przemek Builds · web apps, hosting and private dictation",
+    bio: "Web app developer who rescues Lovable and Base44 projects and ships his own: ViriVox keeps your dictation on your own computer, and BreezeDeploy puts apps online without the DevOps.",
+    links: [{ label: "Fiverr", url: "https://www.fiverr.com/przemekzur" }],
+    projects: ["virivox", "breezedeploy"],
+  },
+  {
+    id: "builder-tommy", name: "Tommy Yip", avatar: "b-tommy", location: "Belgium",
+    headline: "25+ years in agency web and digital marketing",
+    bio: "Runs Dollar Vibe Club and the TOMMYYIPXYZ YouTube channel, teaching people to build and grow online with AI, one small project at a time.",
+    links: [{ label: "Fiverr", url: "https://www.fiverr.com/tommyyipxyz" }, { label: "Dollar Vibe Club", url: "https://dollarvibeclub.com" }],
+    projects: ["dollarvibeclub", "tommyyipxyz"],
+  },
+  {
+    id: "builder-hunter", name: "Hunter Yip", avatar: "b-hunter", location: "Belgium",
+    headline: "Websites, web app MVPs and AI search audits",
+    bio: "Also known as Yin-Ti. Builds WordPress sites and app MVPs at YipLabs, and VITAL, one log for workouts, meals and water.",
+    links: [{ label: "Fiverr", url: "https://www.fiverr.com/hunteryip" }, { label: "YipLabs", url: "https://yiplabs.be" }],
+    projects: ["vital", "yiplabs"],
+  },
+  {
+    id: "builder-nic", name: "Nic Vandewetering", avatar: "av-5", location: "Ontario, Canada",
+    headline: "Maker of CoLateral",
+    bio: "Builds CoLateral, desktop software sold as a one-time licence.",
+    links: [], projects: ["colateral"],
+  },
+  {
+    id: "builder-david", name: "David Hacker", avatar: "av-9", location: "Tampa Bay, FL",
+    headline: "Maker of Hey Quad",
+    bio: "Builds Hey Quad, so small businesses never miss a call, text or email again.",
+    links: [], projects: ["hey-quad"],
+  },
+  {
+    id: "builder-hiel", name: "Hiel Digital", avatar: "av-12",
+    headline: "Maker of Vestige",
+    bio: "The studio behind Vestige: history, myth and mysteries, labelled by how well each story is supported.",
+    links: [], projects: ["vestige"],
   },
 ];

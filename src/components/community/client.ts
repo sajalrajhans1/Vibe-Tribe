@@ -1,5 +1,5 @@
 // v15: shared client types and helpers for the community panels.
-export type Person = { id: string; name: string; avatar: string; online: boolean; admin: boolean; bio: string };
+export type Person = { id: string; name: string; avatar: string; headline?: string; online: boolean; admin: boolean; bio: string };
 export type Me = Person & { email: string; listed: boolean };
 export type Clan = {
   slug: string; name: string; tagline: string; category: string; logo: string | null; accent: string;

@@ -1,16 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Fredoka } from "next/font/google";
+import { Nunito } from "next/font/google";
 import RotateGate from "@/components/RotateGate";
+import ReplayEntrances from "@/components/ReplayEntrances";
 import "./globals.css";
 
-// v15: one rounded, chunky game-style font for everything (variable weight 300-700)
-const fredoka = Fredoka({ variable: "--font-game", subsets: ["latin"], display: "swap" });
+// v16: one soft, rounded, mac-like font for everything (variable weight 300-800)
+const nunito = Nunito({ variable: "--font-ui", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   // absolute links for share previews (og:image); SITE_URL overrides the live deploy
   metadataBase: new URL(process.env.SITE_URL || (process.env.NODE_ENV === "production" ? "https://dvc-build.apps.breezedeploy.dev" : "http://localhost:3000")),
   title: "Vibe Tribe — a living city of builders",
-  description: "Explore a growing isometric city where every room is a real business. Hover, fly in, meet the people behind it, and vote their tower higher.",
+  description: "A living city of real companies. Put your company's building on the map, meet the teams behind the others, and grow a community around your project.",
+  applicationName: "Vibe Tribe",
 };
 
 export const viewport: Viewport = {
@@ -24,10 +26,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={fredoka.variable}>
+    <html lang="en" className={nunito.variable}>
       <body>
         {children}
         <RotateGate />
+        <ReplayEntrances />
       </body>
     </html>
   );

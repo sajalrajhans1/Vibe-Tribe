@@ -49,7 +49,7 @@ export type Motion = (typeof MOTIONS)[number];
 /** What each motion looks like, for the brief, the MCP tool and the dashboard. */
 export const MOTION_HELP: Record<Motion, string> = {
   beacon: "a rooftop light that blinks and sends out a ring",
-  signal: "radio waves rising from the roof",
+  signal: "three soft dots pulsing over the roof",
   steam: "soft puffs drifting up from the roof",
   none: "no effect",
 };

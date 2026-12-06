@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { checkPassword, startSession, userByEmail } from "@/lib/auth";
 import { fail, json } from "@/lib/http";
+import { sendVerification } from "@/lib/verify";
 
 const Body = z.object({ email: z.string().trim().email().max(200), password: z.string().min(1).max(200) });
 
@@ -12,5 +13,10 @@ export async function POST(req: Request) {
   // the same answer for an unknown email and a wrong password
   if (!u || !checkPassword(u, b.data.password)) return fail("That email and password don't match.", 401);
   await startSession(u.id);
+  // v16.3: an account that never confirmed its email does that first (a fresh code, unless one went out moments ago)
+  if (u.emailVerified === false) {
+    const s = await sendVerification(u);
+    return json({ verify: true, email: u.email, ...(s.ok && s.devCode && { devCode: s.devCode }) });
+  }
   return json({ user: { name: u.name, role: u.role } });
 }

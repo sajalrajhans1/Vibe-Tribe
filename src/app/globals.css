@@ -1,12 +1,20 @@
 :root {
   --ink: #14212a;
   --muted: #5d6d76;
-  --font-sans: var(--font-game), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-ui), "SF Pro Rounded", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* v16: every new screen is sized in rem, and the root size follows the viewport, so a 27" monitor shows the same
+   layout as a laptop (only bigger). 16px at 1440x900; never below 11px or above 22px. */
+html {
+  font-size: clamp(11px, min(1.111vw, 1.778vh), 22px);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
 }
 
 html,
@@ -35,4 +43,12 @@ img {
 :focus-visible {
   outline: 2px solid #2f7de1;
   outline-offset: 2px;
+}
+
+/* v16.9: every profile picture is round, wherever it's shown (presets, builder photos, uploads at 480) */
+img[src^="/ui/av-"],
+img[src^="/ui/b-"],
+img[src^="/api/img/"][src$="-480"] {
+  border-radius: 50% !important;
+  object-fit: cover;
 }

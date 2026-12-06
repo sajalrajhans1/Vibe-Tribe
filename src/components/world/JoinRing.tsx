@@ -12,10 +12,12 @@ import styles from "./world.module.css";
 export type Ring = { cx: number; cy: number; r: number };
 
 const PHRASE = "JOIN VIBE TRIBE ✦ ";
+// v16: once you're signed in the ring reads VIBE CENTER (same letter size, spread a little wider around the circle)
+export const SIGNED_IN_PHRASE = "VIBE CENTER ✦ ";
 const REPS = 2;
 const SPACE = 0.05; // extra space between letters, in em
 // Inter Black advance widths (em), used to size the letters before the font can be measured
-const EM: Record<string, number> = { J: 0.56, O: 0.8, I: 0.3, N: 0.76, " ": 0.3, V: 0.74, B: 0.7, E: 0.6, T: 0.66, R: 0.7, "✦": 0.86 };
+const EM: Record<string, number> = { C: 0.7, J: 0.56, O: 0.8, I: 0.3, N: 0.76, " ": 0.3, V: 0.74, B: 0.7, E: 0.6, T: 0.66, R: 0.7, "✦": 0.86 };
 const TEXT = PHRASE.repeat(REPS);
 
 /** Font size that makes the phrase, REPS times, go once around a circle of radius r. */
@@ -24,8 +26,9 @@ export function ringFont(r: number) {
   return (2 * Math.PI * r) / em;
 }
 
-function JoinRing({ ring, back, front, hot }: { ring: Ring; back: number; front: number; hot: boolean }) {
+function JoinRing({ ring, back, front, hot, phrase = PHRASE }: { ring: Ring; back: number; front: number; hot: boolean; phrase?: string }) {
   const font = ringFont(ring.r);
+  const text = phrase.repeat(REPS);
   const [widths, setWidths] = useState<number[] | null>(null);
 
   // measure the real glyphs once the font is in, so the letters are evenly spaced
@@ -41,23 +44,23 @@ function JoinRing({ ring, back, front, hot }: { ring: Ring; back: number; front:
       const ctx = document.createElement("canvas").getContext("2d");
       if (!ctx) return;
       ctx.font = `900 100px ${family}`;
-      setWidths([...TEXT].map((c) => ctx.measureText(c).width / 100));
+      setWidths([...text].map((c) => ctx.measureText(c).width / 100));
     });
     return () => {
       off = true;
     };
-  }, []);
+  }, [text]);
 
   const letters = useMemo(() => {
-    const em = [...TEXT].map((c, i) => (widths?.[i] ?? EM[c] ?? 0.7) + SPACE);
+    const em = [...text].map((c, i) => (widths?.length === text.length ? widths[i] : EM[c] ?? 0.7) + SPACE);
     const total = em.reduce((a, b) => a + b, 0);
     let at = 0;
-    return [...TEXT].map((c, i) => {
+    return [...text].map((c, i) => {
       const mid = at + em[i] / 2;
       at += em[i];
       return { c, w: em[i] * font, a: (mid / total) * 360 };
     });
-  }, [widths, font]);
+  }, [widths, font, text]);
 
   const W = 2 * ring.r + 2 * font, H = ring.r + 2.2 * font;
   const half = (side: "back" | "front") => (

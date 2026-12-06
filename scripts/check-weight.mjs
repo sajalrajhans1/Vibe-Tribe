@@ -38,6 +38,15 @@ const avifs = (d) => (fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsW
 // v14: once district 2 opens its wider plate replaces district 1's, so the heavier of the two counts
 const l0 = Math.max(size("public/world/l0.avif"), avifs("public/world/d2/l0"));
 const base = Math.max(size("public/world/l0.avif") + avifs("public/world/l1"), avifs("public/world/d2/l0") + avifs("public/world/d2/l1"));
+// v15: districts 3-5: their whole-city first view loads L0 and the middle level (src/components/world/World.tsx caps
+// the plate's pixel ratio at 1.5 there), never every full-detail tile; the heaviest district counts
+let dn = 0;
+for (const n of [3, 4, 5]) {
+  const f = `src/lib/world-plate-d${n}.json`;
+  const p = JSON.parse(fs.readFileSync(f, "utf8"));
+  if (p.levels.length < 3) continue; // not painted yet (a copy of district 2's plate stands in)
+  dn = Math.max(dn, p.levels.slice(0, 2).reduce((a, l) => a + avifs(`public/world/${l.id}`), 0));
+}
 const marks = fs.existsSync("public/brands")
   ? fs.readdirSync("public/brands").reduce((a, d) => a + size(`public/brands/${d}/mark.webp`), 0)
   : 0;
@@ -57,8 +66,8 @@ for (const [id, a] of Object.entries(manifest)) {
 const motion = size("public/world/outer-0.avif") + size("public/world/outer-1.avif");
 // v15: the community HUD on every view: its three icons and the two button frames (Play free, Sign in)
 const hud = ["i-chat", "i-clan", "i-friends", "btn-green", "btn-blue"].reduce((a, f) => a + size(`public/ui/${f}.webp`), 0);
-const desktop = base + big + marks + motion + FONT + hud;
-const phone = l0 + mid + marks + motion + FONT + hud;
+const desktop = Math.max(base, dn) + big + marks + motion + FONT + hud;
+const phone = Math.max(l0, dn) + mid + marks + motion + FONT + hud;
 if (desktop > DESKTOP_MAX) problems.push(`desktop first view can reach ${Math.round(desktop / KB)}KB (max ${DESKTOP_MAX / KB}KB)`);
 if (phone > PHONE_MAX) problems.push(`phone first view can reach ${Math.round(phone / KB)}KB (max ${PHONE_MAX / KB}KB)`);
 

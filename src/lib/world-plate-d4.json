@@ -1,0 +1,25 @@
+{
+  "w": 7200,
+  "h": 4018.6,
+  "cx": 0,
+  "cy": 180,
+  "v": "72b12ff1",
+  "levels": [
+    {
+      "id": "d2/l0",
+      "pxPerUnit": 0.28667,
+      "cols": 2,
+      "rows": 1,
+      "tileW": 1032,
+      "tileH": 1152
+    },
+    {
+      "id": "d2/l1",
+      "pxPerUnit": 0.57333,
+      "cols": 6,
+      "rows": 3,
+      "tileW": 688,
+      "tileH": 768
+    }
+  ]
+}

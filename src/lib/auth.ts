@@ -21,6 +21,16 @@ export type User = {
   avatar?: string;
   bio?: string;
   lastSeenAt?: string;
+  // v16 profile (X-style): a banner (preset name or /api/img/ URL), a headline, links and a location
+  banner?: string;
+  headline?: string;
+  links?: { label: string; url: string }[];
+  location?: string;
+  /** v16: meeting reminders this person turned on, by project slug */
+  bells?: string[];
+  /** v16.3: false until the emailed code is typed (lib/verify.ts); older accounts and access-code accounts have none */
+  emailVerified?: boolean;
+  verify?: { hash: string; expires: number; tries: number; sentAt: number };
 };
 export type Receipt = { id: string; amount: number; currency: "USD"; item: string; method: string; at: string; testMode: true };
 export type ApiKey = { id: string; userId: string; prefix: string; sha256: string; createdAt: string; lastUsedAt: string | null; revokedAt: string | null };
@@ -70,8 +80,14 @@ export async function endSession() {
   (await cookies()).delete(COOKIE);
 }
 
-/** The signed-in member, from the session cookie. */
+/** The signed-in member, from the session cookie. An account whose email isn't confirmed yet counts as a guest. */
 export async function currentUser(): Promise<User | null> {
+  const u = await pendingUser();
+  return u && u.emailVerified === false ? null : u;
+}
+
+/** The session's account even before its email is confirmed (only for the verification step). */
+export async function pendingUser(): Promise<User | null> {
   const raw = (await cookies()).get(COOKIE)?.value;
   if (!raw) return null;
   const i = raw.lastIndexOf(".");

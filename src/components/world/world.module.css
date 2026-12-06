@@ -41,6 +41,11 @@
 .pointer {
   cursor: pointer;
 }
+/* v16.3: loops pause while the camera moves and under open windows */
+.world[data-moving] *,
+:global(html[data-vt-still]) .world * {
+  animation-play-state: paused !important;
+}
 .world {
   position: absolute;
   left: 0;
@@ -87,6 +92,10 @@
   -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent),
     linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
   -webkit-mask-composite: source-in;
+}
+
+.plateSolid {
+  position: absolute;
 }
 
 /* stands in front of what you are looking at */
@@ -190,8 +199,7 @@
   margin: -65px 0 0 -130px;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(190, 255, 225, 0.9), rgba(62, 224, 138, 0.35) 55%, transparent);
-  mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(200, 255, 230, 0.7), rgba(62, 224, 138, 0.22) 55%, transparent);
   animation: haloIn 0.3s ease-out;
 }
 @keyframes haloIn {
@@ -251,28 +259,45 @@
   z-index: 5;
   pointer-events: none;
 }
+/* v16.2: the hover pill: a frosted white capsule with the name and what it is, scaled by --k (the zoom) */
 .tag {
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, calc(-100% - 8px)) scale(var(--k, 1));
+  transform-origin: 50% 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 8px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
+  gap: 2px;
+  padding: 0.5rem 1rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
   box-shadow:
-    0 10px 30px rgba(20, 35, 45, 0.2),
-    inset 0 -3px 0 var(--accent);
-  font: 650 15px/1.1 var(--font-sans);
+    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    0 10px 28px -6px rgba(20, 35, 45, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: #1d1d1f;
+  font-family: var(--font-sans);
   white-space: nowrap;
-  animation: pop 0.18s ease-out;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: tagIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tag b {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
 .tag small {
-  font-weight: 500;
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.04em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6e6e73;
+  line-height: 1.1;
+}
+@keyframes tagIn {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    filter: blur(3px);
+  }
 }
 @keyframes pop {
   from {
@@ -839,6 +864,44 @@
     opacity: 0;
   }
 }
+/* v16: pulsing dots (replaces the signal waves) */
+.dots {
+  display: flex;
+  gap: calc(9px * var(--s));
+  transform: translate(-50%, -150%);
+}
+.dots i {
+  width: calc(13px * var(--s));
+  height: calc(13px * var(--s));
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 calc(3px * var(--s)) var(--fx), 0 0 calc(14px * var(--s)) var(--fx);
+  animation: dotPulse 1.5s ease-in-out infinite;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes dotPulse {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0) scale(0.7);
+    opacity: 0.45;
+  }
+  35% {
+    transform: translateY(calc(-8px * var(--s))) scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dots i {
+    animation: none;
+    opacity: 0.9;
+  }
+}
 .steam {
   width: calc(90px * var(--s));
   height: calc(170px * var(--s));
@@ -883,8 +946,7 @@
   z-index: 100000;
   overflow: hidden;
   pointer-events: none;
-  mix-blend-mode: multiply;
-  opacity: 0.16;
+  opacity: 0.09;
 }
 .clouds i {
   position: absolute;
