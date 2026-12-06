@@ -6,6 +6,7 @@ import Shell from "./Shell";
 import Time from "./Time";
 import s from "./member.module.css";
 import type { Receipt } from "@/lib/auth";
+import { MOTION_HELP, MOTIONS } from "@/lib/types";
 
 type View = ReturnType<typeof draftView>;
 type Key = { id: string; prefix: string; createdAt: string; lastUsedAt: string | null };
@@ -27,6 +28,7 @@ const FIELDS: [key: string, label: string, hint?: string, long?: boolean][] = [
   ["ctaLabel", "Button label"],
   ["ctaUrl", "Button link", "https://…"],
   ["accent", "Brand colour", "hex, like #3ee08a"],
+  ["motion", "Light effect", "drawn over your building in the city"],
   ["featured", "Featured work", "One per line: Title | one line | https://link (up to six)", true],
   ["updates", "Updates", "One per line, newest first: 2026-12-06 | what happened (a line without a date gets today's)", true],
 ];
@@ -299,7 +301,11 @@ export default function Dashboard({ user, initial, initialKeys }: {
           {FIELDS.map(([key, label, hint, long]) => (
             <label key={key} className={s.field} style={long ? { gridColumn: "1 / -1" } : undefined}>
               <span>{label} {hint && <small>{hint}</small>}</span>
-              {long ? (
+              {key === "motion" ? (
+                <select className={s.input} value={form.motion || "none"} onChange={(e) => setForm({ ...form, motion: e.target.value })}>
+                  {MOTIONS.map((m) => <option key={m} value={m}>{m[0].toUpperCase() + m.slice(1)}: {MOTION_HELP[m]}</option>)}
+                </select>
+              ) : long ? (
                 <textarea className={s.textarea} value={form[key] ?? ""} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
               ) : (
                 <input className={s.input} value={form[key] ?? ""} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />

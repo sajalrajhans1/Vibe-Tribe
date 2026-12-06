@@ -98,6 +98,11 @@ const own2 = await mcp(token, 12, "save_profile", { owner: `Owner ${stamp}`, sta
 ok(!own2.isError, "save_profile takes the owner and a dated stat");
 const posted = await mcp(token, 13, "post_update", { text: `Opened a second shop ${stamp}` });
 ok(!posted.isError && posted.data.posted?.date === new Date().toISOString().slice(0, 10), "MCP post_update adds a dated update");
+const mo = await mcp(token, 20, "save_profile", { motion: "sparkle" });
+ok(!mo.isError, "save_profile takes a light effect (motion bonus)");
+const badMo = await mcp(token, 21, "save_profile", { motion: "fireworks" });
+ok(badMo.isError, "an unknown light effect is refused");
+ok(JSON.stringify(brief.data).includes("sparkle"), "the brief lists the light effects");
 const badUp = await mcp(token, 14, "post_update", {});
 ok(badUp.isError, "post_update without text is refused");
 v = await call(`/p/${slug}`);

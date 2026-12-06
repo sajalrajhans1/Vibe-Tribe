@@ -1,6 +1,7 @@
 // MCP server (docs/world-v2-plan.md 11.4): stateless Streamable HTTP with plain JSON responses, Bearer API keys.
 // Every tool works on the caller's private draft and creates it if missing (source: mcp).
 import { ArtError, pngFrom, processRoomPng } from "@/lib/art";
+import { MOTION_HELP, MOTIONS } from "@/lib/types";
 import { userFromBearer, type User } from "@/lib/auth";
 import { brief, draftView, myRoom, ProfileInput, submitDraft, touchDraft } from "@/lib/drafts";
 import { HOW_TO_KEY, origin } from "@/lib/http";
@@ -28,6 +29,7 @@ const TOOLS = [
         ctaLabel: str("Main button label"), ctaUrl: str("Main button link (https://…)"), accent: str("Brand colour, hex like #3ee08a"),
         logo: str("A square logo image link (https://…), shown on your building's rooftop sign until you send your own building art"),
         owner: str("The owner's name, shown under the brand name"),
+        motion: { type: "string", enum: [...MOTIONS], description: "A light effect drawn over the building: " + MOTIONS.map((m) => `${m} = ${MOTION_HELP[m]}`).join("; ") },
         updates: { type: "array", maxItems: 10, description: "Dated news, newest first (replaces the list; use post_update to add one)", items: { type: "object", properties: { date: str("YYYY-MM-DD"), text: str("The update, one or two sentences") }, required: ["date", "text"] } },
         featured: { type: "array", maxItems: 6, items: { type: "object", properties: { title: str("Title"), description: str("One line"), url: str("Link") }, required: ["title"] } },
       },

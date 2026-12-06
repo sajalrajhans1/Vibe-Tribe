@@ -18,7 +18,7 @@ import JoinRing, { type Ring } from "./JoinRing";
 import PlateLayer from "./PlateLayer";
 import { Pic, maskSources, maskUrl } from "./Pic";
 import { useStage } from "./useStage";
-import { BaseGlow } from "./Motion";
+import { BaseGlow, CloudShadows, RoomMotion } from "./Motion";
 import Sign from "./Sign";
 import { Grain } from "./Frame";
 import OUTER from "@/lib/world-outer.json";
@@ -492,7 +492,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
       return { x: plaza.c.x, y: plaza.c.y + 24, hw: f.hw + 70, hh: f.hh + 35, z: plaza.depth - 2, color: MINT, steady: false };
     }
     const q = sites.find((x) => x.key === key);
-    if (q) return { x: q.cx, y: q.cy + 10, ...footprint(q.box, q.art), z: q.depth - 2, color: MINT, steady: false };
+    if (q) return { x: q.cx, y: q.cy + 10, ...footprint(q.box, q.art), z: q.depth - 2, color: MINT, steady: false, ants: true };
     const p = placed.find((x) => x.slug === key);
     if (!p) return null;
     return { x: p.cx, y: p.cy + 10, ...footprint(p.box, p.art), z: p.depth - 2, color: p.profile.accent ?? MINT, steady: key === focus && key !== hover };
@@ -514,7 +514,8 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
           style={{ left: plaza.box.left, top: plaza.box.top, width: plaza.box.width, height: plaza.box.height, zIndex: plaza.depth }} />
         {towerReady && (
           <>
-            {hover === PLAZA_KEY && <div className={styles.halo} style={{ left: halo.x, top: halo.y, zIndex: plaza.depth + 1 }} />}
+            {/* the halo over the dome breathes all the time and brightens when pointed at */}
+            <div className={`${styles.halo} ${hover === PLAZA_KEY ? styles.haloHot : ""}`} style={{ left: halo.x, top: halo.y, zIndex: plaza.depth + 1 }} />
             {/* the ring goes around the tower: its far half under the plaza art (the tower hides it), its near half over it */}
             <JoinRing ring={ring} back={plaza.depth - 1} front={plaza.depth + 1} hot={hover === PLAZA_KEY} />
           </>
@@ -551,6 +552,9 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
                 ))}
               </>
             )}
+            {!up && p.profile.motion && p.profile.motion !== "none" && (
+              <RoomMotion kind={p.profile.motion} x={p.cx} y={p.box.top + p.box.height * 0.03} w={p.box.width} color={p.profile.accent ?? MINT} />
+            )}
             {p.profile.onAir && (
               <div className={styles.onAir} style={{ left: p.cx + TILE_W * 0.2, top: p.box.top + p.box.height * 0.3 }}>ON AIR</div>
             )}
@@ -569,10 +573,11 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
           </div>
           );
         })}
+        {hi && <CloudShadows x={plate.cx - plate.w / 2} y={plate.cy - plate.h / 2} w={plate.w} h={plate.h} />}
       </>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tiles, sites, plaza, ring, placed, hover, focus, ghosts, need, onBaseLoad, towerReady, glow, plate, arriving, pulse],
+    [tiles, sites, plaza, ring, placed, hover, focus, ghosts, need, onBaseLoad, towerReady, glow, plate, arriving, pulse, hi],
   );
 
   return (

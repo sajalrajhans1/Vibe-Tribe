@@ -13,7 +13,7 @@ export const PLAZA_CELLS = [[0, 0], [1, 0], [0, 1], [1, 1]] as const;
 export const isPlaza = (x: number, y: number) => (x === 0 || x === 1) && (y === 0 || y === 1);
 
 // Bump when the demo rooms' art or profiles change; existing seed rooms are refreshed in place (votes kept).
-const SEED_VERSION = 12;
+const SEED_VERSION = 13;
 
 let seeding: Promise<void> | null = null;
 async function ensureSeed() {

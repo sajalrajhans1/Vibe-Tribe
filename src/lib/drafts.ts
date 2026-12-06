@@ -5,7 +5,7 @@ import { z } from "zod";
 import MANIFEST from "./art-manifest.json";
 import type { User } from "./auth";
 import { listRooms, openCells, roomById, saveRoom, uniqueSlug, isLot } from "./rooms";
-import type { DraftSource, Profile, Room, RoomArt } from "./types";
+import { MOTION_HELP, MOTIONS, type DraftSource, type Profile, type Room, type RoomArt } from "./types";
 
 type Outcome = Promise<{ error: string } | { room: Room }>;
 
@@ -31,6 +31,7 @@ export const ProfileInput = z.object({
   featured: z.array(z.object({ title: z.string().trim().min(1).max(80), description: z.string().trim().max(300), url: z.string().trim().max(300).optional() })).max(6),
   owner: z.string().trim().max(80),
   // v14: dated updates for the profile's Updates tab (brief p17), newest first
+  motion: z.enum(MOTIONS),
   updates: z.array(z.object({ date: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "a date like 2026-12-06"), text: z.string().trim().min(1).max(280) })).max(10),
 }).partial();
 export type ProfilePatch = z.infer<typeof ProfileInput>;
@@ -49,6 +50,7 @@ export const QUESTIONS = [
   { field: "featured", q: "Up to six pieces of featured work: title, one line, link." },
   { field: "contact", q: "How should people contact you? (an email or a contact page link)" },
   { field: "logo", q: "A link to a square logo image (https://…)." },
+  { field: "motion", q: "Pick a light effect for your building: beacon, signal, sparkle, steam or none." },
   { field: "updates", q: "Any recent news? Each update gets a date (use post_update for new ones later)." },
   { field: "ctaUrl", q: "The link your main button should open (with its label in ctaLabel)." },
 ] as const;
@@ -155,6 +157,8 @@ export function brief(origin: string, u: User, r: Room | null) {
       "Put your logo big on the roof, readable from far away, and make the building show what your product does.",
       "Include a mainframe screen at ground level on the front-right facade (it opens your profile).",
       "No people, figures or animals; no text other than your mark.",
+      "Keep the art still: the city adds motion in CSS/SVG. Choose it with the profile field `motion`: " +
+        MOTIONS.map((m) => `${m} (${MOTION_HELP[m]})`).join(", ") + ".",
     ],
     questions: QUESTIONS,
     prompt:

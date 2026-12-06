@@ -40,6 +40,19 @@ export type Profile = {
   logo?: string; // small brand mark for the billboard header
   // v14: dated news shown in the profile's Updates tab, newest first
   updates?: { date: string; text: string }[];
+  // v14 (brief p8, motion bonus): a light effect drawn over the building in CSS/SVG
+  motion?: Motion;
+};
+
+export const MOTIONS = ["beacon", "signal", "sparkle", "steam", "none"] as const;
+export type Motion = (typeof MOTIONS)[number];
+/** What each motion looks like, for the brief, the MCP tool and the dashboard. */
+export const MOTION_HELP: Record<Motion, string> = {
+  beacon: "a rooftop light that blinks and sends out a ring",
+  signal: "radio waves rising from the roof",
+  sparkle: "stars twinkling around the top of the building",
+  steam: "soft puffs drifting up from the roof",
+  none: "no effect",
 };
 
 export type RoomStatus = "draft" | "pending" | "approved" | "rejected";

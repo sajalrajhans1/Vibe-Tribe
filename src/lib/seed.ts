@@ -23,7 +23,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "SR Media scripts, produces and edits video ads for DTC product brands, vertical and wide, with no shoot needed. Creative only: they make the ads, you run the campaigns.",
       owner: "Sajal Rajhans", location: "Bengaluru, India", audience: "Direct-to-consumer brands that need fresh short video ads", problem: "Ads wear out as audiences tire of them, so brands need new creative all the time.", price: "From $450 for a 3-ad pilot", contact: "https://srmedia.studio/#contact",
       featured: [{ title: "Video ads, 15 to 30 seconds", description: "Product-first, sound-on ads made for social feeds.", url: "https://srmedia.studio/#services" }, { title: "Hook variations", description: "One ad body with several opening seconds, to find the winner.", url: "https://srmedia.studio/#services" }, { title: "Vertical and wide", description: "Every ad delivered in both 9:16 and 16:9.", url: "https://srmedia.studio/#services" }],
-      ctaLabel: "See the work", ctaUrl: "https://srmedia.studio", accent: "#f2bd2c",
+      motion: "sparkle", ctaLabel: "See the work", ctaUrl: "https://srmedia.studio", accent: "#f2bd2c",
     },
   },
   {
@@ -33,7 +33,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "Dictate anywhere with Whisper AI running 100% on your machine: free, no cloud, no account and no subscription. Windows, with macOS and Linux in beta.",
       owner: "Przemek", location: "Poland", audience: "Anyone who wants private dictation that stays on their computer", problem: "Typing is slower than talking, and cloud dictation sends your voice to someone else's server.", price: "Free", contact: "support@virivox.net",
       featured: [{ title: "Feedback mode", description: "Talk while pointing at an app and get a plan for coding agents.", url: "https://virivox.net/#features" }, { title: "Meeting transcripts", description: "Timestamped transcripts split by speaker, searchable and exportable.", url: "https://virivox.net/#features" }, { title: "Local writing modes", description: "Fix grammar, change tone or summarise before it pastes.", url: "https://virivox.net/#features" }],
-      ctaLabel: "Try ViriVox", ctaUrl: "https://virivox.net", accent: "#f05a24",
+      motion: "signal", ctaLabel: "Try ViriVox", ctaUrl: "https://virivox.net", accent: "#f05a24",
     },
   },
   {
@@ -44,7 +44,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       location: "Belgium", audience: "Builders shipping with AI agents", 
       problem: "Getting a site your AI built online, with HTTPS, a domain and hosting, takes too much setup.",
       featured: [{ title: "Official DVC hackathon host", description: "Every hacker today deploys on breezedeploy.", url: "https://breezedeploy.dev/hackathon/" }, { title: "Deploy from chat", description: "Say “deploy this” in your AI tool and it ships.", url: "https://breezedeploy.dev/#features" }, { title: "Managed Postgres", description: "One click adds a database with backups and DATABASE_URL set.", url: "https://breezedeploy.dev/#features" }],
-      price: "From €9 / month", ctaLabel: "Deploy an app", ctaUrl: "https://breezedeploy.dev", accent: "#0fb5ae", billboard: "/brands/breezedeploy/board.webp?v=3", logo: "/brands/breezedeploy/mark.webp",
+      price: "From €9 / month", motion: "beacon", ctaLabel: "Deploy an app", ctaUrl: "https://breezedeploy.dev", accent: "#0fb5ae", billboard: "/brands/breezedeploy/board.webp?v=3", logo: "/brands/breezedeploy/mark.webp",
     },
   },
   {
@@ -55,7 +55,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       owner: "Nic Vandewetering", location: "Ontario, Canada", price: "CA$139 one-time license", stat: "10 licenses sold as of 3 Dec 2026",
       audience: "AI builders and newcomers to vibe coding", problem: "Newcomers need starting points, and AI-built tools need one shared place to be found and used.", contact: "support@colateral.engineering",
       featured: [{ title: "CoLateral Arcade", description: "Twenty browser games built live in CoLateral, free to play.", url: "https://colateralai.com/store/arcade" }, { title: "CoLateral Marketing", description: "A publishing queue across accounts with analytics beside it.", url: "https://colateralai.com/store/content-studio" }, { title: "Watch a build with Nic", description: "Follow a feature from idea to demo on YouTube." }],
-      ctaLabel: "Explore the tools", ctaUrl: "https://colateralai.com", accent: "#2f8cff", billboard: "/brands/colateral/board.webp?v=3", logo: "/brands/colateral/mark.webp",
+      motion: "signal", ctaLabel: "Explore the tools", ctaUrl: "https://colateralai.com", accent: "#2f8cff", billboard: "/brands/colateral/board.webp?v=3", logo: "/brands/colateral/mark.webp",
     },
   },
   {
@@ -65,7 +65,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "One simple log for training, meals and hydration, so you can see how they affect each other instead of juggling three apps.",
       owner: "Yin-Ti Yip", audience: "People who train and want workouts, meals and water in one log", problem: "Workouts, macros and habits end up spread over several apps.", price: "Free · Pro $9.99 / month", contact: "https://vital-web-sigma.vercel.app/help",
       featured: [{ title: "Exercise progress charts", description: "Estimated one-rep max over time, best set and last session.", url: "https://vital-web-sigma.vercel.app/#tour" }, { title: "Food photo estimates", description: "Calories and macros from a meal photo, reviewed before logging.", url: "https://vital-web-sigma.vercel.app/#nutrition" }, { title: "Free fitness calculators", description: "Five calculators, including one-rep max and macro targets.", url: "https://vital-web-sigma.vercel.app/tools" }],
-      ctaLabel: "Try VITAL", ctaUrl: "https://vital-web-sigma.vercel.app", accent: "#e0553a", billboard: "/brands/vital/board.webp?v=3", logo: "/brands/vital/mark.webp",
+      motion: "beacon", ctaLabel: "Try VITAL", ctaUrl: "https://vital-web-sigma.vercel.app", accent: "#e0553a", billboard: "/brands/vital/board.webp?v=3", logo: "/brands/vital/mark.webp",
     },
   },
   {
@@ -75,7 +75,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "A polished portfolio and a booking calendar in one place, so clients can see your work and book you without the email ping-pong.",
       audience: "Freelancers and independent professionals", problem: "Work, services, bookings and client inquiries are scattered across separate tools.", price: "Free · Pro $9 / month",
       featured: [{ title: "Four starter templates", description: "Starting points for designers, developers and consultants.", url: "https://novafront.cc/examples" }, { title: "Services and bookings", description: "Clients see your services and book time on the same page.", url: "https://novafront.cc/features" }, { title: "Custom domains", description: "Connect a domain you own on paid plans.", url: "https://novafront.cc/pricing" }],
-      ctaLabel: "See NovaFront", ctaUrl: "https://novafront.cc", accent: "#365cf5", billboard: "/brands/novafront/board.webp?v=3", logo: "/brands/novafront/mark.webp",
+      motion: "sparkle", ctaLabel: "See NovaFront", ctaUrl: "https://novafront.cc", accent: "#365cf5", billboard: "/brands/novafront/board.webp?v=3", logo: "/brands/novafront/mark.webp",
     },
   },
   {
@@ -83,7 +83,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     profile: {
       name: "DollarVibeClub", category: "Community", tagline: "A virtual square for the Vibe Club community.",
       story: "The home of the Vibe Club: builders hang out, join hackathons and side quests, and earn DVC coins together.",
-      ctaLabel: "Visit the club", ctaUrl: "https://dollarvibeclub.com", accent: "#d9b25f", billboard: "/brands/dollarvibeclub/board.webp?v=3", logo: "/brands/dollarvibeclub/mark.webp",
+      motion: "sparkle", ctaLabel: "Visit the club", ctaUrl: "https://dollarvibeclub.com", accent: "#d9b25f", billboard: "/brands/dollarvibeclub/board.webp?v=3", logo: "/brands/dollarvibeclub/mark.webp",
     },
   },
   {
@@ -93,7 +93,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "Work in calm 25-minute sprints with a beautiful scene in the background instead of a ticking clock in your face.",
       owner: "SR Productions", audience: "Students and anyone who wants a calm focus timer on their computer", problem: "Tabs and notifications eat working hours; one quiet screen keeps you on task.", price: "Free · themes $2.99 each",
       featured: [{ title: "Warcry theme", description: "Eight battlefield scenes, a raven companion and a forged dock.", url: "https://b2gpomodoro.me/app/" }, { title: "Rainy Days theme", description: "Eight rainy scenes that follow your day.", url: "https://b2gpomodoro.me/app/" }, { title: "B2G Radio", description: "Live stations in six moods, one tap away.", url: "https://b2gpomodoro.me/#features" }],
-      ctaLabel: "Start focusing", ctaUrl: "https://b2gpomodoro.me", accent: "#f2b84b", billboard: "/brands/b2g-pomodoro/board.webp?v=3", logo: "/brands/b2g-pomodoro/mark.webp",
+      motion: "steam", ctaLabel: "Start focusing", ctaUrl: "https://b2gpomodoro.me", accent: "#f2b84b", billboard: "/brands/b2g-pomodoro/board.webp?v=3", logo: "/brands/b2g-pomodoro/mark.webp",
     },
   },
   {
@@ -102,7 +102,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       name: "TOMMYYIPXYZ", category: "YouTube creator", tagline: "YouTube channel for people building with AI.",
       story: "Watch a build from first prompt to working app, including the fixes that short tutorials skip.",
       owner: "Tommy", location: "Belgium", stat: "305K YouTube subscribers on 3 Dec 2026",
-      ctaLabel: "Watch the channel", ctaUrl: "https://youtube.com/@TOMMYYIPXYZ", accent: "#ff3355", billboard: "/brands/tommyyipxyz/board.webp?v=3", logo: "/brands/tommyyipxyz/mark.webp", onAir: true,
+      motion: "signal", ctaLabel: "Watch the channel", ctaUrl: "https://youtube.com/@TOMMYYIPXYZ", accent: "#ff3355", billboard: "/brands/tommyyipxyz/board.webp?v=3", logo: "/brands/tommyyipxyz/mark.webp", onAir: true,
       featured: [
         { title: "Live build replays", description: "Watch a build from scratch.", url: "https://youtube.com/@TOMMYYIPXYZ" },
         { title: "tommyyipxyz.com", description: "Daily stream recaps and the road to $1M.", url: "https://tommyyipxyz.com" },
@@ -117,7 +117,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "Never miss a call: an AI receptionist answers, books and routes callers for your business around the clock.",
       owner: "David Hacker", location: "Tampa Bay, FL", audience: "Small businesses such as dental, HVAC and law offices", problem: "A missed call goes to the next business, and phones, texts and email live in separate products.", price: "Quoted per location", contact: "hello@heyquad.com",
       featured: [{ title: "AI receptionist", description: "Answers calls, books appointments and hands off to people.", url: "https://heyquad.com/ai-receptionist" }, { title: "Shared inbox and CRM", description: "Calls, texts and email in one thread with contacts and tasks.", url: "https://heyquad.com/features#inbox" }, { title: "Business phone system", description: "Number porting, ready-to-use desk phones and apps.", url: "https://heyquad.com/features#phones" }],
-      ctaLabel: "Meet the receptionist", ctaUrl: "https://heyquad.com", accent: "#b9f34b", billboard: "/brands/hey-quad/board.webp?v=3", logo: "/brands/hey-quad/mark.webp",
+      motion: "beacon", ctaLabel: "Meet the receptionist", ctaUrl: "https://heyquad.com", accent: "#b9f34b", billboard: "/brands/hey-quad/board.webp?v=3", logo: "/brands/hey-quad/mark.webp",
     },
   },
   {
@@ -127,7 +127,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "Custom WordPress sites, designed and built by Hunter for businesses that want something better than a template.",
       audience: "Freelancers and small businesses in Belgium", problem: "Small businesses need a clear, well-made site that tells their story.", price: "Quoted per project", stat: "227 websites built as of 6 Dec 2026", contact: "https://yiplabs.be/nl/contact/",
       featured: [{ title: "Banditworks", description: "Festival decor site with a configurator for organisers.", url: "https://banditworks.co.uk/" }, { title: "Koko Café", description: "Booking site for pottery-painting workshops.", url: "https://kokocreatief.nl/" }, { title: "Sankalpa Retreats", description: "Alpine retreat site with stays, dates and activities.", url: "https://sankalpa-retreats.com/" }],
-      owner: "Hunter", location: "Belgium", ctaLabel: "Get a website", ctaUrl: "https://yiplabs.be", accent: "#0f9b7a", billboard: "/brands/yiplabs/board.webp?v=3", logo: "/brands/yiplabs/mark.webp",
+      owner: "Hunter", location: "Belgium", motion: "beacon", ctaLabel: "Get a website", ctaUrl: "https://yiplabs.be", accent: "#0f9b7a", billboard: "/brands/yiplabs/board.webp?v=3", logo: "/brands/yiplabs/mark.webp",
     },
   },
   {
@@ -137,7 +137,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "Short, beautifully told stories from history and mythology that you can read or listen to wherever you are.",
       owner: "Hiel Digital", audience: "Curious readers and listeners who love history, myth and mysteries", problem: "Legend and fact blur together; Vestige labels how well each story is supported.", price: "Free to start", contact: "https://learnvestige.app/support.html",
       featured: [{ title: "The City the Sea Swallowed", description: "A free 10-minute story about a drowned ancient city.", url: "https://learnvestige.app/article/thonis?lang=en" }, { title: "The Antikythera Mechanism", description: "A free 11-minute story about an ancient astronomical machine.", url: "https://learnvestige.app/article/the-antikythera-mechanism?lang=en" }, { title: "Göbekli Tepe Before Cities", description: "A Vestige Plus story about a site older than cities.", url: "https://learnvestige.app/article/gobekli-tepe-before-cities?lang=en" }],
-      ctaLabel: "Start a story", ctaUrl: "https://learnvestige.app", accent: "#c18a36", billboard: "/brands/vestige/board.webp?v=3", logo: "/brands/vestige/mark.webp",
+      motion: "steam", ctaLabel: "Start a story", ctaUrl: "https://learnvestige.app", accent: "#c18a36", billboard: "/brands/vestige/board.webp?v=3", logo: "/brands/vestige/mark.webp",
     },
   },
 ];
