@@ -358,3 +358,113 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* v14: the simulated $10 checkout, its receipt and the membership line on the dashboard */
+.checkout {
+  position: relative;
+  margin-bottom: 16px;
+  padding: 18px 18px 14px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba(20, 33, 42, 0.1);
+  box-shadow: 0 10px 30px rgba(20, 33, 42, 0.06);
+}
+.testBadge {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 5px 9px;
+  border-radius: 99px;
+  background: #fff4d6;
+  color: #7a5600;
+  font: 650 11px/1 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  font-size: 14.5px;
+}
+.total {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(20, 33, 42, 0.15);
+  font-weight: 700;
+}
+.method {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(20, 33, 42, 0.04);
+}
+.method small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.cardChip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 30px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #1a1f71, #2b5bd7);
+  color: #fff;
+  font: 800 11px/1 var(--font-sans);
+  letter-spacing: 0.06em;
+}
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.receipt {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #eafaf2;
+  border: 1px solid #bfe9d3;
+}
+.receipt small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.tickOn {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #1fb46a;
+  color: #fff;
+  font-size: 11px;
+}
+.membership {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.membership code,
+.receipt code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}

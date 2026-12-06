@@ -26,6 +26,7 @@ export default function JoinFlow({ signedIn }: { signedIn: { name: string; email
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<React.ReactNode>(null);
+  const [receipt, setReceipt] = useState<{ id: string; amount: number; currency: string; method: string; at: string } | null>(null);
 
   async function join(e: React.FormEvent) {
     e.preventDefault();
@@ -40,10 +41,13 @@ export default function JoinFlow({ signedIn }: { signedIn: { name: string; email
   async function pay() {
     setBusy(true);
     setErr(null);
-    const r = await post("/api/pay");
+    // a short "processing" beat, like a real checkout, so the step reads as a payment
+    const [r] = await Promise.all([post("/api/pay"), new Promise((ok) => setTimeout(ok, 1100))]);
     setBusy(false);
-    if (r.ok) setStep(3);
-    else setErr(r.data.error ?? "Something went wrong.");
+    if (r.ok) {
+      setReceipt(r.data.receipt ?? null);
+      setStep(3);
+    } else setErr(r.data.error ?? "Something went wrong.");
   }
 
   return (
@@ -79,15 +83,18 @@ export default function JoinFlow({ signedIn }: { signedIn: { name: string; email
             {signedIn ? `Welcome back, ${signedIn.name}. ` : ""}A one-time listing gives you a plot next to the Tribe Center, an API key and a private draft only you
             and the admins can see.
           </p>
-          <div className={s.route} style={{ marginBottom: 16 }}>
-            <b style={{ justifyContent: "space-between" }}>
-              <span>Room listing, one-time</span>
-              <span>$10</span>
-            </b>
-            <small>Test mode: no card is collected and nothing is charged.</small>
+          <div className={s.checkout}>
+            <div className={s.testBadge}>Test mode · simulated payment</div>
+            <div className={s.line}><span>Room listing, one-time</span><span>$10.00</span></div>
+            <div className={s.line}><span>Plot, API key, private draft and review</span><span>Included</span></div>
+            <div className={`${s.line} ${s.total}`}><span>Total due today</span><span>$10.00 USD</span></div>
+            <div className={s.method}>
+              <span className={s.cardChip} aria-hidden>VISA</span>
+              <span><b>Test card •••• 4242</b><small>Simulated for this demo. No card details are collected and nothing is charged.</small></span>
+            </div>
           </div>
           <button className={s.green} onClick={pay} disabled={busy} style={{ width: "100%" }}>
-            {busy ? "Listing…" : "List my room — $10 (test mode)"}
+            {busy ? <><span className={s.spinner} aria-hidden /> Processing payment…</> : "Pay $10.00"}
           </button>
           {err && <p className={s.error}>{err}</p>}
         </div>
@@ -96,6 +103,12 @@ export default function JoinFlow({ signedIn }: { signedIn: { name: string; email
       {step === 3 && (
         <div>
           <h1 className={s.h1}>You&apos;re in</h1>
+          {receipt && (
+            <div className={s.receipt}>
+              <div className={s.line}><span><span className={s.tickOn}>✓</span> Payment received</span><span>${(receipt.amount / 100).toFixed(2)} {receipt.currency}</span></div>
+              <small>Receipt <code>{receipt.id}</code> · {receipt.method} · {new Date(receipt.at).toUTCString().slice(5, 16)} · simulated, nothing was charged</small>
+            </div>
+          )}
           <p className={s.lead}>Build your room any of four ways. Each one fills the same private draft, and you submit it for review when it looks right.</p>
           <div className={s.routes} style={{ marginBottom: 20 }}>
             {ROUTES.map(([t, d]) => (

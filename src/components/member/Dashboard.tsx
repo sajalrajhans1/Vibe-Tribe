@@ -5,6 +5,7 @@ import type { draftView } from "@/lib/drafts";
 import Shell from "./Shell";
 import Time from "./Time";
 import s from "./member.module.css";
+import type { Receipt } from "@/lib/auth";
 
 type View = ReturnType<typeof draftView>;
 type Key = { id: string; prefix: string; createdAt: string; lastUsedAt: string | null };
@@ -95,7 +96,12 @@ function Device({ src, w, h, max }: { src: string; w: number; h: number; max: nu
   );
 }
 
-export default function Dashboard({ user, initial, initialKeys }: { user: { name: string; email: string; admin: boolean }; initial: View | null; initialKeys: Key[] }) {
+const MONEY = (cents: number, cur: string) => new Intl.NumberFormat("en-US", { style: "currency", currency: cur }).format(cents / 100);
+const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+export default function Dashboard({ user, initial, initialKeys }: {
+  user: { name: string; email: string; admin: boolean; receipt: Receipt | null; viaCode: boolean }; initial: View | null; initialKeys: Key[];
+}) {
   const [view, setView] = useState<View | null>(initial);
   const [form, setForm] = useState<Form>(() => toForm(initial));
   const dirty = useRef(false);
@@ -217,6 +223,12 @@ export default function Dashboard({ user, initial, initialKeys }: { user: { name
         <span className={`${s.pill} ${s[status] ?? ""}`}>{STATUS[status] ?? status}</span>
       </div>
       {status === "rejected" && view?.reviewNote && <p className={s.error}><b>Note from the admin:</b> {view.reviewNote}</p>}
+      <p className={s.membership}>
+        <span className={s.tickOn}>✓</span> Member · room listed
+        {user.receipt ? (
+          <> · {MONEY(user.receipt.amount, user.receipt.currency)} paid {DAY.format(new Date(user.receipt.at))} · receipt <code>{user.receipt.id}</code> <small>(simulated)</small></>
+        ) : user.viaCode ? <> · included with your access code</> : null}
+      </p>
 
       <div className={s.section} style={{ borderTop: 0 }}>
         <h2 className={s.h2}>Four ways in</h2>

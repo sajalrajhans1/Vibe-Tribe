@@ -13,5 +13,5 @@ export default async function DashboardPage() {
   if (!u.listingPaidAt && u.role !== "admin") redirect("/join");
   const r = await myRoom(u);
   const keys = (await listKeys(u.id)).filter((k) => !k.revokedAt).map((k) => ({ id: k.id, prefix: k.prefix, createdAt: k.createdAt, lastUsedAt: k.lastUsedAt }));
-  return <Dashboard user={{ name: u.name, email: u.email, admin: u.role === "admin" }} initial={r ? draftView(r) : null} initialKeys={keys} />;
+  return <Dashboard user={{ name: u.name, email: u.email, admin: u.role === "admin", receipt: u.payment ?? null, viaCode: !u.payment && !!u.listingPaidAt }} initial={r ? draftView(r) : null} initialKeys={keys} />;
 }

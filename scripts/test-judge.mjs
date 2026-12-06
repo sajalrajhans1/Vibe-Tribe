@@ -32,7 +32,16 @@ const stamp = Date.now().toString(36);
 const NAME = `Judge Check ${stamp}`;
 const member = {}, admin = {}, visitor = {};
 await call("/api/auth/join", { jar: member, method: "POST", body: { name: NAME, email: `judge-${stamp}@example.com` } });
-await call("/api/pay", { jar: member, method: "POST" });
+// simulated $10 listing (brief p6): nothing unlocks before it; it records one receipt; paying again changes nothing
+for (const [path, method] of [["/api/keys", "POST"], ["/api/brief.pdf", "GET"], ["/api/draft", "POST"]])
+  ok((await call(path, { jar: member, method, raw: true })).status === 402, `${method} ${path} waits for the $10 listing (402)`);
+ok((await call("/dashboard", { jar: member, raw: true })).status === 307, "the dashboard sends an unpaid member back to checkout");
+const paid = await call("/api/pay", { jar: member, method: "POST" });
+ok(paid.ok && paid.testMode && /^VT-\d{6}-[0-9A-F]{6}$/.test(paid.receipt?.id) && paid.receipt.amount === 1000 && paid.receipt.currency === "USD",
+  `paying records a $10.00 test receipt (${paid.receipt?.id})`);
+const again = await call("/api/pay", { jar: member, method: "POST" });
+ok(again.receipt?.id === paid.receipt.id, "paying twice keeps the one receipt");
+ok((await call("/api/pay", { method: "POST", raw: true })).status === 401, "paying needs a member session");
 const { token } = await call("/api/keys", { jar: member, method: "POST" });
 
 // 3. the MCP route end to end

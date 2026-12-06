@@ -14,7 +14,10 @@ export type User = {
   // v14: how the account was made. Access codes are shared (judges, admins), so a code may only open an account
   // that was itself made with a code; accounts from /join (and older ones without this field from /join) stay theirs.
   via?: "join" | "code";
+  // v14: the simulated $10 listing payment (test mode: no card is ever collected, nothing is charged)
+  payment?: Receipt;
 };
+export type Receipt = { id: string; amount: number; currency: "USD"; item: string; method: string; at: string; testMode: true };
 export type ApiKey = { id: string; userId: string; prefix: string; sha256: string; createdAt: string; lastUsedAt: string | null; revokedAt: string | null };
 
 const COOKIE = "vt_uid";
