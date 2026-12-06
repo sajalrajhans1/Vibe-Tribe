@@ -5,6 +5,7 @@
 //   "vt-open" {screen}  opens a screen (a building click opens that project in Browse Projects)
 //   "vt-me"   {signedIn} tells the city who's here (the ring reads VIBE CENTER once you're signed in)
 //   "vt-voted" {slug, votes} after a vote, so the building can grow or shrink
+//   "vt-gate" "build"     a guest tapped something that needs an account: the sign-up popup (see Gate below)
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, readMarks, type Pulse } from "@/components/community/client";
@@ -38,9 +39,54 @@ export type Screen =
 type Ctx = {
   me: Me | null; ready: boolean; projects: Card[]; rules: Rules | null; pulse: Pulse | null; marks: Record<string, number>;
   refresh: () => Promise<void>; open: (s: Screen) => void; openChat: (channel?: string) => void; joinMeeting: (id: string) => void;
-  needAccount: () => boolean; toast: (t: string) => void; setProjects: React.Dispatch<React.SetStateAction<Card[]>>;
+  needAccount: (kind?: GateKind) => boolean; toast: (t: string) => void; setProjects: React.Dispatch<React.SetStateAction<Card[]>>;
 };
 const ShellCtx = createContext<Ctx | null>(null);
+
+/**
+ * v16.9: what a guest tried to do. Instead of being sent straight to sign-up, they see a small popup with a mascot
+ * scene for that kind of thing, and choose: sign up, or keep exploring.
+ */
+export type GateKind = "join" | "chat" | "friends" | "meet" | "build" | "vote";
+const GATES: Record<GateKind, { img: string; title: string; text: string }> = {
+  join: { img: "join", title: "Join the community", text: "Make a free account to join project communities, follow their news and talk with the team." },
+  chat: { img: "chat", title: "Say hello", text: "Make a free account to chat with builders and join the discussion on any project." },
+  friends: { img: "friends", title: "Make friends in the city", text: "Make a free account to add friends, send messages, heart profiles and set up your own profile." },
+  meet: { img: "meet", title: "Join the meeting", text: "Make a free account to join live meetings and save your seat for the ones coming up." },
+  build: { img: "build", title: "Put your project on the map", text: "Make a free account to give your project its own building in the city." },
+  vote: { img: "account", title: "Make your vote count", text: "Make a free account to upvote projects and comments, and help the best work rise." },
+};
+
+function Gate({ kind, onClose, onAuth }: { kind: GateKind | null; onClose: () => void; onAuth: (mode: "signin" | "signup") => void }) {
+  const [mounted, leaving] = usePresence(!!kind, 260);
+  const [last, setLast] = useState<GateKind>("join");
+  if (kind && kind !== last) setLast(kind);
+  useEffect(() => {
+    if (!kind) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [kind, onClose]);
+  if (!mounted) return null;
+  const g = GATES[kind ?? last];
+  return (
+    <div className={cx(u.root, u.gateScrim, leaving && u.gateLeaving)} onClick={onClose}>
+      <div className={u.gate} role="dialog" aria-modal="true" aria-labelledby="vt-gate-title" onClick={(e) => e.stopPropagation()}>
+        <button className={u.gateX} onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+        <img className={u.gateArt} src={`/ui/gate-${g.img}.webp`} alt="" />
+        <h2 id="vt-gate-title">{g.title}</h2>
+        <p>{g.text}</p>
+        <button className={cx(u.btn, u.gateGo)} autoFocus onClick={() => onAuth("signup")}><Icon name="sparkle" />Sign up free</button>
+        <button className={cx(u.btn, u.btnSoft, u.gateGo)} onClick={onClose}>I&apos;ll keep exploring</button>
+        <div className={u.gateFoot}>Already a member? <button onClick={() => onAuth("signin")}>Sign in</button></div>
+      </div>
+    </div>
+  );
+}
 
 /**
  * v16.2: the hand-off from the city to sign in / sign up. A frosted veil rises over the city (blur, then the sign-in
@@ -115,7 +161,7 @@ export default function Shell({ initialSlug }: { initialSlug?: string }) {
   // the address bar follows the open project (shareable /p/<slug> links), like before
   useEffect(() => {
     const slug = screen?.kind === "browse" ? screen.slug : undefined;
-    const want = slug ? `/p/${slug}` : "/";
+    const want = slug ? `/p/${slug}` : "/city";
     if (window.location.pathname !== want && (slug || window.location.pathname.startsWith("/p/"))) window.history.replaceState(null, "", want);
     const card = slug && projects.find((p) => p.slug === slug);
     document.title = card ? `${card.name} — Vibe Tribe` : "Vibe Tribe — a living city of builders";
@@ -123,11 +169,17 @@ export default function Shell({ initialSlug }: { initialSlug?: string }) {
   }, [screen, projects]);
 
   const toast = useCallback((t: string) => setToast({ t, k: Date.now() }), []);
-  const needAccount = useCallback(() => {
+  const [gate, setGate] = useState<GateKind | null>(null);
+  const needAccount = useCallback((kind: GateKind = "join") => {
     if (me) return false;
-    goAuth(router, "signup");
+    setGate(kind);
     return true;
-  }, [me, router]);
+  }, [me]);
+  useEffect(() => {
+    const onGate = (e: Event) => setGate(((e as CustomEvent<GateKind>).detail) || "join");
+    window.addEventListener("vt-gate", onGate);
+    return () => window.removeEventListener("vt-gate", onGate);
+  }, []);
 
   const ctx: Ctx = useMemo(
     () => ({
@@ -135,7 +187,7 @@ export default function Shell({ initialSlug }: { initialSlug?: string }) {
       open: (s) => setScreen(s),
       openChat: (channel) => setChat({ open: true, channel: channel ?? null, tab: channel && channel !== "global" ? "joined" : "global" }),
       joinMeeting: (id) => {
-        if (needAccount()) return;
+        if (needAccount("meet")) return;
         setScreen(null);
         setMeeting(id);
       },
@@ -193,7 +245,7 @@ export default function Shell({ initialSlug }: { initialSlug?: string }) {
             <Icon name="people" />
             {(pulse?.requests ?? 0) > 0 && <span className={u.badge}>{pulse!.requests}</span>}
           </button>
-          <button className={cx(u.dark, u.fab)} onClick={() => (needAccount() ? null : setScreen({ kind: "hub", tab: "friends" }))} aria-label="Messages" title="Messages">
+          <button className={cx(u.dark, u.fab)} onClick={() => (needAccount("friends") ? null : setScreen({ kind: "hub", tab: "friends" }))} aria-label="Messages" title="Messages">
             <Icon name="plane" />
             {unreadDms - (pulse?.requests ?? 0) > 0 && <span className={u.badge}>{unreadDms - (pulse?.requests ?? 0)}</span>}
           </button>
@@ -214,6 +266,7 @@ export default function Shell({ initialSlug }: { initialSlug?: string }) {
       <Hub open={screen?.kind === "hub"} tab={screen?.kind === "hub" ? screen.tab : undefined} id={screen?.kind === "hub" ? screen.id : undefined} dm={screen?.kind === "hub" ? screen.dm : undefined} onClose={() => setScreen(null)} />
       <Center open={screen?.kind === "center"} onClose={() => setScreen(null)} onChat={(tab) => { setScreen(null); setChat({ open: true, channel: null, tab }); }} primary={primary} />
       {meeting && <MeetingRoom id={meeting} onClose={() => setMeeting(null)} />}
+      <Gate kind={gate} onClose={() => setGate(null)} onAuth={(mode) => goAuth(router, mode)} />
       {toastMsg && <div key={toastMsg.k} className={cx(u.root, u.toast)} onAnimationEnd={() => setToast(null)}>{toastMsg.t}</div>}
     </ShellCtx.Provider>
   );
@@ -259,7 +312,7 @@ function ChatPanel({ open, channel, tab, onTab, onChannel, onClose }: {
           <img src="/ui/app-6.webp" alt="" style={{ width: "3.6rem", height: "3.6rem", marginBottom: "0.9rem", filter: "drop-shadow(0 8px 14px rgba(0,0,0,.15))" }} />
           <b style={{ fontSize: "1.02rem" }}>Your project chats live here</b>
           <p className={u.muted} style={{ textAlign: "center", fontSize: "0.9rem", margin: "0.35rem 0 1rem", maxWidth: "17rem", lineHeight: 1.45 }}>Sign in to join project communities and chat with their teams.</p>
-          <button className={u.btn} onClick={() => needAccount()}>Sign in</button>
+          <button className={u.btn} onClick={() => needAccount("chat")}>Sign in</button>
         </div>
       ) : joined.length === 0 ? (
         <div key="none" className={cx(u.center, u.slide)}>

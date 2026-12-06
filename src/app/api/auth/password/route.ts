@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkPassword, startSession, userByEmail } from "@/lib/auth";
+import { checkPassword, startSession, userByEmail, leaveJudgeWorld } from "@/lib/auth";
 import { fail, json } from "@/lib/http";
 import { sendVerification } from "@/lib/verify";
 
@@ -7,6 +7,7 @@ const Body = z.object({ email: z.string().trim().email().max(200), password: z.s
 
 // v15: sign back in with the email and password chosen when joining.
 export async function POST(req: Request) {
+  await leaveJudgeWorld();
   const b = Body.safeParse(await req.json().catch(() => ({})));
   if (!b.success) return fail("Enter your email and password.");
   const u = await userByEmail(b.data.email);

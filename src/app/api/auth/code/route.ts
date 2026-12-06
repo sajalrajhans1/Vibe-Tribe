@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { codeRole, createUser, saveUser, startSession, userByEmail } from "@/lib/auth";
+import { codeRole, createUser, saveUser, startSession, userByEmail, leaveJudgeWorld } from "@/lib/auth";
 import { fail, json } from "@/lib/http";
 
 const Body = z.object({ email: z.string().trim().email(), code: z.string().trim().min(1).max(100), name: z.string().trim().max(80).optional() });
 
 // Sign in with email + access code. The member and admin codes come from the environment (VT_MEMBER_CODE, VT_ADMIN_CODE).
 export async function POST(req: Request) {
+  await leaveJudgeWorld();
   const b = Body.safeParse(await req.json().catch(() => ({})));
   if (!b.success) return fail("Enter your email and access code.");
   const role = codeRole(b.data.code);

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { currentUser, type User } from "@/lib/auth";
 import { areFriends, friendships } from "@/lib/community";
 import { fail, json } from "@/lib/http";
-import { bannerUrl, builderCard, hearts, scoreboard, toggleHeart, type ProjectMeta } from "@/lib/social";
+import { builderCard, projectBanner, hearts, scoreboard, toggleHeart, type ProjectMeta } from "@/lib/social";
 import { all, get } from "@/lib/store";
 
 /** v16: one builder's profile: card, projects they own, and how you're connected. */
@@ -18,7 +18,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const f = fs.find((f) => f.a === id || f.b === id);
   return json({
     builder: builderCard(x, builders.get(id), { owns: own.map((r) => r.live!.profile.name) }),
-    projects: own.map((r) => ({ slug: r.slug, name: r.live!.profile.name, tagline: r.live!.profile.tagline, logo: r.live!.profile.logo ?? null, banner: bannerUrl(r.slug), rep: projects.get(r.slug)?.rep ?? 100 })),
+    projects: own.map((r) => ({ slug: r.slug, name: r.live!.profile.name, tagline: r.live!.profile.tagline, logo: r.live!.profile.logo ?? null, banner: projectBanner(r.slug, metas.find((m) => m.id === r.id)?.banner, r.live!.profile), rep: projects.get(r.slug)?.rep ?? 100 })),
     hearted: !!u && hs.some((h) => h.from === u.id && h.to === id),
     friend: f ? (f.status === "accepted" ? "friends" : f.requestedBy === u?.id ? "sent" : "incoming") : "none",
     me: u?.id === id,

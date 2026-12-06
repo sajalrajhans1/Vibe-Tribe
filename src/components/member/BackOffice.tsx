@@ -52,7 +52,7 @@ export default function BackOffice({ data }: { data: BackOfficeData }) {
   const people = data.people.filter((p) => !q || `${p.name} ${p.email}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <Shell right={<><Link className={s.brand} href="/dashboard">My room</Link><Link className={s.brand} href="/">The city</Link></>}>
+    <Shell right={<><Link className={s.brand} href="/dashboard">My room</Link><Link className={s.brand} href="/city">The city</Link></>}>
       <h1 className={s.h1}>Back office</h1>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 10, margin: "8px 0 18px" }}>
         {data.stats.map((x) => (

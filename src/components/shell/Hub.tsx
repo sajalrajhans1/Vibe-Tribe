@@ -47,7 +47,7 @@ export default function Hub({ open, tab, id, dm, onClose }: { open: boolean; tab
   return (
     <Window open={open} onClose={onClose} label="Community Hub" nav={nav} active={id ? "builders" : t} onNav={setTab}
       head={<div className={u.sideHead}><img src="/ui/app-4.webp" alt="" /><div><b>Community Hub</b><small>{me ? me.name : "Builders of Vibe Tribe"}</small></div></div>}
-      foot={me && <button className={u.navItem} onClick={async () => { await api("/api/auth/logout", {}); window.location.href = "/"; }}><Icon name="logout" />Sign out</button>}>
+      foot={me && <button className={u.navItem} onClick={signOut}><Icon name="logout" />Sign out</button>}>
       <div key={`${t}:${id ?? ""}`} className={u.pane} style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
         {id ? <Builder id={id} friends={friends} onFriends={loadFriends} onBack={() => go({ kind: "hub", tab: "builders" })} />
           : !me && t !== "builders" ? <SignInFirst />
@@ -63,7 +63,7 @@ export default function Hub({ open, tab, id, dm, onClose }: { open: boolean; tab
 
 function SignInFirst() {
   const { needAccount } = useShell();
-  return <Empty img="/ui/app-10.webp" title="Sign in to see your connections"><span>Friends, requests and your profile appear once you have an account.</span><button className={u.btn} style={{ marginTop: "0.4rem" }} onClick={() => needAccount()}>Sign in or join</button></Empty>;
+  return <Empty img="/ui/app-10.webp" title="Sign in to see your connections"><span>Friends, requests and your profile appear once you have an account.</span><button className={u.btn} style={{ marginTop: "0.4rem" }} onClick={() => needAccount("friends")}>Sign in or join</button></Empty>;
 }
 
 export function LevelPill({ level, name }: { level: number; name: string }) {
@@ -97,7 +97,7 @@ function Builders() {
         {!list ? (
           <div className={cx(u.grid, u.grid2)}>{Array.from({ length: 6 }, (_, i) => <div key={i} className={u.skeleton} />)}</div>
         ) : !shown.length ? (
-          <Empty img="/ui/app-16.webp" title="No builders here yet">{sort === "l2" ? "Level 2 builders run a project with 200+ reputation and 5+ active members." : "Try another search."}</Empty>
+          <Empty img="/ui/app-16.webp" title={sort === "l2" ? "No Level 2 builders yet" : sort === "l1" ? "No Level 1 builders yet" : "No builders here yet"}>{sort === "l2" ? "Level 2 builders reach 300 reputation with a project at 200+ reputation and 5+ active members." : sort === "l1" ? "Level 1 builders earn 150 reputation from upvotes, hearts, friends and their community." : "Try another search."}</Empty>
         ) : (
           <div className={cx(u.grid, u.grid2)}>
             {shown.map((b, i) => (
@@ -141,7 +141,7 @@ function Builder({ id, friends, onFriends, onBack }: { id: string; friends: Frie
   if (!d) return <><Head title="" onBack={onBack} /><Spinner /></>;
   const b = d.builder;
   async function friend(op: string) {
-    if (needAccount()) return;
+    if (needAccount("friends")) return;
     const r = await api("/api/community", { action: "friend", userId: id, op });
     if (!r.ok) return toast(r.data.error ?? "Couldn't do that.");
     toast(op === "request" ? "Friend request sent." : op === "accept" ? "You're friends now." : "Done.");
@@ -156,12 +156,15 @@ function Builder({ id, friends, onFriends, onBack }: { id: string; friends: Frie
           <img className={u.xPic} src={b.avatar} alt="" />
           <div className={u.actions} style={{ paddingTop: "0.8rem" }}>
             {d.me ? (
-              <button className={cx(u.btn, u.btnLight)} onClick={() => go({ kind: "hub", tab: "profile" })}><Icon name="edit" />Edit profile</button>
+              <>
+                <button className={cx(u.btn, u.btnLight)} onClick={() => go({ kind: "hub", tab: "profile" })}><Icon name="edit" />Edit profile</button>
+                <button className={cx(u.btn, u.btnLight)} onClick={signOut}><Icon name="logout" />Sign out</button>
+              </>
             ) : (
               <>
                 <button className={cx(u.iconBtn)} style={{ width: "2.4rem", height: "2.4rem", color: d.hearted ? "#ff2d55" : undefined, background: d.hearted ? "rgba(255,45,85,.12)" : undefined }}
                   aria-pressed={d.hearted} aria-label={d.hearted ? "Remove heart" : "Heart this profile"} onClick={async () => {
-                    if (needAccount()) return;
+                    if (needAccount("friends")) return;
                     const r = await api<{ hearted: boolean }>(`/api/builders/${id}`, { action: "heart" });
                     if (r.ok) setD({ ...d, hearted: r.data.hearted, builder: { ...b, hearts: b.hearts + (r.data.hearted ? 1 : -1) } });
                   }}><Icon name="heart" fill={d.hearted} /></button>
@@ -326,6 +329,12 @@ export function AvatarPicker({ value, onChange, upload }: { value: string; onCha
   );
 }
 
+/** v18: sign out from anywhere in the hub (a judge also leaves the judges' city) */
+async function signOut() {
+  await api("/api/auth/logout", {});
+  window.location.href = "/";
+}
+
 function YourProfile() {
   const { me, refresh, toast, open: go } = useShell();
   const [f, setF] = useState(() => ({ name: me?.name ?? "", headline: me?.headline ?? "", bio: me?.bio ?? "", location: me?.location ?? "", links: me?.links?.length ? me.links : [{ label: "", url: "" }] }));
@@ -336,7 +345,7 @@ function YourProfile() {
   if (!me) return null;
   return (
     <>
-      <Head title="Your Profile" sub="What other builders see. Make it yours." right={<button className={cx(u.btn, u.btnLight)} onClick={() => go({ kind: "hub", tab: "builders", id: me.id })}><Icon name="eye" />View</button>} />
+      <Head title="Your Profile" sub="What other builders see. Make it yours." right={<div className={u.actions}><button className={cx(u.btn, u.btnLight)} onClick={() => go({ kind: "hub", tab: "builders", id: me.id })}><Icon name="eye" />View</button><button className={cx(u.btn, u.btnLight)} onClick={signOut}><Icon name="logout" />Sign out</button></div>} />
       <div className={u.scroll} style={{ maxWidth: "52rem" }}>
         <div className={u.xBanner} style={{ backgroundImage: `url(${banner?.p ?? me.banner})` }} />
         <img className={u.xPic} src={avatar?.p ?? me.avatar} alt="" />
@@ -400,7 +409,7 @@ function Reputation() {
     { label: `${plural(me.hearts, "heart")} × 4`, v: me.hearts * 4 },
     { label: `25% of your projects' reputation (${projRep})`, v: Math.round(projRep * 0.25) },
   ];
-  const next = me.level === 0 ? { name: "Level 1", need: "own a project in the city, or reach 120 reputation", at: 120 } : me.level === 1 ? { name: "Level 2", need: "reach 300 reputation with a project at 200+ reputation and 5+ members active this week", at: 300 } : null;
+  const next = me.level === 0 ? { name: "Level 1", need: "earn 150 reputation from upvotes, hearts, friends and your community", at: 150 } : me.level === 1 ? { name: "Level 2", need: "reach 300 reputation with a project at 200+ reputation and 5+ members active this week", at: 300 } : null;
   return (
     <>
       <Head title="Reputation Score" sub="Earned from your friends, hearts on your profile and the projects you run." />
@@ -436,7 +445,7 @@ function Reputation() {
                 <div className={u.box}><h3>Project reputation</h3>{rules.project.map((r) => <div key={r.label} className={u.item} style={{ minHeight: "2.3rem", padding: "0.3rem 0" }}><span style={{ flex: 1 }}>{r.label}</span><b>{r.value}</b></div>)}</div>
                 <div className={u.box}><h3>Levels</h3>
                   <div className={u.item} style={{ padding: "0.4rem 0" }}><LevelPill level={2} name="Level 2" /><small style={{ flex: 1 }}>300+ reputation and a project with 200+ reputation and 5+ active members</small></div>
-                  <div className={u.item} style={{ padding: "0.4rem 0" }}><LevelPill level={1} name="Level 1" /><small style={{ flex: 1 }}>A project in the city, or 120+ reputation</small></div>
+                  <div className={u.item} style={{ padding: "0.4rem 0" }}><LevelPill level={1} name="Level 1" /><small style={{ flex: 1 }}>150+ reputation, earned from upvotes, hearts, friends and community</small></div>
                   <div className={u.item} style={{ padding: "0.4rem 0" }}><LevelPill level={0} name="New builder" /><small style={{ flex: 1 }}>Everyone starts here</small></div>
                 </div>
               </>

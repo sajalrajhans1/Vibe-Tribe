@@ -1,6 +1,7 @@
 // Tiny document store: Postgres (DATABASE_URL, injected by breezedeploy) with an
 // in-memory fallback for local development. Data volumes are small, so collections
 // are read whole and filtered in JS — simple and easy to hand over.
+import { cookies } from "next/headers";
 import { Pool } from "pg";
 
 type Doc = Record<string, unknown> & { id: string };
@@ -13,6 +14,18 @@ const g = globalThis as unknown as {
 };
 
 const usePg = !!process.env.DATABASE_URL;
+
+// v18: the judges' city is a world of its own. A judge's browser carries vt_demo=1 and every collection it reads or
+// writes is kept under "demo:", so nothing made there shows up in the public city (and the other way round).
+export const DEMO_COOKIE = "vt_demo";
+export async function namespace(): Promise<string> {
+  try {
+    return (await cookies()).get(DEMO_COOKIE)?.value === "1" ? "demo:" : "";
+  } catch {
+    return ""; // outside a request (build time, scripts)
+  }
+}
+const col = async (c: string) => (await namespace()) + c;
 
 function pool() {
   if (!g.__vtPool) g.__vtPool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
@@ -37,15 +50,17 @@ async function ready() {
   return g.__vtReady;
 }
 
-export async function all<T extends Doc>(collection: string): Promise<T[]> {
+export async function all<T extends Doc>(name: string): Promise<T[]> {
   await ready();
+  const collection = await col(name);
   if (!usePg) return [...(g.__vtMem!.get(collection)?.values() ?? [])].map((d) => structuredClone(d) as T);
   const r = await pool().query("SELECT data FROM docs WHERE collection = $1", [collection]);
   return r.rows.map((x) => x.data as T);
 }
 
-export async function get<T extends Doc>(collection: string, id: string): Promise<T | null> {
+export async function get<T extends Doc>(name: string, id: string): Promise<T | null> {
   await ready();
+  const collection = await col(name);
   if (!usePg) {
     const d = g.__vtMem!.get(collection)?.get(id);
     return d ? (structuredClone(d) as T) : null;
@@ -54,8 +69,9 @@ export async function get<T extends Doc>(collection: string, id: string): Promis
   return (r.rows[0]?.data as T) ?? null;
 }
 
-export async function put<T extends Doc>(collection: string, doc: T): Promise<T> {
+export async function put<T extends Doc>(name: string, doc: T): Promise<T> {
   await ready();
+  const collection = await col(name);
   if (!usePg) {
     if (!g.__vtMem!.has(collection)) g.__vtMem!.set(collection, new Map());
     g.__vtMem!.get(collection)!.set(doc.id, structuredClone(doc));
@@ -69,8 +85,9 @@ export async function put<T extends Doc>(collection: string, doc: T): Promise<T>
   return doc;
 }
 
-export async function remove(collection: string, id: string) {
+export async function remove(name: string, id: string) {
   await ready();
+  const collection = await col(name);
   if (!usePg) return void g.__vtMem!.get(collection)?.delete(id);
   await pool().query("DELETE FROM docs WHERE collection = $1 AND id = $2", [collection, id]);
 }

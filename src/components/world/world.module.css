@@ -983,3 +983,17 @@
     opacity: 1;
   }
 }
+
+/* v17: the landing page's live demo: the city fills its card instead of the window */
+.root.demo {
+  position: absolute;
+  background: transparent;
+}
+.demo .panel {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+.demo .vignette {
+  opacity: 0.6;
+}

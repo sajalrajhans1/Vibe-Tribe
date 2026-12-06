@@ -88,7 +88,12 @@
   padding: 0 1rem 0 0.35rem;
   font-weight: 800;
   text-decoration: none;
-  color: #1d1d1f;
+  /* v16.9: dark, like the Vibe Tribe pill over the city (a label here, so no hover fill) */
+  color: #fff;
+  cursor: default;
+}
+.brand::before {
+  display: none;
 }
 .brand img {
   width: 2.1rem;
@@ -256,4 +261,9 @@
   background: rgba(255, 196, 0, 0.14);
   color: #7a5a00;
   font-size: 0.85rem;
+}
+
+/* v18: the judges' door, right under "Enter as guest" */
+.judgeBtn {
+  margin-top: 0.6rem;
 }

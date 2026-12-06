@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/components/community/client";
-import { Glass, Icon, Seg, cx, u } from "@/components/shell/kit";
+import { Icon, Seg, cx, u } from "@/components/shell/kit";
 import { AvatarPicker } from "@/components/shell/Hub";
 import s from "./login.module.css";
 
@@ -31,7 +31,10 @@ function Login() {
   const [verify, setVerify] = useState<{ email: string; dev?: string } | null>(null);
   const [otp, setOtp] = useState("");
   const [note, setNote] = useState<string | null>(null);
-  useEffect(() => setErr(null), [mode, how, step, verify]);
+  // v18: judges sign in with the judge password and land in their own city
+  const [judge, setJudge] = useState(false);
+  const [jpw, setJpw] = useState("");
+  useEffect(() => setErr(null), [mode, how, step, verify, judge]);
   // v16.2: arriving from the city, the veil it left behind fades away as this screen comes in
   useEffect(() => {
     document.getElementById("vt-veil")?.remove();
@@ -41,7 +44,7 @@ function Login() {
   const toCity = (e?: React.MouseEvent) => {
     e?.preventDefault();
     setLeaving(true);
-    setTimeout(() => (window.location.href = "/"), 380);
+    setTimeout(() => (window.location.href = "/city"), 380);
   };
 
   async function signIn(e: React.FormEvent) {
@@ -52,7 +55,15 @@ function Login() {
     if (!r.ok) return setErr(r.data.error ?? "Something went wrong.");
     const d = r.data as { verify?: boolean; email?: string; devCode?: string };
     if (d.verify) return setVerify({ email: d.email ?? email, dev: d.devCode });
-    window.location.href = "/";
+    window.location.href = "/city";
+  }
+  async function judgeIn(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const r = await api("/api/auth/judge", { password: jpw });
+    setBusy(false);
+    if (!r.ok) return setErr(r.data.error ?? "Something went wrong.");
+    window.location.href = "/city";
   }
   async function createAccount(e: React.FormEvent) {
     e.preventDefault();
@@ -72,7 +83,7 @@ function Login() {
     setVerify(null);
     setOtp("");
     if (mode === "signup") setStep(2);
-    else window.location.href = "/";
+    else window.location.href = "/city";
   }
   async function resend() {
     setNote(null);
@@ -94,7 +105,7 @@ function Login() {
   return (
     <div className={cx(u.root, s.page, leaving && s.leaving)}>
       <div className={s.art}>
-        <Glass as="div" className={s.brand}><img src="/ui/app-1.webp" alt="" />Vibe Tribe</Glass>
+        <div className={cx(u.dark, s.brand)}><img src="/ui/app-1.webp" alt="" />Vibe Tribe</div>
         <div className={s.artText}>
           <h2>A living city of real companies.</h2>
           <p>Put your company&apos;s building on the map, meet the teams behind the others and grow a community around your work.</p>
@@ -102,7 +113,16 @@ function Login() {
       </div>
       <div className={s.side}>
         <div className={s.form}>
-          {verify ? (
+          {judge ? (
+            <form key="judge" className={s.step} onSubmit={judgeIn}>
+              <h1 className={s.h1}>Judge sign in</h1>
+              <p className={s.lead}>Welcome! Enter the judge password to explore the city as a member.</p>
+              <label className={u.field}>Judge password<input className={u.input} type="password" required autoFocus autoComplete="current-password" value={jpw} onChange={(e) => setJpw(e.target.value)} /></label>
+              <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy || !jpw}>{busy ? <><span className={u.spin} />Signing in…</> : "Sign in as judge"}</button>
+              {err && <p className={u.error}>{err}</p>}
+              <p className={s.foot}><button type="button" className={s.link} onClick={() => setJudge(false)}>Back to sign in</button></p>
+            </form>
+          ) : verify ? (
             <form key="verify" className={s.step} onSubmit={confirm}>
               {mode === "signup" && <div className={s.dots} aria-label="Step 1 of 3">{[1, 2, 3].map((i) => <i key={i} className={i <= 1 ? s.on : undefined} />)}</div>}
               <h1 className={s.h1}>Check your email</h1>
@@ -129,7 +149,8 @@ function Login() {
               <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy}>{busy ? <><span className={u.spin} />Signing in…</> : "Sign in"}</button>
               {err && <p className={u.error}>{err}</p>}
               <div className={s.or}>or</div>
-              <Link className={cx(u.btn, u.btnLight, u.btnLg, u.wide)} href="/" onClick={toCity}>Enter as guest</Link>
+              <Link className={cx(u.btn, u.btnLight, u.btnLg, u.wide)} href="/city" onClick={toCity}>Enter as guest</Link>
+              <button type="button" className={cx(u.btn, u.btnLight, u.btnLg, u.wide, s.judgeBtn)} onClick={() => setJudge(true)}><Icon name="star" />Judge sign in</button>
               <p className={s.foot}>New here? <button type="button" className={s.link} onClick={() => { setMode("signup"); setStep(1); }}>Create an account</button></p>
             </form>
           ) : (
@@ -145,7 +166,8 @@ function Login() {
                   <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy}>{busy ? <><span className={u.spin} />Creating…</> : "Continue"}</button>
                   {err && <p className={u.error}>{err}</p>}
                   <div className={s.or}>or</div>
-                  <Link className={cx(u.btn, u.btnLight, u.btnLg, u.wide)} href="/" onClick={toCity}>Enter as guest</Link>
+                  <Link className={cx(u.btn, u.btnLight, u.btnLg, u.wide)} href="/city" onClick={toCity}>Enter as guest</Link>
+              <button type="button" className={cx(u.btn, u.btnLight, u.btnLg, u.wide, s.judgeBtn)} onClick={() => setJudge(true)}><Icon name="star" />Judge sign in</button>
                   <p className={s.foot}>Have an account? <button type="button" className={s.link} onClick={() => setMode("signin")}>Sign in</button></p>
                 </form>
               )}
@@ -167,7 +189,7 @@ function Login() {
                   <button className={s.choice} onClick={() => router.push("/join")}>
                     <img src="/ui/app-11.webp" alt="" /><span style={{ flex: 1 }}><b>Add my project</b><small>One-time $10 listing (test mode), then build it with your AI agent, the API or an upload.</small></span><Icon name="chevron" className={u.muted} />
                   </button>
-                  <button className={s.choice} onClick={() => (window.location.href = "/")}>
+                  <button className={s.choice} onClick={() => (window.location.href = "/city")}>
                     <img src="/ui/app-15.webp" alt="" /><span style={{ flex: 1 }}><b>Skip for now</b><small>Explore the city, join communities and add a project later.</small></span><Icon name="chevron" className={u.muted} />
                   </button>
                 </div>

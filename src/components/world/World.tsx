@@ -18,7 +18,7 @@ import PlateLayer from "./PlateLayer";
 import { Pic, maskSources, maskUrl } from "./Pic";
 import { useStage } from "./useStage";
 import { BaseGlow, RoomMotion } from "./Motion";
-import Shell, { goAuth } from "@/components/shell/Shell";
+import Shell from "@/components/shell/Shell";
 import Sign from "./Sign";
 import OUTER from "@/lib/world-outer.json";
 import styles from "./world.module.css";
@@ -110,7 +110,9 @@ const footprint = (b: Box, art: RoomArt) => {
   return { hw, hh: hw / 2 };
 };
 
-export default function World({ rooms, openCells, initialSlug, peek = false }: { rooms: PublicRoom[]; openCells: [number, number][]; initialSlug?: string; peek?: boolean }) {
+// v17: `demo` is the landing page's live city: drag and pinch only. No HUD, nothing opens on a tap, no keyboard,
+// the wheel scrolls the page, and it fills its container instead of the window.
+export default function World({ rooms, openCells, initialSlug, peek = false, demo = false }: { rooms: PublicRoom[]; openCells: [number, number][]; initialSlug?: string; peek?: boolean; demo?: boolean }) {
   const router = useRouter();
   const [hover, setHover] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(initialSlug ?? null);
@@ -328,6 +330,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
       onFrame: placeTag,
       onSettle: updateLod,
       onHover: (sx, sy) => setHover(hitTest(sx, sy)),
+      // (demo: the hover pill still names buildings; taps below only zoom on a double tap)
       onLeave: () => setHover(null),
       onPress: (sx, sy) => setHover(hitTest(sx, sy)),
       onDragStart: () => setHover(null),
@@ -337,7 +340,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
         const now = performance.now();
         const prev = lastTap.current;
         lastTap.current = { t: now, x: sx, y: sy };
-        if (!hit) {
+        if (!hit || demo) {
           if (focus) setFocus(null);
           // double-click / double-tap on the open map zooms in there
           if (now - prev.t < 320 && Math.hypot(sx - prev.x, sy - prev.y) < 30) {
@@ -346,8 +349,9 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
           }
           return;
         }
-        if (hit === PLAZA_KEY) { if (signedIn) openScreen({ kind: "center" }); else goAuth(router, "signup"); }
-        else if (hit.startsWith("@plot:")) { if (signedIn) router.push("/join"); else goAuth(router, "signup"); }
+        // v16.9: a guest gets the sign-up popup (Shell's Gate), not a jump to the sign-up page
+        if (hit === PLAZA_KEY) { if (signedIn) openScreen({ kind: "center" }); else window.dispatchEvent(new CustomEvent("vt-gate", { detail: "build" })); }
+        else if (hit.startsWith("@plot:")) { if (signedIn) router.push("/join"); else window.dispatchEvent(new CustomEvent("vt-gate", { detail: "build" })); }
         else {
           selectRoom(hit);
           openProfile(hit);
@@ -355,6 +359,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
       },
     },
     { dragging: styles.dragging },
+    { pinchOnly: demo },
   );
 
   useEffect(() => {
@@ -487,6 +492,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
 
   // keyboard: arrows / WASD pan, + / - zoom, Esc closes the profile, then the focus
   useEffect(() => {
+    if (demo) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
@@ -601,9 +607,9 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   );
 
   return (
-    <div className={styles.root}>
+    <div className={`${styles.root} ${demo ? styles.demo : ""}`}>
       <div className={styles.panel}>
-        <div ref={stage.stageRef} className={`${styles.stage} ${hover ? styles.pointer : ""} ${reveal ? styles.shown : ""}`} {...stage.bind}>
+        <div ref={stage.stageRef} className={`${styles.stage} ${hover && !demo ? styles.pointer : ""} ${reveal ? styles.shown : ""}`} {...stage.bind}>
           <div ref={stage.worldRef} className={styles.world}>
             {sprites}
           </div>
@@ -625,7 +631,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
 
       {toast && <div className={styles.toast} onAnimationEnd={() => setToast(null)}>{toast}</div>}
       {/* v16: the glass HUD, chat panel and every screen over the city */}
-      {!peek && <Shell initialSlug={initialSlug} />}
+      {!peek && !demo && <Shell initialSlug={initialSlug} />}
     </div>
   );
 }

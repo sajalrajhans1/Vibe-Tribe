@@ -38,6 +38,7 @@ export type Profile = {
   onAir?: boolean; // shows the animated ON AIR sign
   billboard?: string; // image shown on the room's roadside billboard (e.g. a landing-page screenshot)
   logo?: string; // small brand mark for the billboard header
+  shot?: string; // v16.9: a screenshot of the project's landing page (its hero), the cover on cards and the project page
   // v14: dated news shown in the profile's Updates tab, newest first
   updates?: { date: string; text: string }[];
   // v14 (brief p8, motion bonus): a light effect drawn over the building in CSS/SVG

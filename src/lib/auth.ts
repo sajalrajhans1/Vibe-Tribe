@@ -2,7 +2,7 @@
 // Session: an HttpOnly `vt_uid` cookie holding `uid.hmac`. API keys: `vt_` + 32 base62 chars, stored as sha256.
 import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
-import { all, get, put } from "./store";
+import { DEMO_COOKIE, all, get, put } from "./store";
 
 export type User = {
   id: string;
@@ -77,7 +77,21 @@ export async function startSession(uid: string) {
 }
 
 export async function endSession() {
-  (await cookies()).delete(COOKIE);
+  const c = await cookies();
+  c.delete(COOKIE);
+  c.delete(DEMO_COOKIE);
+}
+
+/** v18: step into the judges' city (see store.ts); every later read and write in this request goes there too. */
+export async function enterJudgeWorld() {
+  (await cookies()).set(DEMO_COOKIE, "1", {
+    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 60,
+  });
+}
+/** v18: any ordinary sign-in happens in the public city. */
+export async function leaveJudgeWorld() {
+  const c = await cookies();
+  if (c.get(DEMO_COOKIE)) c.delete(DEMO_COOKIE);
 }
 
 /** The signed-in member, from the session cookie. An account whose email isn't confirmed yet counts as a guest. */

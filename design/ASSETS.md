@@ -100,3 +100,9 @@ Processing: `node scripts/cutout.mjs <raw> <cut> --despill-all` (buildings also 
 ## v16.9 profile pictures
 - `design/raw16/avatars-mascot.png`: Skycastle, google/gemini-3-pro-image (Nano Banana Pro), 2K 1:1, reference = the DVC mascot image the user supplied. 16 chibi helmet mascots (head and shoulders, one accessory each). Cut by `scripts/cut-mascots.mjs` into `public/ui/av-1..16.webp` (160px, circle mask). Replaces the earlier glass-object presets.
 - `public/ui/b-sajal|przemek|tommy|hunter.webp`: the builders' own Fiverr profile photos (supplied by the user's links), 256px webp. Used only as those people's profile pictures, never as model references.
+- `public/brands/<slug>/site.webp` (12 projects): screenshots of each project's own public landing page (hero, 1440×900 at 2×, optional cookies declined), 1280×800 webp. Used as project covers on cards and project pages. TOMMYYIPXYZ uses tommyyipxyz.com.
+- `design/raw16/gates-mascot.png`: Skycastle, google/gemini-3-pro-image, 2K 3:2, reference = the DVC mascot image. Six mascot scenes for the guest sign-up popup (ticket, chat bubbles, high five, video call, building model, key). Cut by `scripts/cut-gates.mjs` into `public/ui/gate-<kind>.webp` (560×440 on white).
+
+## v17 landing page
+- `design/raw16/landing-hero.png` → `public/landing/hero.webp` (1920 wide, top cropped) and `hero-sm.webp` (900 wide, phones): Skycastle, google/gemini-3-pro-image, 2K 16:9, no reference. Painted golden-hour valley with a distant glass city and the mint Tribe Center tower.
+- `design/raw16/landing-footer.png` → `landing-footer-clean.png` (a laptop logo blurred out by hand) → `public/landing/footer.webp`: same model, reference = the DVC mascot image. Painted meadow with the mascot under a tree.

@@ -23,7 +23,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "SR Media scripts, produces and edits video ads for DTC product brands, vertical and wide, with no shoot needed. Creative only: they make the ads, you run the campaigns.",
       owner: "Sajal Rajhans", location: "Bengaluru, India", audience: "Direct-to-consumer brands that need fresh short video ads", problem: "Ads wear out as audiences tire of them, so brands need new creative all the time.", price: "From $450 for a 3-ad pilot", contact: "https://srmedia.studio/#contact",
       featured: [{ title: "Video ads, 15 to 30 seconds", description: "Product-first, sound-on ads made for social feeds.", url: "https://srmedia.studio/#services" }, { title: "Hook variations", description: "One ad body with several opening seconds, to find the winner.", url: "https://srmedia.studio/#services" }, { title: "Vertical and wide", description: "Every ad delivered in both 9:16 and 16:9.", url: "https://srmedia.studio/#services" }],
-      motion: "beacon", ctaLabel: "See the work", ctaUrl: "https://srmedia.studio", accent: "#f2bd2c",
+      motion: "beacon", ctaLabel: "See the work", ctaUrl: "https://srmedia.studio", accent: "#f2bd2c", logo: "/brands/srmedia/mark.webp",
     },
   },
   {
@@ -33,7 +33,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "Dictate anywhere with Whisper AI running 100% on your machine: free, no cloud, no account and no subscription. Windows, with macOS and Linux in beta.",
       owner: "Przemek", location: "Poland", audience: "Anyone who wants private dictation that stays on their computer", problem: "Typing is slower than talking, and cloud dictation sends your voice to someone else's server.", price: "Free", contact: "support@virivox.net",
       featured: [{ title: "Feedback mode", description: "Talk while pointing at an app and get a plan for coding agents.", url: "https://virivox.net/#features" }, { title: "Meeting transcripts", description: "Timestamped transcripts split by speaker, searchable and exportable.", url: "https://virivox.net/#features" }, { title: "Local writing modes", description: "Fix grammar, change tone or summarise before it pastes.", url: "https://virivox.net/#features" }],
-      motion: "signal", ctaLabel: "Try ViriVox", ctaUrl: "https://virivox.net", accent: "#f05a24",
+      motion: "signal", ctaLabel: "Try ViriVox", ctaUrl: "https://virivox.net", accent: "#f05a24", logo: "/brands/virivox/mark.webp",
     },
   },
   {

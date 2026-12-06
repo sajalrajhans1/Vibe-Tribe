@@ -1,6 +1,6 @@
 import LOTS_JSON from "./lots.json";
 import { randomUUID } from "crypto";
-import { all, get, put } from "./store";
+import { all, get, namespace, put } from "./store";
 import { SEED_ROOMS, SEED_BUILDERS, ART } from "./seed";
 import type { PublicRoom, Room, Profile, RoomArt } from "./types";
 import { displayArt } from "./starter";
@@ -16,12 +16,16 @@ export const isPlaza = (x: number, y: number) => (x === 0 || x === 1) && (y === 
 // v15 (16.7): the founding projects start clean: no made-up votes (only real people's votes count), and all of them
 // listed "now", so they are the newest projects in the city.
 // v16 (16.9): the founding builders get profiles and are listed as their projects' owners.
-const SEED_VERSION = 16;
+// v17 (16.9): the founding projects' covers are screenshots of their real landing pages.
+// v18: SR Media and ViriVox get their real logos (the marks on their buildings).
+const SEED_VERSION = 18;
 const FRESH_START = 15;
 
-let seeding: Promise<void> | null = null;
+// one seeding run per world (the public city, and the judges' city under "demo:")
+const seeding = new Map<string, Promise<void>>();
 async function ensureSeed() {
-  seeding ??= (async () => {
+  const ns = await namespace();
+  if (!seeding.has(ns)) seeding.set(ns, (async () => {
     const existing = await all<Room & { id: string }>(ROOMS);
     const meta = await get<{ id: string; version: number }>("meta", "seed");
     if (existing.length && meta?.version === SEED_VERSION) return;
@@ -41,17 +45,17 @@ async function ensureSeed() {
       const at = fresh ? nowIso : prev?.createdAt ?? nowIso;
       await put(ROOMS, {
         id: prev?.id ?? randomUUID(), slug: s.slug, ownerId: null, gx: s.gx, gy: s.gy, status: "approved",
-        live: { profile: s.profile, art: ART[s.slug] }, draft: null, reviewNote: null,
+        live: { profile: { ...s.profile, shot: `/brands/${s.slug}/site.webp?v=1` }, art: ART[s.slug] }, draft: null, reviewNote: null,
         votes: prev ? (fresh ? real.get(prev.id) ?? 0 : prev.votes) : s.votes, createdAt: at, approvedAt: fresh ? at : prev?.approvedAt ?? at,
       } satisfies Room);
     }
     await seedBuilders(nowIso);
     await put("meta", { id: "seed", version: SEED_VERSION });
   })().catch((e) => {
-    seeding = null;
+    seeding.delete(ns);
     throw e;
-  });
-  return seeding;
+  }));
+  return seeding.get(ns)!;
 }
 
 /** v16.9: the founding builders as profiles (shown, never signed in to), each a co-owner of their projects. */

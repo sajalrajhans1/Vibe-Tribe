@@ -119,7 +119,7 @@ export default function MeetingRoom({ id, onClose }: { id: string; onClose: () =
   // join: microphone (if allowed), then poll the switchboard
   useEffect(() => {
     if (!me) {
-      needAccount();
+      needAccount("meet");
       onClose();
       return;
     }

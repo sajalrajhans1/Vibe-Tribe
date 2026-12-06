@@ -74,7 +74,7 @@ function ProjectCard({ p, i, onOpen }: { p: Card; i: number; onOpen: () => void 
     <div className={cx(u.frame, u.rise, u.wheel)} style={{ ["--i" as string]: Math.min(i, 12) }}>
       <div className={u.pcard} role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => e.key === "Enter" && onOpen()}>
         <div className={u.pcardImg}>
-          <img src={p.image ?? p.banner} alt="" loading="lazy" />
+          <img src={p.banner} alt="" loading="lazy" />
           {p.logo && <img className={u.pcardLogo} src={p.logo} alt="" />}
           <span className={u.pcardRep} title="Reputation"><Icon name="star" fill />{p.rep}</span>
         </div>
@@ -103,7 +103,7 @@ function ProjectCard({ p, i, onOpen }: { p: Card; i: number; onOpen: () => void 
 function useJoin(slug: string) {
   const { needAccount, setProjects, toast } = useShell();
   return useCallback(async (on: boolean) => {
-    if (needAccount()) return false;
+    if (needAccount("join")) return false;
     setProjects((ps) => ps.map((p) => (p.slug === slug ? { ...p, joined: on, members: p.members + (on ? 1 : -1) } : p)));
     const r = await api(`/api/projects/${slug}`, { action: on ? "join" : "leave" });
     if (!r.ok) {
@@ -132,7 +132,7 @@ export function ProjectDetail({ slug, onBack }: { slug: string; onBack?: () => v
   }, [load]);
 
   async function vote(v: 1 | -1) {
-    if (!d || needAccount()) return;
+    if (!d || needAccount("vote")) return;
     const value = d.myVote === v ? 0 : v;
     const r = await api<{ votes: number; mine: number }>(`/api/rooms/${slug}/vote`, { value });
     if (!r.ok) return toast(r.data.error ?? "Couldn't vote.");
@@ -148,7 +148,7 @@ export function ProjectDetail({ slug, onBack }: { slug: string; onBack?: () => v
     <>
       <Head title={p.name} sub={p.category} onBack={onBack} />
       <div className={cx(u.scroll, u.pane)}>
-        <div className={u.hero} style={{ backgroundImage: `url(${p.billboard ?? d.banner})` }} />
+        <div className={u.hero} style={{ backgroundImage: `url(${d.banner})` }} />
         <img className={u.heroLogo} src={p.logo ?? "/ui/app-3.webp"} alt="" />
         <div className={u.detailHead}>
           <div style={{ flex: 1, minWidth: "16rem" }}>
@@ -286,7 +286,7 @@ export function Rsvp({ slug, m, onChange }: { slug: string; m: { id: string; rsv
   const { needAccount, toast } = useShell();
   return (
     <button className={cx(u.btn, u.btnSm, m.rsvp ? u.btnSoft : u.btnLight)} onClick={async () => {
-      if (needAccount()) return;
+      if (needAccount("meet")) return;
       const r = await api(`/api/projects/${slug}`, { action: "rsvp", id: m.id, going: !m.rsvp });
       if (!r.ok) return toast(r.data.error ?? "Couldn't RSVP.");
       toast(m.rsvp ? "You're no longer going." : "You're going. See you there!");
@@ -340,7 +340,7 @@ function Comments({ slug, list, votes, canModerate, onChange }: { slug: string; 
   }, [items, sort]);
 
   async function post(body: string, parentId: string | null) {
-    if (needAccount()) return false;
+    if (needAccount("chat")) return false;
     const r = await api(`/api/projects/${slug}`, { action: "comment", body, parentId });
     if (!r.ok) {
       toast(r.data.error ?? "Couldn't post.");
@@ -350,7 +350,7 @@ function Comments({ slug, list, votes, canModerate, onChange }: { slug: string; 
     return true;
   }
   async function vote(c: C, v: 1 | -1) {
-    if (needAccount()) return;
+    if (needAccount("vote")) return;
     const value = (mine[c.id] ?? 0) === v ? 0 : v;
     const r = await api<{ comment: C }>(`/api/projects/${slug}`, { action: "commentVote", id: c.id, value });
     if (!r.ok) return toast(r.data.error ?? "Couldn't vote.");
@@ -373,7 +373,7 @@ function Comments({ slug, list, votes, canModerate, onChange }: { slug: string; 
         setBusy(false);
       }}>
         <textarea className={u.input} placeholder={me ? "Share your thoughts" : "Sign in to join the discussion"} value={text} maxLength={2000}
-          onFocus={() => !me && needAccount()} onChange={(e) => setText(e.target.value)} />
+          onFocus={(e) => { if (!me) { e.currentTarget.blur(); needAccount("chat"); } }} onChange={(e) => setText(e.target.value)} />
         <div className={u.cFormRow}>
           <Seg inline value={sort} options={[["top", "Top"], ["new", "New"]]} onChange={setSort} />
           <span style={{ flex: 1 }} />

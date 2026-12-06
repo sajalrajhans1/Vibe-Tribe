@@ -35,7 +35,9 @@ export function useStage(
   initial: (v: View, l: Limits, phone: boolean) => Cam,
   handlers: StageHandlers,
   classes: { dragging: string },
+  opts: { pinchOnly?: boolean } = {},
 ) {
+  const pinchOnly = !!opts.pinchOnly;
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const h = useRef(handlers);
@@ -208,6 +210,8 @@ export function useStage(
     const el = stageRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      // v17: in the landing page's demo the wheel scrolls the page; only a trackpad pinch (ctrl+wheel) zooms
+      if (pinchOnly && !e.ctrlKey) return;
       e.preventDefault();
       const r = el.getBoundingClientRect();
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
@@ -231,7 +235,7 @@ export function useStage(
       el.removeEventListener("gesturestart", stop);
       el.removeEventListener("gesturechange", stop);
     };
-  }, [kick, s]);
+  }, [kick, s, pinchOnly]);
 
   useEffect(
     () => () => {

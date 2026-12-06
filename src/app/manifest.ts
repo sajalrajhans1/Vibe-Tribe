@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Vibe Tribe",
     short_name: "Vibe Tribe",
     description: "A living city of builders: explore it, meet the people behind each building, and vote it taller.",
-    start_url: "/",
+    start_url: "/city",
     display: "fullscreen",
     orientation: "landscape",
     background_color: "#0b151b",

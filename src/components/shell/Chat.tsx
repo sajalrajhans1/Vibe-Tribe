@@ -68,7 +68,7 @@ export default function ChatThread({ channel, theme, placeholder, onPerson }: { 
 
   async function send(e?: React.FormEvent) {
     e?.preventDefault();
-    if (needAccount()) return;
+    if (needAccount("chat")) return;
     const body = text.trim();
     if (!body || sending) return;
     setSending(true);
@@ -114,7 +114,7 @@ export default function ChatThread({ channel, theme, placeholder, onPerson }: { 
       {!locked && (
         <form className={u.composer} onSubmit={send}>
           <textarea ref={taRef} rows={1} value={text} maxLength={500} placeholder={me ? (canPost || !loaded ? placeholder ?? "Message" : "Join to chat here") : "Sign in to chat"}
-            disabled={!!me && loaded && !canPost} onFocus={() => !me && needAccount()}
+            disabled={!!me && loaded && !canPost} onFocus={(e) => { if (!me) { e.currentTarget.blur(); needAccount("chat"); } }}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

@@ -1,7 +1,7 @@
 import { currentUser } from "@/lib/auth";
 import { clanMembers } from "@/lib/community";
 import { fail, json } from "@/lib/http";
-import { avatarUrl, bannerUrl, builderCard, ownedProjects, projectMeta, scoreboard } from "@/lib/social";
+import { avatarUrl, builderCard, projectBanner, ownedProjects, projectMeta, scoreboard } from "@/lib/social";
 import { all } from "@/lib/store";
 
 /** v16: every project in the city as a card for Browse Projects (sorted by reputation), plus what you've joined. */
@@ -19,7 +19,7 @@ export async function GET() {
       const owner = r.ownerId ? byId.get(r.ownerId) : meta.coOwners[0] ? byId.get(meta.coOwners[0]) : null;
       return {
         slug: r.slug, name: p.name, tagline: p.tagline, category: p.category, logo: p.logo ?? null, accent: p.accent ?? "#3ee08a",
-        image: p.billboard ?? null, banner: bannerUrl(r.slug, meta.banner), about: meta.about || p.story, location: p.location ?? "",
+        image: p.billboard ?? null, banner: projectBanner(r.slug, meta.banner, p), about: meta.about || p.story, location: p.location ?? "",
         owner: owner ? { id: owner.id, name: owner.name, avatar: avatarUrl(owner) } : p.owner ? { id: null, name: p.owner, avatar: null } : null,
         verified: !!r.approvedAt, rep: s.rep, up: s.up, down: s.down, members: s.members, votes: r.votes,
         joined: joined.has(r.slug) || r.ownerId === u?.id, myVote: mineVote.get(r.id) ?? 0, mine: !!u && (r.ownerId === u.id || meta.coOwners.includes(u.id)),

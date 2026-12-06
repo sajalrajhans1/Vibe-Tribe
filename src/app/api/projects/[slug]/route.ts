@@ -6,7 +6,7 @@ import { clanMembers, isMember, joinClan, leaveClan, meetings, person } from "@/
 import { fail, json } from "@/lib/http";
 import { roomBySlug } from "@/lib/rooms";
 import {
-  addComment, avatarUrl, bannerUrl, CHAT_THEMES, comments, donate, donations, isOwner, myCommentVotes, projectMeta, saveProjectMeta,
+  addComment, avatarUrl, projectBanner, CHAT_THEMES, comments, donate, donations, isOwner, myCommentVotes, projectMeta, saveProjectMeta,
   saveUpload, scheduleMeeting, scoreboard, voteComment, type Scheduled,
 } from "@/lib/social";
 import { get, put } from "@/lib/store";
@@ -38,7 +38,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
     .sort((a, b) => Date.parse(a.startsAt!) - Date.parse(b.startsAt!));
   const visibleComments = cs.filter((c) => !c.deleted || cs.some((x) => x.parentId === c.id));
   const body: Record<string, unknown> = {
-    slug, profile: p, banner: bannerUrl(slug, meta.banner), about: meta.about || p.story, links: meta.links, theme: meta.chat.theme,
+    slug, profile: p, banner: projectBanner(slug, meta.banner, p), about: meta.about || p.story, links: meta.links, theme: meta.chat.theme,
     verified: !!room.approvedAt, approvedAt: room.approvedAt, votes: room.votes, myVote, stats,
     owners: [room.ownerId, ...meta.coOwners].filter((x): x is string => !!x).map(who),
     members: [...memberIds].map(who).sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name)),

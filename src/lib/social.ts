@@ -28,6 +28,11 @@ export async function saveUpload(dataUrl: string, kind: "avatar" | "banner") {
 }
 
 // ---------- project pages ----------
+/** A project's cover: what its owners picked, else its landing-page screenshot, else its billboard art, else a preset. */
+export function projectBanner(slug: string, picked: string | undefined, p: { shot?: string; billboard?: string } | undefined) {
+  if (picked) return bannerUrl(slug, picked);
+  return p?.shot ?? p?.billboard ?? bannerUrl(slug);
+}
 export type ChatTheme = "mint" | "ocean" | "violet" | "sunset" | "graphite";
 export const CHAT_THEMES: ChatTheme[] = ["mint", "ocean", "violet", "sunset", "graphite"];
 export type ProjectMeta = {
@@ -207,7 +212,8 @@ export async function scoreboard() {
     const ownRep = own.map((r) => projects.get(r.slug)?.rep ?? 100);
     const rep = clamp(Math.round(50 + 5 * friends + 4 * heartCount + 0.25 * ownRep.reduce((a, b) => a + b, 0)), 0, 1000);
     const strong = own.some((r) => (projects.get(r.slug)?.rep ?? 0) >= 200 && (projects.get(r.slug)?.active ?? 0) >= 5);
-    const level: 0 | 1 | 2 = rep >= 300 && strong ? 2 : own.length || rep >= 120 ? 1 : 0;
+    // v16.9: levels are earned (votes, hearts, friends, an active community), never given for listing a project
+    const level: 0 | 1 | 2 = rep >= 300 && strong ? 2 : rep >= 150 ? 1 : 0;
     builders.set(u.id, { friends, hearts: heartCount, projects: own.length, rep, level, levelName: level === 2 ? "Level 2" : level === 1 ? "Level 1" : "New builder" });
   }
   return { projects, builders, users, rooms };

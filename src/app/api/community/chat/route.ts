@@ -6,7 +6,7 @@ import { fail, json } from "@/lib/http";
 import { roomBySlug } from "@/lib/rooms";
 import { censor, projectMeta } from "@/lib/social";
 
-const CHANNEL = /^(global|clan:[a-z0-9-]{1,60}|dm:[0-9a-f-]{36}:[0-9a-f-]{36})$/;
+const CHANNEL = /^(global|clan:[a-z0-9-]{1,60}|dm:[a-z0-9-]{3,40}:[a-z0-9-]{3,40})$/;
 
 /** v15: read a channel: the newest messages, or everything after `after` (clients poll every few seconds). */
 export async function GET(req: Request) {

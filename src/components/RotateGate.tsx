@@ -24,7 +24,8 @@ export default function RotateGate() {
   const [isFull, setIsFull] = useState(false);
   // the full-screen button belongs to the city (and its share links); member pages keep their own top bar
   const path = usePathname();
-  const inCity = path === "/" || path.startsWith("/p/");
+  const inCity = path === "/city" || path.startsWith("/p/");
+  // v17: the landing page reads fine held upright, so it never asks to turn the phone
   useEffect(() => {
     setCanFull(!!document.fullscreenEnabled && matchMedia("(pointer: coarse)").matches);
     const on = () => setIsFull(!!document.fullscreenElement);
@@ -32,6 +33,7 @@ export default function RotateGate() {
     return () => document.removeEventListener("fullscreenchange", on);
   }, []);
 
+  if (path === "/") return null;
   return (
     <>
       <div className={s.gate} role="dialog" aria-modal="true" aria-label="Turn your phone sideways">

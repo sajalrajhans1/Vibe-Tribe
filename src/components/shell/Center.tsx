@@ -16,9 +16,9 @@ export default function Center({ open, onClose, onChat, primary }: {
     { img: 4, label: "Community Hub", act: () => go({ kind: "hub" }) },
     { img: 5, label: "Global Chat", act: () => onChat("global") },
     { img: 6, label: "Joined Projects", act: () => onChat("joined") },
-    { img: 9, label: "Friends", act: () => !needAccount() && go({ kind: "hub", tab: "friends" }) },
-    { img: 10, label: "Your Profile", act: () => !needAccount() && go({ kind: "hub", tab: "profile" }) },
-    { img: 13, label: "Reputation", act: () => !needAccount() && go({ kind: "hub", tab: "rep" }) },
+    { img: 9, label: "Friends", act: () => !needAccount("friends") && go({ kind: "hub", tab: "friends" }) },
+    { img: 10, label: "Your Profile", act: () => !needAccount("friends") && go({ kind: "hub", tab: "profile" }) },
+    { img: 13, label: "Reputation", act: () => !needAccount("friends") && go({ kind: "hub", tab: "rep" }) },
     { img: 16, label: "Top Builders", act: () => go({ kind: "hub", tab: "builders" }) },
   ];
   return (

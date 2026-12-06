@@ -16,6 +16,11 @@ html {
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
 }
+/* v18: the landing page reads like a normal web page: its sizes stop growing past a laptop screen (the city keeps
+   scaling up so it fills big monitors) */
+html:has([data-landing]) {
+  font-size: clamp(11px, 1.111vw, 16px);
+}
 
 html,
 body {

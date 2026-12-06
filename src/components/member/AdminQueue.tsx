@@ -102,7 +102,7 @@ export function QueueList({ items, open }: { items: QueueItem[]; open: [number, 
 export default function AdminQueue({ items, open }: { items: QueueItem[]; open: [number, number][] }) {
   const pending = items.filter((i) => i.status === "pending").length;
   return (
-    <Shell right={<><Link className={s.brand} href="/dashboard">My room</Link><Link className={s.brand} href="/">The city</Link></>}>
+    <Shell right={<><Link className={s.brand} href="/dashboard">My room</Link><Link className={s.brand} href="/city">The city</Link></>}>
       <h1 className={s.h1}>Review queue</h1>
       <p className={s.lead}>{pending ? `${pending} waiting for review.` : "Nothing waiting for review."} Approving puts the draft live on the chosen cell; visitors keep seeing the last approved version until then.</p>
       <div className={s.queue}>
