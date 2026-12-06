@@ -5,6 +5,7 @@ import { currentUser } from "@/lib/auth";
 import { proposedCell } from "@/lib/drafts";
 import { listRooms, openCells, roomById, toPublic } from "@/lib/rooms";
 import type { PublicRoom } from "@/lib/types";
+import { displayArt } from "@/lib/starter";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Draft preview — Vibe Tribe", robots: { index: false } };
@@ -20,7 +21,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ roomId
   const others = all.filter((x) => x.id !== r.id);
   const rooms = others.map(toPublic).filter((x): x is PublicRoom => !!x);
   if (version && cell) {
-    rooms.push({ slug: r.slug, gx: cell[0], gy: cell[1], profile: version.profile, art: version.art, votes: r.votes, approvedAt: null, isNew: true });
+    rooms.push({ slug: r.slug, gx: cell[0], gy: cell[1], profile: version.profile, art: displayArt(version.art, version.profile, r.slug), votes: r.votes, approvedAt: null, isNew: true });
   }
   const live = [...others.filter((x) => x.live), { gx: cell?.[0] ?? null, gy: cell?.[1] ?? null }];
   return (

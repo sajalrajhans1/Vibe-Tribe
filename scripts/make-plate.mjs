@@ -1,14 +1,19 @@
 // Cuts the painted world plate into LOD tiles (docs/world-v2-plan.md 6.4 and 7.3).
 // L0: whole plate at 1376x768, one file. L1: whole plate at 2752x1536 as 4x2 tiles of 688x768.
 // Every file is written as AVIF and WebP. Writes src/lib/world-plate.json (bundled with the app).
-// Usage: node scripts/make-plate.mjs [design/raw3/plate.png]
+// Usage: node scripts/make-plate.mjs [design/raw3/plate.png] [--d2]
+// v14: --d2 cuts the district-2 plate (scripts/d2-paste.mjs, 4128 x 2304) into public/world/d2/ instead: L0 as 2 x 1
+// tiles at half size, L1 as 6 x 3 tiles; it writes src/lib/world-plate-d2.json.
 import sharp from "sharp";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
-import { GEN, PLATE, toPx } from "./world-geom.mjs";
+import { GEN as GEN1, PLATE as PLATE1, toPx as toPx1, S as S1 } from "./world-geom.mjs";
+import { D2, D2PX, d2Px } from "./d2-geom.mjs";
 
-const SRC = process.argv[2] || "design/raw3/plate.png";
-const OUT = "public/world";
+const D2MODE = process.argv.includes("--d2");
+const SRC = process.argv.slice(2).find((a) => !a.startsWith("--")) || "design/raw3/plate.png";
+const OUT = D2MODE ? "public/world/d2" : "public/world";
+const GEN = D2MODE ? D2PX : GEN1, PLATE = D2MODE ? D2 : PLATE1, toPx = D2MODE ? d2Px : toPx1;
 const meta = await sharp(SRC).metadata();
 if (meta.width !== GEN.w || meta.height !== GEN.h) throw new Error(`plate must be ${GEN.w}x${GEN.h}, got ${meta.width}x${meta.height}`);
 
@@ -31,7 +36,8 @@ if (meta.width !== GEN.w || meta.height !== GEN.h) throw new Error(`plate must b
   console.log("plaza foundation offset from the guide (px, x/y):", JSON.stringify(off));
 }
 
-const AVIF = { quality: 38, effort: 6 };
+// v14: district 2 has 2.25x the area, so its tiles trade a little detail to keep the first view inside the budget
+const AVIF = { quality: D2MODE ? 26 : 38, effort: 6 };
 const WEBP = { quality: 62, effort: 6 };
 const CAP = 100 * 1024;
 const hash = createHash("sha1");
@@ -53,13 +59,20 @@ async function write(img, base, q = {}) {
 
 mkdirSync(`${OUT}/l1`, { recursive: true });
 // L0 is the placeholder under everything (L1 replaces it at almost every zoom), so it trades detail for weight
-await write(sharp(SRC).resize(GEN.w / 2, GEN.h / 2, { kernel: "lanczos3" }), `${OUT}/l0`, { avif: { quality: 22 }, webp: { quality: 42 } });
-const COLS = 4, ROWS = 2, TW = GEN.w / COLS, TH = GEN.h / ROWS;
+const L0C = D2MODE ? 2 : 1;
+if (L0C === 1) await write(sharp(SRC).resize(GEN.w / 2, GEN.h / 2, { kernel: "lanczos3" }), `${OUT}/l0`, { avif: { quality: 22 }, webp: { quality: 42 } });
+else {
+  mkdirSync(`${OUT}/l0`, { recursive: true });
+  const half = await sharp(SRC).resize(GEN.w / 2, GEN.h / 2, { kernel: "lanczos3" }).png().toBuffer();
+  for (let c = 0; c < L0C; c++)
+    await write(sharp(half).extract({ left: (c * GEN.w) / 2 / L0C, top: 0, width: GEN.w / 2 / L0C, height: GEN.h / 2 }), `${OUT}/l0/${c}-0`, { avif: { quality: 22 }, webp: { quality: 42 } });
+}
+const COLS = D2MODE ? 6 : 4, ROWS = D2MODE ? 3 : 2, TW = GEN.w / COLS, TH = GEN.h / ROWS;
 for (let r = 0; r < ROWS; r++)
   for (let c = 0; c < COLS; c++)
     await write(sharp(SRC).extract({ left: c * TW, top: r * TH, width: TW, height: TH }).sharpen({ sigma: 0.6 }), `${OUT}/l1/${c}-${r}`);
 
-const s = GEN.w / PLATE.w;
+const s = S1;
 const json = {
   w: PLATE.w,
   h: +PLATE.h.toFixed(2),
@@ -67,10 +80,11 @@ const json = {
   cy: PLATE.cy,
   v: hash.digest("hex").slice(0, 8),
   levels: [
-    { id: "l0", pxPerUnit: +(s / 2).toFixed(5), cols: 1, rows: 1, tileW: GEN.w / 2, tileH: GEN.h / 2 },
-    { id: "l1", pxPerUnit: +s.toFixed(5), cols: COLS, rows: ROWS, tileW: TW, tileH: TH },
+    { id: D2MODE ? "d2/l0" : "l0", pxPerUnit: +(s / 2).toFixed(5), cols: L0C, rows: 1, tileW: GEN.w / 2 / L0C, tileH: GEN.h / 2 },
+    { id: D2MODE ? "d2/l1" : "l1", pxPerUnit: +s.toFixed(5), cols: COLS, rows: ROWS, tileW: TW, tileH: TH },
   ],
 };
-writeFileSync("src/lib/world-plate.json", JSON.stringify(json, null, 2) + "\n");
-console.log(`total ${(total / 1024).toFixed(0)} KB (both formats); wrote src/lib/world-plate.json v=${json.v}`);
-statSync("src/lib/world-plate.json");
+const JSON_OUT = D2MODE ? "src/lib/world-plate-d2.json" : "src/lib/world-plate.json";
+writeFileSync(JSON_OUT, JSON.stringify(json, null, 2) + String.fromCharCode(10));
+console.log(`total ${(total / 1024).toFixed(0)} KB (both formats); wrote ${JSON_OUT} v=${json.v}`);
+statSync(JSON_OUT);

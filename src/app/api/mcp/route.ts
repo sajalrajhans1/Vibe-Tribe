@@ -26,6 +26,7 @@ const TOOLS = [
         category: str("e.g. Developer tools"), audience: str("Who it is for"), problem: str("The problem it solves"), price: str("What it costs"),
         location: str("Country"), stat: str('A dated user or sales count, e.g. "1,200 users on 5 Dec 2026"'), contact: str("How to get in touch"),
         ctaLabel: str("Main button label"), ctaUrl: str("Main button link (https://…)"), accent: str("Brand colour, hex like #3ee08a"),
+        logo: str("A square logo image link (https://…), shown on your building's rooftop sign until you send your own building art"),
         featured: { type: "array", maxItems: 6, items: { type: "object", properties: { title: str("Title"), description: str("One line"), url: str("Link") }, required: ["title"] } },
       },
     },

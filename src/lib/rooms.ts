@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { all, get, put } from "./store";
 import { SEED_ROOMS, ART } from "./seed";
 import type { PublicRoom, Room, Profile, RoomArt } from "./types";
+import { displayArt } from "./starter";
 
 const ROOMS = "rooms";
 const NEW_FOR_MS = 1000 * 60 * 60 * 24 * 3; // "new arrival" badge for 3 days
@@ -48,7 +49,7 @@ export async function listRooms(): Promise<Room[]> {
 export function toPublic(r: Room): PublicRoom | null {
   if (!r.live || r.gx === null || r.gy === null) return null;
   return {
-    slug: r.slug, gx: r.gx, gy: r.gy, profile: r.live.profile, art: r.live.art, votes: r.votes,
+    slug: r.slug, gx: r.gx, gy: r.gy, profile: r.live.profile, art: displayArt(r.live.art, r.live.profile, r.slug), votes: r.votes,
     approvedAt: r.approvedAt, isNew: !!r.approvedAt && Date.now() - Date.parse(r.approvedAt) < NEW_FOR_MS && !!r.ownerId,
   };
 }

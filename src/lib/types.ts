@@ -15,6 +15,8 @@ export type RoomArt = {
   mainframe?: { x: number; y: number }; // mainframe screen, in art pixels
   interior?: string; // base path of the interior cutaway
   plinth?: number; // height of the plinth face, in art pixels (vote slabs)
+  // v14 starter buildings: the rooftop sign panel's top-left, top-right and bottom-left corners, in art pixels
+  sign?: { x0: number; y0: number; x1: number; y1: number; x2: number; y2: number };
 };
 
 export type Profile = {

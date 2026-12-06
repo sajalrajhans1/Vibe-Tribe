@@ -9,7 +9,8 @@ import type { PublicRoom, RoomArt } from "@/lib/types";
 import { cellCenter, placeArt, TILE_H, TILE_W, towerLevels } from "@/lib/iso";
 import { fitCam, toScreen, toWorld, type Cam, type Limits, type View } from "@/lib/camera";
 import { depthKey, LAYER } from "@/lib/depth";
-import { PLATE, pickLevel, visibleTiles } from "@/lib/plate";
+import { plateFor, pickLevel, visibleTiles, type PlateInfo } from "@/lib/plate";
+import LOTS_META from "@/lib/lots-meta.json";
 import { dprFor, tier as readTier, type Tier } from "@/lib/perf";
 import MANIFEST from "@/lib/art-manifest.json";
 import ProfileCard from "../ProfileCard";
@@ -18,6 +19,7 @@ import PlateLayer from "./PlateLayer";
 import { Pic, maskSources, maskUrl } from "./Pic";
 import { useStage } from "./useStage";
 import { BaseGlow } from "./Motion";
+import Sign from "./Sign";
 import { Grain } from "./Frame";
 import OUTER from "@/lib/world-outer.json";
 import styles from "./world.module.css";
@@ -30,13 +32,18 @@ const SITES = [ART["site-a"], ART["site-b"]].filter(Boolean) as RoomArt[];
 // v8: zoomed in past 0.36 the bounds close in on the detailed plate (inside its feathered rim), so the soft outer
 // city is only seen from afar
 // v10: the far city is only a frame, so the view no longer pulls all the way back to it
-const BOUNDS = {
-  w: OUTER.w * 0.74, h: OUTER.h * 0.72, cx: OUTER.cx, cy: OUTER.cy,
+// v14: district 2 (a wider plate) lets the camera roam further out, still inside the outer city's edges
+const boundsFor = (plate: PlateInfo, district: number) => ({
+  w: district >= 2 ? plate.w * 0.97 : OUTER.w * 0.74, h: district >= 2 ? plate.h * 0.94 : OUTER.h * 0.72, cx: OUTER.cx, cy: OUTER.cy,
   // inside the plate's 3% / 5% fade, so a close view is always the full-detail plate
-  inner: { w: PLATE.w * 0.94, h: PLATE.h * 0.9, cx: PLATE.cx, cy: PLATE.cy }, zIn: [0.3, 0.5] as [number, number],
-};
+  inner: { w: plate.w * 0.94, h: plate.h * 0.9, cx: plate.cx, cy: plate.cy }, zIn: [0.3, 0.5] as [number, number],
+});
+/** District-1 lots: once none is free, the city opens district 2 (v14). */
+const D1 = new Set([...Object.values(LOTS_META.brands), ...LOTS_META.open].map(([x, y]) => `${x},${y}`));
+/** How many free plots glow as "Open plot" at once: only the next few, so the map never reads as empty lots. */
+const SHOWN_PLOTS = 4;
 /** v10: zoomed in, the view must still reach every whole building, even one standing near the plate's edge. */
-function reach(boxes: Box[]) {
+function reach(BOUNDS: ReturnType<typeof boundsFor>, boxes: Box[]) {
   const I = BOUNDS.inner, M = 90;
   let l = I.cx - I.w / 2, r = I.cx + I.w / 2, t = I.cy - I.h / 2, b = I.cy + I.h / 2;
   for (const x of boxes) {
@@ -123,8 +130,14 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   const tierRef = useRef<Tier>("high");
   const [hi, setHi] = useState(false); // high-tier extras (grain), decided after mount
   const [reveal, setReveal] = useState(false);
+  // v14: newly approved rooms this visitor has not seen yet build themselves once (slug -> start delay in ms)
+  const [arriving, setArriving] = useState<Record<string, number>>({});
 
   // ---------- what is in the world ----------
+  // v14: the city grows by districts; district 2 opens once every district-1 plot is taken
+  // (or as soon as an admin places a room out there by hand)
+  const district = rooms.some((r) => !D1.has(`${r.gx},${r.gy}`)) || !openCells.some(([x, y]) => D1.has(`${x},${y}`)) ? 2 : 1;
+  const plate = plateFor(district);
   const placed: Placed[] = useMemo(
     () =>
       rooms.map((r) => {
@@ -141,7 +154,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   const sites: Site[] = useMemo(
     () =>
       SITES.length
-        ? openCells.slice(0, 8).map(([gx, gy], i) => {
+        ? openCells.slice(0, SHOWN_PLOTS).map(([gx, gy], i) => {
             const c = cellCenter(gx, gy);
             const art = SITES[i % SITES.length];
             const id = `${gx},${gy}`;
@@ -257,9 +270,9 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
     const n = c.z * dprFor(t);
     setNeed((old) => (n > old * 1.1 ? n : old));
     if (!baseReadyRef.current) return;
-    const lvl = pickLevel(n);
-    if (lvl === PLATE.levels[0]) return;
-    const keys = visibleTiles(lvl, c, v, t === "high" ? 0.15 : 0);
+    const lvl = pickLevel(plate, n);
+    if (lvl === plate.levels[0]) return;
+    const keys = visibleTiles(plate, lvl, c, v, t === "high" ? 0.15 : 0);
     setTiles((old) => {
       const add = keys.filter((k) => !old.includes(k));
       return add.length ? [...old, ...add] : old;
@@ -282,8 +295,8 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
 
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
   const bounds = useMemo(
-    () => reach([...placed.map((p) => p.box), ...sites.map((q) => q.box), plaza.box]),
-    [placed, sites, plaza],
+    () => reach(boundsFor(plate, district), [...placed.map((p) => p.box), ...sites.map((q) => q.box), plaza.box]),
+    [placed, sites, plaza, plate, district],
   );
   const stage = useStage(
     bounds,
@@ -353,6 +366,34 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
     if (!reveal || !arrival.current) return;
     stage.flyTo(arrival.current, 1900);
     arrival.current = null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reveal]);
+
+  // v14: once the city is in view, every new arrival this visitor has not seen rises from its plot, newest first
+  useEffect(() => {
+    if (!reveal || peek) return;
+    let seen: string[] = [];
+    try {
+      seen = JSON.parse(localStorage.getItem("vt-seen") ?? "[]");
+    } catch {}
+    const fresh = placed.filter((p) => p.isNew && !seen.includes(`${p.slug}@${p.approvedAt}`))
+      .sort((a, b) => Date.parse(b.approvedAt ?? "") - Date.parse(a.approvedAt ?? "")).slice(0, 6);
+    if (!fresh.length) return;
+    const t0 = setTimeout(() => {
+      setArriving(Object.fromEntries(fresh.map((p, i) => [p.slug, i * 1100])));
+      setToast(fresh.length === 1 ? `${fresh[0].profile.name} just moved in` : `${fresh.length} new neighbours just moved in`);
+    }, 2900);
+    const t1 = setTimeout(() => {
+      setArriving({});
+      try {
+        localStorage.setItem("vt-seen", JSON.stringify([...seen, ...fresh.map((p) => `${p.slug}@${p.approvedAt}`)].slice(-200)));
+      } catch {}
+    }, 2900 + fresh.length * 1100 + 3800);
+    return () => {
+      clearTimeout(t0);
+      clearTimeout(t1);
+    };
+    // decided once, when the city first shows
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reveal]);
 
@@ -443,7 +484,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   const sprites = useMemo(
     () => (
       <>
-        <PlateLayer tiles={tiles} onBaseLoad={onBaseLoad} />
+        <PlateLayer key={plate.v} plate={plate} tiles={tiles} onBaseLoad={onBaseLoad} />
         {/* open plots always glow mint, so they read as free land waiting for someone */}
         {sites.map((q) => (
           <BaseGlow key={`g${q.key}`} x={q.cx} y={q.cy + 10} {...footprint(q.box, q.art)} z={q.depth - 3} color={MINT} soft />
@@ -470,12 +511,27 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
           </div>
         ))}
 
-        {placed.map((p) => (
+        {placed.map((p) => {
+          const d = arriving[p.slug];
+          const up = d !== undefined;
+          const hw = footprint(p.box, p.art).hw;
+          return (
           <div key={p.slug}
-            className={`${styles.room} ${focus && focus !== p.slug ? styles.dim : ""} ${ghosts.has(p.slug) ? styles.seeThrough : ""}`}
-            style={{ zIndex: p.depth, ["--accent" as string]: p.profile.accent ?? "#72c6bd" }}>
+            className={`${styles.room} ${focus && focus !== p.slug ? styles.dim : ""} ${ghosts.has(p.slug) ? styles.seeThrough : ""} ${up ? styles.arriving : ""}`}
+            style={{ zIndex: p.depth, ["--accent" as string]: p.profile.accent ?? "#72c6bd", ...(up && { ["--d" as string]: `${d}ms` }) }}>
             <Pic art={p.art} px={px(p.box)} className={styles.art} alt={p.profile.name}
               style={{ left: p.box.left, top: p.box.top, width: p.box.width, height: p.box.height }} />
+            {p.art.sign && <Sign art={p.art} box={p.box} name={p.profile.name} logo={p.profile.logo} accent={p.profile.accent ?? "#3ee08a"} />}
+            {up && (
+              <>
+                <div className={styles.beam}
+                  style={{ left: p.box.left + p.box.width * 0.12, width: p.box.width * 0.76, top: p.box.top, ["--h" as string]: `${p.cy - p.box.top}px` }} />
+                {[-0.75, -0.3, 0.3, 0.75].map((f, i) => (
+                  <div key={i} className={styles.dust}
+                    style={{ left: p.cx + f * hw, top: p.cy + Math.abs(f) * -0.1 * hw + 0.12 * hw, ["--s" as string]: `${hw * 0.7}px`, ["--dx" as string]: `${f * 40}%`, ["--k" as string]: `${i * 90}ms` }} />
+                ))}
+              </>
+            )}
             {p.profile.onAir && (
               <div className={styles.onAir} style={{ left: p.cx + TILE_W * 0.2, top: p.box.top + p.box.height * 0.3 }}>ON AIR</div>
             )}
@@ -492,11 +548,12 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
               </button>
             )}
           </div>
-        ))}
+          );
+        })}
       </>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tiles, sites, plaza, ring, placed, hover, focus, ghosts, need, onBaseLoad, towerReady, glow],
+    [tiles, sites, plaza, ring, placed, hover, focus, ghosts, need, onBaseLoad, towerReady, glow, plate, arriving],
   );
 
   return (

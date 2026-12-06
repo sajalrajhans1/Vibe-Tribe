@@ -25,7 +25,72 @@ const SPRITES = [
   ...["breezedeploy", "colateral", "vital", "novafront", "dollarvibeclub", "b2g-pomodoro", "tommyyipxyz", "hey-quad", "yiplabs", "vestige", "srmedia", "virivox"].map(
     (slug) => ({ id: `b-${slug}`, src: `design/cut3/b-${slug}-${slug === "tommyyipxyz" ? 2 : 1}.png`, widths: [320, 480, 720], fill: 0.96, q: { 720: { avif: 46, webp: 72 } } }),
   ),
+  // v14 starter buildings (S01-S10): a member without their own art gets one by category, their logo on its sign
+  ...["tech", "studio", "shop", "cafe", "gym", "agency", "academy", "finance", "arcade", "workshop"].map(
+    (t) => ({ id: `s-${t}`, src: `design/cut3/s-${t}.png`, widths: [320, 480], fill: 0.96, sign: true, q: { 320: { avif: 36, webp: 70 }, 480: { avif: 46, webp: 72 } } }),
+  ),
 ];
+
+/**
+ * v14: finds a starter building's flat cyan sign panel, repaints it a neutral light grey (the page draws the
+ * member's logo over it) and returns its corners: top-left, top-right and bottom-left, in source pixels.
+ */
+function takeSign(data, w, h) {
+  const cy = (i) => { const r = data[i], g = data[i + 1], b = data[i + 2]; return data[i + 3] > 128 && g > 170 && b > 170 && g - r > 90 && b - r > 90; };
+  // the largest connected cyan region is the sign (screens and glass can glint cyan too)
+  const lab = new Int32Array(w * h).fill(-1);
+  let best = [], id = 0;
+  for (let p = 0; p < w * h; p++) {
+    if (lab[p] >= 0 || !cy(p * 4)) continue;
+    const comp = [], stack = [p];
+    lab[p] = id;
+    while (stack.length) {
+      const q = stack.pop(), x = q % w, y = (q - x) / w;
+      comp.push(q);
+      for (const n of [x > 0 ? q - 1 : -1, x < w - 1 ? q + 1 : -1, y > 0 ? q - w : -1, y < h - 1 ? q + w : -1])
+        if (n >= 0 && lab[n] < 0 && cy(n * 4)) { lab[n] = id; stack.push(n); }
+    }
+    if (comp.length > best.length) best = comp;
+    id++;
+  }
+  if (!best.length) throw new Error("no cyan sign found");
+  const xs = best.map((q) => q % w), ys = best.map((q) => Math.floor(q / w));
+  const lo = (a) => a.reduce((m, v) => Math.min(m, v), Infinity), hi = (a) => a.reduce((m, v) => Math.max(m, v), -Infinity);
+  const X0 = lo(xs), X1 = hi(xs), Y0 = lo(ys), Y1 = hi(ys);
+  // per column: top and bottom; per row: left and right (rounded corners are skipped by using the middle 60%)
+  const top = new Map(), bot = new Map(), lft = new Map(), rgt = new Map();
+  best.forEach((q, k) => {
+    const x = xs[k], y = ys[k];
+    top.set(x, Math.min(top.get(x) ?? 1e9, y)); bot.set(x, Math.max(bot.get(x) ?? -1, y));
+    lft.set(y, Math.min(lft.get(y) ?? 1e9, x)); rgt.set(y, Math.max(rgt.get(y) ?? -1, x));
+  });
+  const fit = (m, a, b) => { // least squares v = s * k + c over keys k in [a, b]
+    const pts = [...m].filter(([k]) => k >= a && k <= b);
+    const n = pts.length, sk = pts.reduce((t, [k]) => t + k, 0), sv = pts.reduce((t, [, v]) => t + v, 0);
+    const skk = pts.reduce((t, [k]) => t + k * k, 0), skv = pts.reduce((t, [k, v]) => t + k * v, 0);
+    const sl = (n * skv - sk * sv) / (n * skk - sk * sk || 1);
+    return { s: sl, c: (sv - sl * sk) / n };
+  };
+  const mx = (X1 - X0) * 0.2, my = (Y1 - Y0) * 0.2;
+  const T = fit(top, X0 + mx, X1 - mx), B = fit(bot, X0 + mx, X1 - mx); // y = s x + c
+  const L = fit(lft, Y0 + my, Y1 - my), R = fit(rgt, Y0 + my, Y1 - my); // x = s y + c
+  // corner where the line y = A.s x + A.c meets x = V.s y + V.c
+  const meet = (A, V) => { const y = (A.s * V.c + A.c) / (1 - A.s * V.s); return [V.s * y + V.c, y]; };
+  const [x0, y0] = meet(T, L), [x1, y1] = meet(T, R), [x2, y2] = meet(B, L);
+  // repaint the sign (and its anti-aliased rim) the panel's light grey, keeping its shading
+  const near = new Uint8Array(w * h);
+  for (const q of best) near[q] = 1;
+  for (let y = Y0 - 3; y <= Y1 + 3; y++) for (let x = X0 - 3; x <= X1 + 3; x++) {
+    if (x < 0 || y < 0 || x >= w || y >= h) continue;
+    const i = (y * w + x) * 4, r = data[i], g = data[i + 1], b = data[i + 2];
+    const k = Math.min(1, Math.max(0, (Math.min(g, b) - r - 30) / 90));
+    if (k <= 0 || data[i + 3] < 8) continue;
+    const l = (r + g + b) / 3;
+    for (const [c, v] of [[0, 236], [1, 240], [2, 242]]) data[i + c] = Math.round(data[i + c] * (1 - k) + Math.min(255, v * (0.6 + l / 640)) * k);
+  }
+  const r1 = (v) => Math.round(v * 10) / 10;
+  return { x0: r1(x0), y0: r1(y0), x1: r1(x1), y1: r1(y1), x2: r1(x2), y2: r1(y2) };
+}
 
 // keep memory low: this runs next to a dev server and a browser
 sharp.cache(false);
@@ -48,11 +113,13 @@ for (const s of SPRITES) {
   }
   const { data, info } = await sharp(s.src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const m = measure(data, info.width, info.height);
+  const sign = s.sign ? takeSign(data, info.width, info.height) : undefined;
+  const srcImg = s.sign ? await sharp(data, { raw: info }).png().toBuffer() : s.src;
   const cornerY = Math.round(m.cornerBottom - PLINTH_HALF * (m.right - m.left));
   const hash = createHash("sha1");
   const sizes = [];
   for (const w of s.widths) {
-    const img = sharp(s.src).resize(w, null, { kernel: "lanczos3" });
+    const img = sharp(srcImg).resize(w, null, { kernel: "lanczos3" });
     const q = s.q?.[w] ?? { avif: 50, webp: 78 };
     const avif = await img.clone().avif({ quality: q.avif, effort: 6 }).toBuffer();
     const webp = await img.clone().webp({ quality: q.webp, alphaQuality: 80, effort: 6, smartSubsample: true }).toBuffer();
@@ -69,6 +136,7 @@ for (const s of SPRITES) {
     widths: s.widths,
     v,
     w: m.w, h: m.h, left: m.left, right: m.right, cornerY, topY: m.cornerTop, sy: SY, fill: s.fill, src, plinth: m.plinth,
+    ...(sign && { sign }),
   };
   console.log(`${s.id} ${m.w}x${m.h} cornerY ${cornerY} (avif/webp ${sizes.join(", ")})`);
 }

@@ -26,6 +26,8 @@ export const ProfileInput = z.object({
   ctaUrl: z.string().trim().max(300).refine((u) => !u || /^https?:\/\//.test(u), "must start with http:// or https://"),
   contact: z.string().trim().max(200),
   accent: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, "a hex colour like #3ee08a"),
+  // v14: a square logo image, shown on the rooftop sign of the starter building until the member sends their own art
+  logo: z.string().trim().max(300).refine((u) => !u || /^https:\/\//.test(u), "must start with https://"),
   featured: z.array(z.object({ title: z.string().trim().min(1).max(80), description: z.string().trim().max(300), url: z.string().trim().max(300).optional() })).max(6),
 }).partial();
 export type ProfilePatch = z.infer<typeof ProfileInput>;

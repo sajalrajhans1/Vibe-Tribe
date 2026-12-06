@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import AdminQueue, { type QueueItem } from "@/components/member/AdminQueue";
 import { currentUser, type User } from "@/lib/auth";
 import { proposedCell } from "@/lib/drafts";
+import { displayArt } from "@/lib/starter";
 import { listRooms, openCells } from "@/lib/rooms";
 import { all } from "@/lib/store";
 
@@ -24,7 +25,7 @@ export default async function AdminPage() {
       return {
         id: r.id, slug: r.slug, status: r.status, reviewNote: r.reviewNote, routes: r.routes ?? {},
         owner: owner ? `${owner.name} · ${owner.email}` : "Unknown",
-        profile: r.draft!.profile, art: r.draft!.art.url, submittedAt: r.draft!.submittedAt || null,
+        profile: r.draft!.profile, art: displayArt(r.draft!.art, r.draft!.profile, r.slug).url, submittedAt: r.draft!.submittedAt || null,
         placed: r.gx !== null && r.gy !== null ? [r.gx, r.gy] : null, proposed: await proposedCell(r), live: !!r.live,
       } satisfies QueueItem;
     }),

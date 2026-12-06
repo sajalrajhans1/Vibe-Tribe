@@ -34,9 +34,10 @@ let total = 0;
 
 const size = (f) => (fs.existsSync(f) ? fs.statSync(f).size : 0);
 const manifest = JSON.parse(fs.readFileSync("src/lib/art-manifest.json", "utf8"));
-const tiles = fs.existsSync("public/world/l1") ? fs.readdirSync("public/world/l1").filter((f) => f.endsWith(".avif")) : [];
-const l0 = size("public/world/l0.avif");
-const base = l0 + tiles.reduce((a, f) => a + size(`public/world/l1/${f}`), 0);
+const avifs = (d) => (fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith(".avif")).reduce((a, f) => a + size(`${d}/${f}`), 0) : 0);
+// v14: once district 2 opens its wider plate replaces district 1's, so the heavier of the two counts
+const l0 = Math.max(size("public/world/l0.avif"), avifs("public/world/d2/l0"));
+const base = Math.max(size("public/world/l0.avif") + avifs("public/world/l1"), avifs("public/world/d2/l0") + avifs("public/world/d2/l1"));
 const marks = fs.existsSync("public/brands")
   ? fs.readdirSync("public/brands").reduce((a, d) => a + size(`public/brands/${d}/mark.webp`), 0)
   : 0;
@@ -44,7 +45,10 @@ let big = 0, mid = 0;
 for (const [id, a] of Object.entries(manifest)) {
   if (!a.base || !a.widths?.length) continue;
   const file = (w) => `public${a.base}-${w}.avif`;
-  const largest = a.widths[a.widths.length - 1], middle = a.widths[Math.min(1, a.widths.length - 1)];
+  // v14: starter buildings (s-*) only load for member rooms that use them, at the size the whole-city first view
+  // draws a building (about 300 px across), so they count at their smallest width
+  const starter = id.startsWith("s-");
+  const largest = a.widths[starter ? 0 : a.widths.length - 1], middle = a.widths[starter ? 0 : Math.min(1, a.widths.length - 1)];
   if (!fs.existsSync(file(largest))) problems.push(`${id}: ${file(largest)} is missing (run node scripts/optimize-sprites.mjs)`);
   big += size(file(largest));
   mid += size(file(middle));

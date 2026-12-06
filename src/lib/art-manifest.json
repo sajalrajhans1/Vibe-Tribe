@@ -317,5 +317,275 @@
     "fill": 0.96,
     "src": "b7192ba3331b",
     "plinth": 83
+  },
+  "s-tech": {
+    "url": "/sprites/s-tech-480.webp?v=e1183f9b",
+    "base": "/sprites/s-tech",
+    "widths": [
+      320,
+      480
+    ],
+    "v": "e1183f9b",
+    "w": 1740,
+    "h": 1415,
+    "left": 2,
+    "right": 1737,
+    "cornerY": 877,
+    "topY": 837,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "d97ef254529c",
+    "plinth": 82,
+    "sign": {
+      "x0": 655,
+      "y0": 72,
+      "x1": 1083.9,
+      "y1": 72,
+      "x2": 655,
+      "y2": 447.9
+    }
+  },
+  "s-studio": {
+    "url": "/sprites/s-studio-480.webp?v=9533ea78",
+    "base": "/sprites/s-studio",
+    "widths": [
+      320,
+      480
+    ],
+    "v": "9533ea78",
+    "w": 1739,
+    "h": 1395,
+    "left": 2,
+    "right": 1736,
+    "cornerY": 857,
+    "topY": 817,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "270b7b8c85e0",
+    "plinth": 83,
+    "sign": {
+      "x0": 645.1,
+      "y0": 50,
+      "x1": 1091.9,
+      "y1": 50,
+      "x2": 645.1,
+      "y2": 431.9
+    }
+  },
+  "s-shop": {
+    "url": "/sprites/s-shop-480.webp?v=2e70b19a",
+    "base": "/sprites/s-shop",
+    "widths": [
+      320,
+      480
+    ],
+    "v": "2e70b19a",
+    "w": 1739,
+    "h": 1413,
+    "left": 2,
+    "right": 1736,
+    "cornerY": 875,
+    "topY": 834,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "2e71b5ef5bda",
+    "plinth": 83,
+    "sign": {
+      "x0": 652,
+      "y0": 69,
+      "x1": 1085.5,
+      "y1": 69,
+      "x2": 652,
+      "y2": 445.8
+    }
+  },
+  "s-cafe": {
+    "url": "/sprites/s-cafe-480.webp?v=79587d32",
+    "base": "/sprites/s-cafe",
+    "widths": [
+      320,
+      480
+    ],
+    "v": "79587d32",
+    "w": 1739,
+    "h": 1370,
+    "left": 2,
+    "right": 1736,
+    "cornerY": 832,
+    "topY": 791,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "211a7b2d15e4",
+    "plinth": 83,
+    "sign": {
+      "x0": 939.3,
+      "y0": 152.5,
+      "x1": 1220.5,
+      "y1": -3.3,
+      "x2": 880.5,
+      "y2": 499.3
+    }
+  },
+  "s-gym": {
+    "url": "/sprites/s-gym-480.webp?v=6afb4f69",
+    "base": "/sprites/s-gym",
+    "widths": [
+      320,
+      480
+    ],
+    "v": "6afb4f69",
+    "w": 1778,
+    "h": 1822,
+    "left": 2,
+    "right": 1775,
+    "cornerY": 1269,
+    "topY": 1227,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "ff25c07def94",
+    "plinth": 85,
+    "sign": {
+      "x0": 1292.3,
+      "y0": 196,
+      "x1": 1643.6,
+      "y1": -2.6,
+      "x2": 1211.9,
+      "y2": 642
+    }
+  },
+  "s-agency": {
+    "url": "/sprites/s-agency-480.webp?v=1959d867",
+    "base": "/sprites/s-agency",
+    "widths": [
+      320,
+      480
+    ],
+    "v": "1959d867",
+    "w": 1818,
+    "h": 1829,
+    "left": 2,
+    "right": 1815,
+    "cornerY": 1271,
+    "topY": 1229,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "6c69c7b68868",
+    "plinth": 86,
+    "sign": {
+      "x0": 1020.7,
+      "y0": 229.2,
+      "x1": 1484.2,
+      "y1": -27.1,
+      "x2": 896.6,
+      "y2": 772.1
+    }
+  },
+  "s-academy": {
+    "url": "/sprites/s-academy-480.webp?v=d0f0d32e",
+    "base": "/sprites/s-academy",
+    "widths": [
+      320,
+      480
+    ],
+    "v": "d0f0d32e",
+    "w": 1740,
+    "h": 1514,
+    "left": 2,
+    "right": 1737,
+    "cornerY": 976,
+    "topY": 936,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "ddb8d325e041",
+    "plinth": 83,
+    "sign": {
+      "x0": 918.3,
+      "y0": 177.3,
+      "x1": 1264.3,
+      "y1": -16,
+      "x2": 845.6,
+      "y2": 606.7
+    }
+  },
+  "s-finance": {
+    "url": "/sprites/s-finance-480.webp?v=1ae2bbb4",
+    "base": "/sprites/s-finance",
+    "widths": [
+      320,
+      480
+    ],
+    "v": "1ae2bbb4",
+    "w": 1739,
+    "h": 1559,
+    "left": 2,
+    "right": 1736,
+    "cornerY": 1021,
+    "topY": 980,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "1e60cdd96547",
+    "plinth": 83,
+    "sign": {
+      "x0": 512.3,
+      "y0": -11.7,
+      "x1": 820,
+      "y1": 159.5,
+      "x2": 578.1,
+      "y2": 374.7
+    }
+  },
+  "s-arcade": {
+    "url": "/sprites/s-arcade-480.webp?v=82661416",
+    "base": "/sprites/s-arcade",
+    "widths": [
+      320,
+      480
+    ],
+    "v": "82661416",
+    "w": 1739,
+    "h": 1398,
+    "left": 2,
+    "right": 1736,
+    "cornerY": 860,
+    "topY": 820,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "8fbdf3b2035d",
+    "plinth": 82,
+    "sign": {
+      "x0": 607,
+      "y0": 47,
+      "x1": 1130,
+      "y1": 47,
+      "x2": 607,
+      "y2": 537
+    }
+  },
+  "s-workshop": {
+    "url": "/sprites/s-workshop-480.webp?v=6f118299",
+    "base": "/sprites/s-workshop",
+    "widths": [
+      320,
+      480
+    ],
+    "v": "6f118299",
+    "w": 1739,
+    "h": 1304,
+    "left": 2,
+    "right": 1736,
+    "cornerY": 766,
+    "topY": 725,
+    "sy": 0.917,
+    "fill": 0.96,
+    "src": "d4b46d6ce0fa",
+    "plinth": 83,
+    "sign": {
+      "x0": 672,
+      "y0": 57.8,
+      "x1": 1082,
+      "y1": 56.6,
+      "x2": 672,
+      "y2": 418
+    }
   }
 }
