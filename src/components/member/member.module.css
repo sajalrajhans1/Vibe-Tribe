@@ -524,3 +524,122 @@
     padding: 8px 10px;
   }
 }
+
+/* v18: the member screens (add your project, join, review) in the city's own look: each part is a soft card, fields
+   and buttons match the hub and the sign-in screen (rounded fields with a mint focus ring, dark pill buttons) */
+.sheet {
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 248, 250, 0.94));
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    0 30px 80px -20px rgba(20, 35, 45, 0.28);
+}
+.section {
+  margin-top: 14px;
+  padding: 22px 22px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: rgba(20, 33, 42, 0.028);
+  box-shadow: inset 0 0 0 1px rgba(20, 33, 42, 0.05);
+}
+.h1 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.h2 {
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.grid2 {
+  gap: 0 16px;
+  align-items: start;
+}
+.field {
+  gap: 7px;
+  margin-bottom: 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #3a3a3c;
+}
+.field small {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #8e8e93;
+}
+.input,
+.textarea {
+  padding: 0 14px;
+  height: 44px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  font-size: 14.5px;
+  font-weight: 500;
+  outline: none;
+  caret-color: #10b981;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.25s;
+}
+.textarea {
+  height: auto;
+  min-height: 92px;
+  padding: 12px 14px;
+  line-height: 1.45;
+}
+.input:focus,
+.textarea:focus {
+  border-color: rgba(16, 185, 129, 0.55);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+  background: #fff;
+}
+select.input {
+  appearance: none;
+  padding-right: 36px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center / 16px no-repeat;
+}
+.btn,
+.ghost,
+.green {
+  min-height: 40px;
+  padding: 0 18px;
+  background: #262424;
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    transform 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.btn:hover {
+  background: #000;
+  transform: translateY(-1px);
+}
+.ghost {
+  background: #fff;
+  color: #1c1c1e;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.ghost:hover {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+.green {
+  background: #10b981;
+  box-shadow: 0 8px 24px -8px rgba(16, 185, 129, 0.6);
+}
+.green:hover:not(:disabled) {
+  background: #0ea371;
+  transform: translateY(-1px);
+}
+.tabs button {
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .section {
+    padding: 18px 14px 14px;
+  }
+}
