@@ -23,6 +23,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ slug: string }
   if (!b.success) return fail("value must be 1, -1 or 0");
   const r = await roomBySlug((await ctx.params).slug);
   if (!r?.live) return fail("Room not found", 404);
+  if (r.ownerId && r.ownerId === u.id) return fail("You can't vote for your own room. Share its link so others can!", 403);
   const id = `${r.id}:${u.id}`;
   const prev = (await get<Vote>("votes", id))?.value ?? 0;
   const before = towerLevels(r.votes);

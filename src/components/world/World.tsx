@@ -122,6 +122,9 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   const [profile, setProfile] = useState<string | null>(peek ? null : initialSlug ?? null);
   const [votes, setVotes] = useState<Record<string, number>>(() => Object.fromEntries(rooms.map((r) => [r.slug, r.votes])));
   const [toast, setToast] = useState<string | null>(null);
+  // v14: a vote that changes a building's size plays a grow (or shrink) pulse once the profile closes and it is in view
+  const [pulse, setPulse] = useState<{ slug: string; dir: 1 | -1 } | null>(null);
+  const pendingPulse = useRef<{ slug: string; dir: 1 | -1 } | null>(null);
   const [tiles, setTiles] = useState<string[]>([]);
   const [baseReady, setBaseReady] = useState(false);
   const [towerReady, setTowerReady] = useState(false);
@@ -427,6 +430,12 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
     if (r) document.title = `${r.profile.name} — Vibe Tribe`;
   };
   const closeProfile = () => {
+    if (pendingPulse.current) {
+      const p = pendingPulse.current;
+      pendingPulse.current = null;
+      setTimeout(() => setPulse(p), 350);
+      setTimeout(() => setPulse((q) => (q === p ? null : q)), 2600);
+    }
     setProfile(null);
     window.history.replaceState(null, "", "/");
     document.title = "Vibe Tribe — a living city of builders";
@@ -521,7 +530,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
           const hw = footprint(p.box, p.art).hw;
           return (
           <div key={p.slug}
-            className={`${styles.room} ${focus && focus !== p.slug ? styles.dim : ""} ${ghosts.has(p.slug) ? styles.seeThrough : ""} ${up ? styles.arriving : ""}`}
+            className={`${styles.room} ${focus && focus !== p.slug ? styles.dim : ""} ${ghosts.has(p.slug) ? styles.seeThrough : ""} ${up ? styles.arriving : ""} ${pulse?.slug === p.slug ? (pulse.dir > 0 ? styles.grew : styles.shrank) : ""}`}
             style={{ zIndex: p.depth, ["--accent" as string]: p.profile.accent ?? "#72c6bd", ...(up && { ["--d" as string]: `${d}ms` }) }}>
             <Pic art={p.art} px={px(p.box)} className={styles.art} alt={p.profile.name}
               style={{ left: p.box.left, top: p.box.top, width: p.box.width, height: p.box.height }} />
@@ -557,7 +566,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
       </>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tiles, sites, plaza, ring, placed, hover, focus, ghosts, need, onBaseLoad, towerReady, glow, plate, arriving],
+    [tiles, sites, plaza, ring, placed, hover, focus, ghosts, need, onBaseLoad, towerReady, glow, plate, arriving, pulse],
   );
 
   return (
@@ -615,7 +624,11 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
 
       {profRoom && (
         <ProfileCard room={profRoom} votes={votes[profRoom.slug] ?? profRoom.votes} onClose={closeProfile}
-          onVoted={(n) => setVotes((v) => ({ ...v, [profRoom.slug]: n }))} onToast={setToast} />
+          onVoted={(n) => {
+            const was = towerLevels(votes[profRoom.slug] ?? profRoom.votes), now = towerLevels(n);
+            if (now !== was) pendingPulse.current = { slug: profRoom.slug, dir: now > was ? 1 : -1 };
+            setVotes((v) => ({ ...v, [profRoom.slug]: n }));
+          }} onToast={setToast} />
       )}
       {toast && <div className={styles.toast} onAnimationEnd={() => setToast(null)}>{toast}</div>}
     </div>

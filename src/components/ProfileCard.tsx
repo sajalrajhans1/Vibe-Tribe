@@ -77,13 +77,20 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
         onToast("Join Vibe Tribe to vote — one vote per member");
         return;
       }
+      if (!r.ok) {
+        onToast((await r.json().catch(() => null))?.error ?? "That vote didn't go through. Try again.");
+        return;
+      }
       const d = await r.json();
       const before = towerLevels(votes);
       setMyVote(next);
       onVoted(d.votes);
       const after = towerLevels(d.votes);
-      if (after > before) onToast(`${p.name} just grew! Now size ${after} of 6`);
-      else if (after < before) onToast(after ? `${p.name} shrank to size ${after} of 6` : `${p.name} is back to its starting size`);
+      // brief p16: "10 net votes · 2 tiles high / Tommy's studio just grew" (here buildings grow in size, not tiles)
+      const size = after ? `size ${after} of 6` : "starting size";
+      if (after > before) onToast(`${d.votes} net votes · ${size} — ${p.name} just grew`);
+      else if (after < before) onToast(`${d.votes} net votes · ${size} — ${p.name} got smaller`);
+      else onToast(next === 0 ? "Vote removed" : `${next > 0 ? "Upvoted" : "Downvoted"} · ${d.votes} net votes`);
     } finally {
       setBusy(false);
     }

@@ -711,3 +711,29 @@
     animation: none;
   }
 }
+
+/* v14: votes changed this building's size: it swells (or settles) from its base with a flash of its brand colour */
+.grew .art,
+.shrank .art {
+  transform-origin: 50% 90%;
+  animation: grewPop 1.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.shrank .art {
+  animation-name: shrankPop;
+}
+@keyframes grewPop {
+  0% { transform: scale(0.94); filter: none; }
+  35% { transform: scale(1.06); filter: brightness(1.25) drop-shadow(0 0 22px var(--accent)); }
+  100% { transform: none; filter: none; }
+}
+@keyframes shrankPop {
+  0% { transform: scale(1.06); filter: none; }
+  40% { transform: scale(0.95); filter: saturate(0.7) brightness(0.95); }
+  100% { transform: none; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grew .art,
+  .shrank .art {
+    animation: none;
+  }
+}

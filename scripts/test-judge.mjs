@@ -98,6 +98,32 @@ await call("/api/admin/review", { jar: admin, method: "POST", body: { action: "a
 v = await call(`/p/${slug}`);
 ok(String(v).includes(`Opened a second shop ${stamp}`) && String(v).includes(`Owner ${stamp}`), "after approval the update and owner are public");
 
+// voting (brief p16): one vote per member, changeable; every 10 net votes grows the building; not on your own room
+const vote = (jar, s, value) => call(`/api/rooms/${s}/vote`, { jar, method: "POST", body: { value }, raw: true });
+const voters = [];
+for (let i = 0; i < 2; i++) {
+  const vj = {};
+  await call("/api/auth/join", { jar: vj, method: "POST", body: { name: `Voter ${i}`, email: `voter-${stamp}-${i}@example.com` } });
+  voters.push(vj);
+}
+ok((await vote({}, "colateral", 1)).status === 401, "signed out visitors cannot vote");
+const v0 = (await vote(voters[0], "colateral", 0)).body.votes;
+const up1 = await vote(voters[0], "colateral", 1);
+ok(up1.status === 200 && up1.body.votes === v0 + 1 && up1.body.mine === 1, "an upvote adds one");
+ok((await vote(voters[0], "colateral", 1)).body.votes === v0 + 1, "voting the same way twice still counts once");
+ok((await vote(voters[0], "colateral", -1)).body.votes === v0 - 1, "changing to a downvote swings it by two");
+ok((await vote(voters[0], "colateral", 0)).body.votes === v0, "removing the vote restores the count");
+const mine = await call("/api/rooms/colateral/vote", { jar: voters[0] });
+ok(mine.mine === 0, "the member's own vote reads back");
+const toTen = 10 - (v0 % 10 || 10) + 1; // votes needed from here to cross the next multiple of ten, when within reach
+if (v0 % 10 === 9) {
+  const g = await vote(voters[1], "colateral", 1);
+  ok(g.body.changed === true && g.body.levels === Math.floor((v0 + 1) / 10), "9 → 10 net votes grows the building one size");
+  const s2 = await vote(voters[1], "colateral", 0);
+  ok(s2.body.changed === true, "back to 9 shrinks it again");
+} else console.log(`(skip 9 → 10 check: colateral is at ${v0}, ${toTen} away)`);
+ok((await vote(member, slug, 1)).status === 403, "a member cannot vote for their own room");
+
 // share link
 const share = await call(`/p/${slug}`, { raw: true });
 ok(share.status === 200, `/p/${slug} opens without signing in (status ${share.status})`);
