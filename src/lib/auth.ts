@@ -11,6 +11,9 @@ export type User = {
   role: "member" | "admin";
   listingPaidAt: string | null;
   createdAt: string;
+  // v14: how the account was made. Access codes are shared (judges, admins), so a code may only open an account
+  // that was itself made with a code; accounts from /join (and older ones without this field from /join) stay theirs.
+  via?: "join" | "code";
 };
 export type ApiKey = { id: string; userId: string; prefix: string; sha256: string; createdAt: string; lastUsedAt: string | null; revokedAt: string | null };
 
@@ -28,8 +31,8 @@ export async function userByEmail(email: string) {
   return (await all<User>("users")).find((u) => u.email === e) ?? null;
 }
 
-export async function createUser(name: string, email: string, role: User["role"] = "member"): Promise<User> {
-  const u: User = { id: randomUUID(), email: normEmail(email), name: name.trim().slice(0, 80), role, listingPaidAt: null, createdAt: new Date().toISOString() };
+export async function createUser(name: string, email: string, role: User["role"] = "member", via: User["via"] = "join"): Promise<User> {
+  const u: User = { id: randomUUID(), email: normEmail(email), name: name.trim().slice(0, 80), role, listingPaidAt: null, createdAt: new Date().toISOString(), via };
   return put("users", u);
 }
 

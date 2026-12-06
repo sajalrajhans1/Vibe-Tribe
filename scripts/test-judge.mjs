@@ -88,5 +88,18 @@ ok(String(v).includes(`Version two ${stamp}`) && !String(v).includes(`Version on
 const share = await call(`/p/${slug}`, { raw: true });
 ok(share.status === 200, `/p/${slug} opens without signing in (status ${share.status})`);
 
+// judge access: a shared code opens a new account or a code-made one, never a /join member's or (member code) an admin's
+const code = (email, c) => call("/api/auth/code", { jar: {}, method: "POST", body: { email, code: c }, raw: true });
+ok((await code(`judge-m-${stamp}@example.com`, "member-local")).status === 200, "the member code opens a new judge account");
+ok((await code(`judge-m-${stamp}@example.com`, "member-local")).status === 200, "and opens it again later");
+ok((await code(`judge-${stamp}@example.com`, "member-local")).status === 409, "the member code cannot open a /join member's account");
+ok((await code(`judge-${stamp}@example.com`, "admin-local")).status === 409, "nor can the admin code");
+ok((await code("admin@example.com", "member-local")).status === 409, "the member code cannot open an admin account");
+ok((await code(`judge-a-${stamp}@example.com`, "wrong-code")).status === 401, "a wrong code is refused");
+const j = {};
+await call("/api/auth/code", { jar: j, method: "POST", body: { email: `judge-m2-${stamp}@example.com`, code: "member-local" } });
+const k = await call("/api/keys", { jar: j, method: "POST", raw: true });
+ok(k.status === 201 && k.body.token, "a judge's code account can create an API key straight away (listing counted as paid)");
+
 console.log(fails ? `\n${fails} check(s) failed` : "\nall judge checks passed");
 process.exit(fails ? 1 : 0);
