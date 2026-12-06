@@ -12,6 +12,7 @@ type Form = Record<string, string>;
 
 const FIELDS: [key: string, label: string, hint?: string, long?: boolean][] = [
   ["name", "Product or brand name"],
+  ["owner", "Owner", "Your name, shown under the brand"],
   ["tagline", "Tagline", "One line: what it does"],
   ["story", "Story", "Why you built it and where it is going", true],
   ["category", "Category", "e.g. Developer tools"],
@@ -20,11 +21,13 @@ const FIELDS: [key: string, label: string, hint?: string, long?: boolean][] = [
   ["price", "Price"],
   ["location", "Country"],
   ["stat", "A dated user or sales count", 'e.g. "1,200 users on 5 Dec 2026"'],
-  ["contact", "Contact"],
+  ["contact", "Contact", "An email or a contact page link"],
+  ["logo", "Logo link", "https://… a square image, shown on your rooftop sign"],
   ["ctaLabel", "Button label"],
   ["ctaUrl", "Button link", "https://…"],
   ["accent", "Brand colour", "hex, like #3ee08a"],
   ["featured", "Featured work", "One per line: Title | one line | https://link (up to six)", true],
+  ["updates", "Updates", "One per line, newest first: 2026-12-06 | what happened (a line without a date gets today's)", true],
 ];
 
 const ROUTES: [key: "mcp" | "api" | "pdf" | "upload", title: string, waiting: string][] = [
@@ -40,12 +43,19 @@ function toForm(v: View | null): Form {
   for (const [k] of FIELDS) f[k] = typeof p[k] === "string" ? (p[k] as string) : "";
   const feat = (p.featured as { title: string; description: string; url?: string }[] | undefined) ?? [];
   f.featured = feat.map((x) => [x.title, x.description, x.url].filter(Boolean).join(" | ")).join("\n");
+  const ups = (p.updates as { date: string; text: string }[] | undefined) ?? [];
+  f.updates = ups.map((x) => `${x.date} | ${x.text}`).join("\n");
   return f;
 }
 
 function fromForm(f: Form) {
   const out: Record<string, unknown> = {};
-  for (const [k] of FIELDS) if (k !== "featured" && (f[k] ?? "") !== "") out[k] = f[k];
+  for (const [k] of FIELDS) if (k !== "featured" && k !== "updates" && (f[k] ?? "") !== "") out[k] = f[k];
+  const today = new Date().toISOString().slice(0, 10);
+  out.updates = (f.updates ?? "").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 10).map((l) => {
+    const m = /^(\d{4}-\d{2}-\d{2})\s*\|\s*(.+)$/.exec(l);
+    return m ? { date: m[1], text: m[2] } : { date: today, text: l };
+  });
   out.featured = (f.featured ?? "").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 6).map((l) => {
     const [title, description = "", url] = l.split("|").map((x) => x.trim());
     return url ? { title, description, url } : { title, description };

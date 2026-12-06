@@ -27,6 +27,8 @@ const TOOLS = [
         location: str("Country"), stat: str('A dated user or sales count, e.g. "1,200 users on 5 Dec 2026"'), contact: str("How to get in touch"),
         ctaLabel: str("Main button label"), ctaUrl: str("Main button link (https://…)"), accent: str("Brand colour, hex like #3ee08a"),
         logo: str("A square logo image link (https://…), shown on your building's rooftop sign until you send your own building art"),
+        owner: str("The owner's name, shown under the brand name"),
+        updates: { type: "array", maxItems: 10, description: "Dated news, newest first (replaces the list; use post_update to add one)", items: { type: "object", properties: { date: str("YYYY-MM-DD"), text: str("The update, one or two sentences") }, required: ["date", "text"] } },
         featured: { type: "array", maxItems: 6, items: { type: "object", properties: { title: str("Title"), description: str("One line"), url: str("Link") }, required: ["title"] } },
       },
     },
@@ -35,6 +37,11 @@ const TOOLS = [
     name: "upload_room_art",
     description: "Upload the room's building as a transparent PNG built on the template (512-4096 px a side, at most 8 MB, at least 25% transparent, clear corners and edges). Send png_base64 or an https url.",
     inputSchema: { type: "object", properties: { png_base64: str("The PNG file, base64-encoded"), url: str("An https URL of the PNG") } },
+  },
+  {
+    name: "post_update",
+    description: "Add a dated update (today) to the top of the profile's Updates tab. Like every edit, it goes live once an admin approves the draft.",
+    inputSchema: { type: "object", properties: { text: str("The update, one or two sentences") }, required: ["text"] },
   },
   {
     name: "submit_for_review",
@@ -69,6 +76,13 @@ async function callTool(u: User, name: string, args: Record<string, unknown>, re
         if (e instanceof ArtError) return text({ error: e.message }, true);
         throw e;
       }
+    }
+    case "post_update": {
+      const text1 = String(args.text ?? "").trim();
+      if (!text1 || text1.length > 280) return text({ error: "Send text: one or two sentences (at most 280 characters)." }, true);
+      const now = (await myRoom(u))?.draft?.profile ?? (await myRoom(u))?.live?.profile;
+      const updates = [{ date: new Date().toISOString().slice(0, 10), text: text1 }, ...(now?.updates ?? [])].slice(0, 10);
+      return text({ posted: updates[0], ...draftView(await touchDraft(u, "mcp", { profile: { updates } })) });
     }
     case "submit_for_review": {
       await touchDraft(u, "mcp");

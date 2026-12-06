@@ -29,12 +29,16 @@ export const ProfileInput = z.object({
   // v14: a square logo image, shown on the rooftop sign of the starter building until the member sends their own art
   logo: z.string().trim().max(300).refine((u) => !u || /^https:\/\//.test(u), "must start with https://"),
   featured: z.array(z.object({ title: z.string().trim().min(1).max(80), description: z.string().trim().max(300), url: z.string().trim().max(300).optional() })).max(6),
+  owner: z.string().trim().max(80),
+  // v14: dated updates for the profile's Updates tab (brief p17), newest first
+  updates: z.array(z.object({ date: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "a date like 2026-12-06"), text: z.string().trim().min(1).max(280) })).max(10),
 }).partial();
 export type ProfilePatch = z.infer<typeof ProfileInput>;
 
 /** The questions an agent (or the PDF) asks the member (brief p17). */
 export const QUESTIONS = [
   { field: "name", q: "What is your product or brand called?" },
+  { field: "owner", q: "Whose name should show as the owner?" },
   { field: "tagline", q: "One line: what does it do?" },
   { field: "story", q: "Tell its story: why you built it and where it is going." },
   { field: "audience", q: "Who is it for?" },
@@ -43,12 +47,14 @@ export const QUESTIONS = [
   { field: "location", q: "Where are you based (country)?" },
   { field: "stat", q: "A dated user or sales count, e.g. \"1,200 users on 5 Dec 2026\"." },
   { field: "featured", q: "Up to six pieces of featured work: title, one line, link." },
-  { field: "contact", q: "How should people contact you?" },
+  { field: "contact", q: "How should people contact you? (an email or a contact page link)" },
+  { field: "logo", q: "A link to a square logo image (https://…)." },
+  { field: "updates", q: "Any recent news? Each update gets a date (use post_update for new ones later)." },
   { field: "ctaUrl", q: "The link your main button should open (with its label in ctaLabel)." },
 ] as const;
 
 const blankProfile = (u: User): Profile => ({
-  name: u.name, tagline: "", story: "", category: "Builder", ctaLabel: "Visit", ctaUrl: "", accent: "#3ee08a",
+  name: u.name, owner: u.name, tagline: "", story: "", category: "Builder", ctaLabel: "Visit", ctaUrl: "", accent: "#3ee08a",
 });
 
 export async function myRoom(u: User) {

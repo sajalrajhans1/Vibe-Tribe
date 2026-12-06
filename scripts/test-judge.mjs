@@ -84,6 +84,20 @@ await call("/api/admin/review", { jar: admin, method: "POST", body: { action: "a
 v = await call(`/p/${slug}`);
 ok(String(v).includes(`Version two ${stamp}`) && !String(v).includes(`Version one ${stamp}`), "after approval visitors see version two");
 
+// complete profile (brief p17): owner, dated updates via MCP, live only after approval
+const own2 = await mcp(token, 12, "save_profile", { owner: `Owner ${stamp}`, stat: "12 cafés served as of 6 Dec 2026" });
+ok(!own2.isError, "save_profile takes the owner and a dated stat");
+const posted = await mcp(token, 13, "post_update", { text: `Opened a second shop ${stamp}` });
+ok(!posted.isError && posted.data.posted?.date === new Date().toISOString().slice(0, 10), "MCP post_update adds a dated update");
+const badUp = await mcp(token, 14, "post_update", {});
+ok(badUp.isError, "post_update without text is refused");
+v = await call(`/p/${slug}`);
+ok(!String(v).includes(`Opened a second shop ${stamp}`), "the update stays private until approved");
+await mcp(token, 15, "submit_for_review");
+await call("/api/admin/review", { jar: admin, method: "POST", body: { action: "approve", roomId } });
+v = await call(`/p/${slug}`);
+ok(String(v).includes(`Opened a second shop ${stamp}`) && String(v).includes(`Owner ${stamp}`), "after approval the update and owner are public");
+
 // share link
 const share = await call(`/p/${slug}`, { raw: true });
 ok(share.status === 200, `/p/${slug} opens without signing in (status ${share.status})`);

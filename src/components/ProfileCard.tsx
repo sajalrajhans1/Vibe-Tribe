@@ -6,9 +6,31 @@ import Sign from "./world/Sign";
 import { VOTES_PER_LEVEL, towerLevels } from "@/lib/iso";
 import styles from "./ProfileCard.module.css";
 
-type Tab = "story" | "work" | "contact";
+type Tab = "story" | "work" | "updates" | "contact";
 
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const TABS: [Tab, string][] = [["story", "Story"], ["work", "Featured work"], ["updates", "Updates"], ["contact", "Contact"]];
+
+const initialsOf = (name: string) => name.split(/[\s.-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
+
+/** How to reach them: an email, or a contact page link, else their main link. */
+function contactHref(contact: string | undefined, fallback: string) {
+  const c = (contact ?? "").trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return `mailto:${c}`;
+  if (/^https?:\/\//.test(c)) return c;
+  return fallback || null;
+}
+
+/** The brand's mark beside its name; members without one get their initials in their colour. */
+function Logo({ src, name }: { src?: string; name: string }) {
+  const [broken, setBroken] = useState(false);
+  return (
+    <span className={styles.logo} aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {src && !broken ? <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} /> : <b>{initialsOf(name)}</b>}
+    </span>
+  );
+}
 
 /** The building, with a starter building's rooftop sign (logo or initials) drawn on like it is on the map. */
 function HeroArt({ art, name, logo, accent }: { art: RoomArt; name: string; logo?: string; accent: string }) {
@@ -101,13 +123,19 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
 
         <div className={styles.hero}>
           <div className={styles.heroText}>
-            <span className={styles.kicker}>{p.category}</span>
+            <div className={styles.brandRow}>
+              <Logo src={p.logo} name={p.name} />
+              <span className={styles.kicker}>{p.category}</span>
+            </div>
             <h1>{p.name}</h1>
             <p className={styles.tagline}>{p.tagline}</p>
-            <div className={styles.meta}>
-              {p.owner && <span>{p.owner}</span>}
-              {p.location && <span>{p.location}</span>}
-            </div>
+            {(p.owner || p.location) && <p className={styles.byline}>{[p.owner, p.location].filter(Boolean).join(" · ")}</p>}
+            {(p.stat || p.price) && (
+              <div className={styles.meta}>
+                {p.stat && <span className={styles.stat}>{p.stat}</span>}
+                {p.price && <span>{p.price}</span>}
+              </div>
+            )}
           </div>
           <HeroArt art={room.art} name={p.name} logo={p.logo} accent={accent} />
         </div>
@@ -123,9 +151,9 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
         </div>
 
         <nav className={styles.tabs}>
-          {(["story", "work", "contact"] as Tab[]).map((t) => (
+          {TABS.map(([t, label]) => (
             <button key={t} className={tab === t ? styles.active : ""} onClick={() => setTab(t)}>
-              {t === "story" ? "Story" : t === "work" ? "Featured work" : "Contact"}
+              {label}
             </button>
           ))}
         </nav>
@@ -149,6 +177,13 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
           )}
           {tab === "work" && (
             <div className={styles.work}>
+              {p.billboard && p.ctaUrl && (
+                <a className={styles.site} href={p.ctaUrl} target="_blank" rel="noopener noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.billboard} alt={`${p.name} website`} loading="lazy" />
+                  <span><b>{p.ctaUrl.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</b><small>Visit the website ↗</small></span>
+                </a>
+              )}
               {(p.featured?.length ? p.featured : [{ title: p.name, description: p.tagline, url: p.ctaUrl }]).map((f) => (
                 <a key={f.title} className={styles.workItem} href={f.url || p.ctaUrl || undefined} target="_blank" rel="noopener noreferrer">
                   <span className={styles.play}>▶</span>
@@ -157,11 +192,27 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
               ))}
             </div>
           )}
+          {tab === "updates" && (
+            <ol className={styles.updates}>
+              {(p.updates ?? []).map((u, i) => (
+                <li key={i}>
+                  <time dateTime={u.date}>{DAY.format(new Date(`${u.date}T12:00:00Z`))}</time>
+                  <p>{u.text}</p>
+                </li>
+              ))}
+              {room.approvedAt && (
+                <li className={styles.joined}>
+                  <time dateTime={room.approvedAt}>{DAY.format(new Date(room.approvedAt))}</time>
+                  <p>{p.name} moved into Vibe Tribe.</p>
+                </li>
+              )}
+            </ol>
+          )}
           {tab === "contact" && (
             <div className={styles.contact}>
-              <p>{p.contact ? p.contact : `Reach ${p.name} through their site.`}</p>
-              {(p.contact?.includes("@") || p.ctaUrl) && (
-                <a className={styles.secondary} href={p.contact?.includes("@") ? `mailto:${p.contact}` : p.ctaUrl} target="_blank" rel="noopener noreferrer">
+              <p>{p.contact && !/^https?:\/\//.test(p.contact) ? p.contact : `Reach ${p.name} through ${p.contact ? "their contact page" : "their site"}.`}</p>
+              {contactHref(p.contact, p.ctaUrl) && (
+                <a className={styles.secondary} href={contactHref(p.contact, p.ctaUrl)!} target="_blank" rel="noopener noreferrer">
                   Contact {p.owner ?? p.name}
                 </a>
               )}
