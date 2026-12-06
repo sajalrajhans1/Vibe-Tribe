@@ -57,15 +57,7 @@ export const RoomMotion = memo(function RoomMotion({ kind, x, y, w, color }: {
         <circle cx="0" cy="2" r="5" />
       </svg>
     );
-  // sparkle: four-point stars around the top of the building, twinkling out of step
-  return (
-    <svg className={`${styles.fx} ${styles.sparkle}`} style={style} viewBox="-130 -120 260 200" aria-hidden>
-      {[[-92, -20, 1], [70, -70, 0.8], [104, 34, 0.6], [-40, -96, 0.55]].map(([sx, sy, k], i) => (
-        <path key={i} transform={`translate(${sx} ${sy}) scale(${k})`} style={{ animationDelay: `${i * 0.6}s` }}
-          d="M0-22C2-6 6-2 22 0C6 2 2 6 0 22C-2 6-6 2-22 0C-6-2-2-6 0-22Z" />
-      ))}
-    </svg>
-  );
+  return null; // an effect that no longer exists (v15 dropped sparkle) draws nothing
 });
 
 // [top %, width %, seconds to cross, how far along it starts]

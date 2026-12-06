@@ -98,11 +98,11 @@ const own2 = await mcp(token, 12, "save_profile", { owner: `Owner ${stamp}`, sta
 ok(!own2.isError, "save_profile takes the owner and a dated stat");
 const posted = await mcp(token, 13, "post_update", { text: `Opened a second shop ${stamp}` });
 ok(!posted.isError && posted.data.posted?.date === new Date().toISOString().slice(0, 10), "MCP post_update adds a dated update");
-const mo = await mcp(token, 20, "save_profile", { motion: "sparkle" });
+const mo = await mcp(token, 20, "save_profile", { motion: "beacon" });
 ok(!mo.isError, "save_profile takes a light effect (motion bonus)");
 const badMo = await mcp(token, 21, "save_profile", { motion: "fireworks" });
 ok(badMo.isError, "an unknown light effect is refused");
-ok(JSON.stringify(brief.data).includes("sparkle"), "the brief lists the light effects");
+ok(JSON.stringify(brief.data).includes("beacon"), "the brief lists the light effects");
 const badUp = await mcp(token, 14, "post_update", {});
 ok(badUp.isError, "post_update without text is refused");
 v = await call(`/p/${slug}`);
@@ -154,6 +154,11 @@ const j = {};
 await call("/api/auth/code", { jar: j, method: "POST", body: { email: `judge-m2-${stamp}@example.com`, code: "member-local" } });
 const k = await call("/api/keys", { jar: j, method: "POST", raw: true });
 ok(k.status === 201 && k.body.token, "a judge's code account can create an API key straight away (listing counted as paid)");
+
+// leave the shared city as it was: the test room comes back out
+const rm = await call("/api/admin/review", { jar: admin, method: "POST", body: { action: "remove", roomId } });
+ok(rm.ok && rm.status === "rejected", "an admin can take a room out of the city");
+ok(!String(await call("/")).includes(`Version two ${stamp}`), "and it is gone from the public city");
 
 console.log(fails ? `\n${fails} check(s) failed` : "\nall judge checks passed");
 process.exit(fails ? 1 : 0);

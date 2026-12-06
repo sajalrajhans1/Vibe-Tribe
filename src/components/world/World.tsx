@@ -525,9 +525,6 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
           <div key={q.key} className={`${styles.room} ${focus ? styles.dim : ""}`} style={{ zIndex: q.depth }}>
             <Pic art={q.art} px={px(q.box)} className={styles.art} alt="Open plot"
               style={{ left: q.box.left, top: q.box.top, width: q.box.width, height: q.box.height }} />
-            {/* the hover label replaces it while pointed at */}
-            <div className={`${styles.plotBadge} ${hover === q.key ? styles.plotBadgeOff : ""}`}
-              style={{ left: q.cx, top: q.box.top + q.box.height * 0.12 }}>Open plot</div>
           </div>
         ))}
 
@@ -558,7 +555,6 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
             {p.profile.onAir && (
               <div className={styles.onAir} style={{ left: p.cx + TILE_W * 0.2, top: p.box.top + p.box.height * 0.3 }}>ON AIR</div>
             )}
-            {p.isNew && <div className={styles.newBadge} style={{ left: p.cx, top: p.box.top - 6 }}>NEW</div>}
             {/* the room's mainframe: opens the full profile (only the focused room has one) */}
             {focus === p.slug && (
               <button className={styles.mainframe} aria-label={`Open ${p.profile.name} profile`}
@@ -594,17 +590,13 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
 
         {/* hover label, positioned by the camera every frame */}
         <div ref={tagRef} className={styles.tagWrap}>
-          {hover && hover !== focus && (
+          {/* v15: empty plots carry no label, they simply glow when pointed at */}
+          {hover && hover !== focus && !hover.startsWith("@plot:") && (
             <div className={styles.tag} key={hover} style={{ ["--accent" as string]: hoverRoom?.profile.accent ?? MINT }}>
               {hover === PLAZA_KEY ? (
                 <>
                   Tribe Center
                   <small>Join Vibe Tribe</small>
-                </>
-              ) : hover.startsWith("@plot:") ? (
-                <>
-                  Open plot
-                  <small>Your room could be here · claim it</small>
                 </>
               ) : (
                 <>

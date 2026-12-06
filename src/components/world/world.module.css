@@ -839,35 +839,6 @@
     opacity: 0;
   }
 }
-.sparkle {
-  width: calc(220px * var(--s));
-  height: calc(170px * var(--s));
-  transform: translate(-50%, -48%);
-}
-.sparkle path {
-  fill: #fff;
-  stroke: var(--fx);
-  stroke-width: 3;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: twinkle 2.4s ease-in-out infinite;
-}
-@keyframes twinkle {
-  0%,
-  100% {
-    scale: 0.2;
-    opacity: 0;
-    rotate: 0deg;
-  }
-  45% {
-    scale: 1;
-    opacity: 1;
-    rotate: 45deg;
-  }
-  70% {
-    opacity: 0.9;
-  }
-}
 .steam {
   width: calc(90px * var(--s));
   height: calc(170px * var(--s));
@@ -938,7 +909,6 @@
   .beacon,
   .beacon::after,
   .signal path,
-  .sparkle path,
   .steam i,
   .clouds i {
     animation: none;
@@ -947,8 +917,7 @@
   .steam i {
     display: none;
   }
-  .signal path,
-  .sparkle path {
+  .signal path {
     opacity: 1;
   }
 }

@@ -23,7 +23,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "SR Media scripts, produces and edits video ads for DTC product brands, vertical and wide, with no shoot needed. Creative only: they make the ads, you run the campaigns.",
       owner: "Sajal Rajhans", location: "Bengaluru, India", audience: "Direct-to-consumer brands that need fresh short video ads", problem: "Ads wear out as audiences tire of them, so brands need new creative all the time.", price: "From $450 for a 3-ad pilot", contact: "https://srmedia.studio/#contact",
       featured: [{ title: "Video ads, 15 to 30 seconds", description: "Product-first, sound-on ads made for social feeds.", url: "https://srmedia.studio/#services" }, { title: "Hook variations", description: "One ad body with several opening seconds, to find the winner.", url: "https://srmedia.studio/#services" }, { title: "Vertical and wide", description: "Every ad delivered in both 9:16 and 16:9.", url: "https://srmedia.studio/#services" }],
-      motion: "sparkle", ctaLabel: "See the work", ctaUrl: "https://srmedia.studio", accent: "#f2bd2c",
+      motion: "beacon", ctaLabel: "See the work", ctaUrl: "https://srmedia.studio", accent: "#f2bd2c",
     },
   },
   {
@@ -75,7 +75,7 @@ export const SEED_ROOMS: SeedRoom[] = [
       story: "A polished portfolio and a booking calendar in one place, so clients can see your work and book you without the email ping-pong.",
       audience: "Freelancers and independent professionals", problem: "Work, services, bookings and client inquiries are scattered across separate tools.", price: "Free · Pro $9 / month",
       featured: [{ title: "Four starter templates", description: "Starting points for designers, developers and consultants.", url: "https://novafront.cc/examples" }, { title: "Services and bookings", description: "Clients see your services and book time on the same page.", url: "https://novafront.cc/features" }, { title: "Custom domains", description: "Connect a domain you own on paid plans.", url: "https://novafront.cc/pricing" }],
-      motion: "sparkle", ctaLabel: "See NovaFront", ctaUrl: "https://novafront.cc", accent: "#365cf5", billboard: "/brands/novafront/board.webp?v=3", logo: "/brands/novafront/mark.webp",
+      motion: "signal", ctaLabel: "See NovaFront", ctaUrl: "https://novafront.cc", accent: "#365cf5", billboard: "/brands/novafront/board.webp?v=3", logo: "/brands/novafront/mark.webp",
     },
   },
   {
@@ -83,7 +83,7 @@ export const SEED_ROOMS: SeedRoom[] = [
     profile: {
       name: "DollarVibeClub", category: "Community", tagline: "A virtual square for the Vibe Club community.",
       story: "The home of the Vibe Club: builders hang out, join hackathons and side quests, and earn DVC coins together.",
-      motion: "sparkle", ctaLabel: "Visit the club", ctaUrl: "https://dollarvibeclub.com", accent: "#d9b25f", billboard: "/brands/dollarvibeclub/board.webp?v=3", logo: "/brands/dollarvibeclub/mark.webp",
+      motion: "steam", ctaLabel: "Visit the club", ctaUrl: "https://dollarvibeclub.com", accent: "#d9b25f", billboard: "/brands/dollarvibeclub/board.webp?v=3", logo: "/brands/dollarvibeclub/mark.webp",
     },
   },
   {

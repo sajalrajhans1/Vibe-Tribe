@@ -50,7 +50,7 @@ export const QUESTIONS = [
   { field: "featured", q: "Up to six pieces of featured work: title, one line, link." },
   { field: "contact", q: "How should people contact you? (an email or a contact page link)" },
   { field: "logo", q: "A link to a square logo image (https://…)." },
-  { field: "motion", q: "Pick a light effect for your building: beacon, signal, sparkle, steam or none." },
+  { field: "motion", q: "Pick a light effect for your building: beacon, signal, steam or none." },
   { field: "updates", q: "Any recent news? Each update gets a date (use post_update for new ones later)." },
   { field: "ctaUrl", q: "The link your main button should open (with its label in ctaLabel)." },
 ] as const;
@@ -134,6 +134,19 @@ export async function sendBack(roomId: string, note: string): Outcome {
   if (!r) return { error: "Room not found" };
   r.status = "rejected";
   r.reviewNote = note.trim().slice(0, 1000) || "Please revise and resubmit.";
+  await saveRoom(r);
+  return { room: r };
+}
+
+/** Admin (v15): take a room out of the city. Its plot frees up; the owner keeps their draft and can resubmit. */
+export async function removeFromCity(roomId: string, note?: string): Outcome {
+  const r = await roomById(roomId);
+  if (!r) return { error: "Room not found" };
+  if (r.live && !r.draft) r.draft = { ...r.live, source: "api", submittedAt: "" };
+  r.live = null;
+  r.gx = r.gy = null;
+  r.status = "rejected";
+  r.reviewNote = note?.trim().slice(0, 1000) || "Removed from the city by an admin.";
   await saveRoom(r);
   return { room: r };
 }
