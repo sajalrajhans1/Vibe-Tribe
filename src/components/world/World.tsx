@@ -229,7 +229,13 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   }, [hits, wantMasks]);
 
   // ---------- camera ----------
-  const roomCam = useCallback((p: Placed, phone: boolean): Cam => ({ x: p.cx, y: p.box.top + p.box.height * 0.5, z: phone ? 0.65 : 0.78 }), []);
+  // v14: close on one building, but the whole building always fits between the name bar (top) and the dock (bottom),
+  // which matters on a phone held sideways (about 360 px tall)
+  const roomCam = useCallback((p: Placed, phone: boolean, v: View): Cam => {
+    const room = Math.max(120, v.h - 150);
+    const z = Math.min(phone ? 0.65 : 0.78, room / (p.box.height * 1.04), (v.w * 0.8) / p.box.width);
+    return { x: p.cx, y: p.box.top + p.box.height * 0.5, z };
+  }, []);
   const placedRef = useRef(placed);
   placedRef.current = placed;
   const sitesRef = useRef(sites);
@@ -238,7 +244,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   const initial = useCallback(
     (v: View, l: Limits, phone: boolean) => {
       const p = initialSlug ? placedRef.current.find((r) => r.slug === initialSlug) : undefined;
-      if (p) return roomCam(p, phone);
+      if (p) return roomCam(p, phone, v);
       // home frames the whole city: the tower, every building and every building site
       const boxes = [plaza.box, ...placedRef.current.map((r) => r.box), ...sitesRef.current.map((q) => q.box)];
       const frame = {
@@ -419,7 +425,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
     const p = placed.find((r) => r.slug === slug);
     if (!p) return;
     setFocus(slug);
-    stage.flyTo(roomCam(p, phone()));
+    stage.flyTo(roomCam(p, phone(), stage.state.view));
   };
 
   const openProfile = (slug: string) => {

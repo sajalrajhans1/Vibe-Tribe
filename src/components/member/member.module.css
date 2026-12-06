@@ -468,3 +468,59 @@
   font-family: var(--font-mono);
   font-size: 12.5px;
 }
+
+/* v14: phones held sideways (about 360-430 px tall): tighter spacing, so each step of /join fits on one screen,
+   and the sheets keep clear of the notch */
+@media (max-height: 500px) {
+  .page {
+    padding: 10px max(14px, env(safe-area-inset-right)) 24px max(14px, env(safe-area-inset-left));
+  }
+  .top {
+    margin-bottom: 8px;
+  }
+  .brand {
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+  .sheet {
+    padding: 16px 22px 18px;
+    border-radius: 18px;
+  }
+  .narrow {
+    max-width: 640px;
+  }
+  .h1 {
+    font-size: 22px;
+  }
+  .lead {
+    margin-bottom: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .steps {
+    margin-bottom: 12px;
+  }
+  .field {
+    margin-bottom: 8px;
+  }
+  .input {
+    padding: 8px 12px;
+  }
+  .section {
+    padding: 14px 0;
+  }
+  .checkout {
+    padding: 12px 14px 10px;
+    margin-bottom: 10px;
+  }
+  .testBadge {
+    margin-bottom: 6px;
+  }
+  .line {
+    padding: 4px 0;
+  }
+  .method {
+    margin-top: 8px;
+    padding: 8px 10px;
+  }
+}
