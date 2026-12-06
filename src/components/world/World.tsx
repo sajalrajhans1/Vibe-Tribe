@@ -10,7 +10,7 @@ import { cellCenter, placeArt, TILE_H, TILE_W, towerLevels } from "@/lib/iso";
 import { fitCam, toScreen, toWorld, type Cam, type Limits, type View } from "@/lib/camera";
 import { depthKey, LAYER } from "@/lib/depth";
 import { plateFor, pickLevel, visibleTiles, type PlateInfo } from "@/lib/plate";
-import LOTS_META from "@/lib/lots-meta.json";
+import { currentDistrict, shownPlots } from "@/lib/districts";
 import { dprFor, tier as readTier, type Tier } from "@/lib/perf";
 import MANIFEST from "@/lib/art-manifest.json";
 import ProfileCard from "../ProfileCard";
@@ -19,6 +19,7 @@ import PlateLayer from "./PlateLayer";
 import { Pic, maskSources, maskUrl } from "./Pic";
 import { useStage } from "./useStage";
 import { BaseGlow, CloudShadows, RoomMotion } from "./Motion";
+import Community from "@/components/community/Community";
 import Sign from "./Sign";
 import { Grain } from "./Frame";
 import OUTER from "@/lib/world-outer.json";
@@ -38,10 +39,6 @@ const boundsFor = (plate: PlateInfo, district: number) => ({
   // inside the plate's 3% / 5% fade, so a close view is always the full-detail plate
   inner: { w: plate.w * 0.94, h: plate.h * 0.9, cx: plate.cx, cy: plate.cy }, zIn: [0.3, 0.5] as [number, number],
 });
-/** District-1 lots: once none is free, the city opens district 2 (v14). */
-const D1 = new Set([...Object.values(LOTS_META.brands), ...LOTS_META.open].map(([x, y]) => `${x},${y}`));
-/** How many free plots glow as "Open plot" at once: only the next few, so the map never reads as empty lots. */
-const SHOWN_PLOTS = 4;
 /** v10: zoomed in, the view must still reach every whole building, even one standing near the plate's edge. */
 function reach(BOUNDS: ReturnType<typeof boundsFor>, boxes: Box[]) {
   const I = BOUNDS.inner, M = 90;
@@ -137,9 +134,9 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   const [arriving, setArriving] = useState<Record<string, number>>({});
 
   // ---------- what is in the world ----------
-  // v14: the city grows by districts; district 2 opens once every district-1 plot is taken
-  // (or as soon as an admin places a room out there by hand)
-  const district = rooms.some((r) => !D1.has(`${r.gx},${r.gy}`)) || !openCells.some(([x, y]) => D1.has(`${x},${y}`)) ? 2 : 1;
+  // v15: the city shows the smallest district that fits every room and still has a free plot (lib/districts.ts);
+  // every free plot of that district shows, unlabeled
+  const district = currentDistrict(rooms.map((r) => [r.gx, r.gy]), openCells);
   const plate = plateFor(district);
   const placed: Placed[] = useMemo(
     () =>
@@ -157,14 +154,14 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
   const sites: Site[] = useMemo(
     () =>
       SITES.length
-        ? openCells.slice(0, SHOWN_PLOTS).map(([gx, gy], i) => {
+        ? shownPlots(openCells, district).map(([gx, gy], i) => {
             const c = cellCenter(gx, gy);
             const art = SITES[i % SITES.length];
             const id = `${gx},${gy}`;
             return { id, key: plotKey(id), cx: c.x, cy: c.y, art, box: placeArt(art, c.x, c.y, BUILD_CELLS), depth: depthKey(gx + gy, LAYER.room) };
           })
         : [],
-    [openCells],
+    [openCells, district],
   );
 
   const plaza = useMemo(() => {
@@ -523,7 +520,7 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
 
         {sites.map((q) => (
           <div key={q.key} className={`${styles.room} ${focus ? styles.dim : ""}`} style={{ zIndex: q.depth }}>
-            <Pic art={q.art} px={px(q.box)} className={styles.art} alt="Open plot"
+            <Pic art={q.art} px={px(q.box)} className={styles.art} alt=""
               style={{ left: q.box.left, top: q.box.top, width: q.box.width, height: q.box.height }} />
           </div>
         ))}
@@ -634,6 +631,8 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
           }} onToast={setToast} />
       )}
       {toast && <div className={styles.toast} onAnimationEnd={() => setToast(null)}>{toast}</div>}
+      {/* v15: chat, clans, friends and meetings over the city */}
+      {!peek && <Community onOpenProfile={openProfile} />}
     </div>
   );
 }

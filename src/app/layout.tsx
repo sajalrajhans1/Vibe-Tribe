@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Fredoka } from "next/font/google";
 import RotateGate from "@/components/RotateGate";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+// v15: one rounded, chunky game-style font for everything (variable weight 300-700)
+const fredoka = Fredoka({ variable: "--font-game", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   // absolute links for share previews (og:image); SITE_URL overrides the live deploy
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={fredoka.variable}>
       <body>
         {children}
         <RotateGate />

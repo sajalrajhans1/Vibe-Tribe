@@ -1,6 +1,6 @@
 // Accounts, sessions and API keys (docs/world-v2-plan.md 11.1).
 // Session: an HttpOnly `vt_uid` cookie holding `uid.hmac`. API keys: `vt_` + 32 base62 chars, stored as sha256.
-import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "crypto";
+import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { all, get, put } from "./store";
 
@@ -16,6 +16,11 @@ export type User = {
   via?: "join" | "code";
   // v14: the simulated $10 listing payment (test mode: no card is ever collected, nothing is charged)
   payment?: Receipt;
+  // v15 community: a free account signs back in with a password (scrypt); a badge emblem; a short bio; presence
+  passwordHash?: string;
+  avatar?: string;
+  bio?: string;
+  lastSeenAt?: string;
 };
 export type Receipt = { id: string; amount: number; currency: "USD"; item: string; method: string; at: string; testMode: true };
 export type ApiKey = { id: string; userId: string; prefix: string; sha256: string; createdAt: string; lastUsedAt: string | null; revokedAt: string | null };
@@ -37,6 +42,18 @@ export async function userByEmail(email: string) {
 export async function createUser(name: string, email: string, role: User["role"] = "member", via: User["via"] = "join"): Promise<User> {
   const u: User = { id: randomUUID(), email: normEmail(email), name: name.trim().slice(0, 80), role, listingPaidAt: null, createdAt: new Date().toISOString(), via };
   return put("users", u);
+}
+
+// ---------- passwords (v15) ----------
+export function hashPassword(pw: string) {
+  const salt = randomBytes(16).toString("hex");
+  return `scrypt:${salt}:${scryptSync(pw, salt, 32).toString("hex")}`;
+}
+export function checkPassword(u: User, pw: string) {
+  const [kind, salt, hex] = (u.passwordHash ?? "").split(":");
+  if (kind !== "scrypt" || !salt || !hex) return false;
+  const got = scryptSync(pw, salt, 32), want = Buffer.from(hex, "hex");
+  return got.length === want.length && timingSafeEqual(got, want);
 }
 
 export async function saveUser(u: User) {

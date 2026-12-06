@@ -94,6 +94,11 @@ function Item({ it, open }: { it: QueueItem; open: [number, number][] }) {
   );
 }
 
+/** v15: the queue on its own, for the back office's Review tab. */
+export function QueueList({ items, open }: { items: QueueItem[]; open: [number, number][] }) {
+  return <div className={s.queue}>{items.length ? items.map((it) => <Item key={it.id} it={it} open={open} />) : <p className={s.note}>No member rooms yet.</p>}</div>;
+}
+
 export default function AdminQueue({ items, open }: { items: QueueItem[]; open: [number, number][] }) {
   const pending = items.filter((i) => i.status === "pending").length;
   return (

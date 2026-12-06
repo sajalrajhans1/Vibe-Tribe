@@ -14,7 +14,7 @@ const KB = 1024;
 const FILE_MAX = 120 * KB; // any single public file
 const DESKTOP_MAX = 1100 * KB;
 const PHONE_MAX = 750 * KB;
-const FONT = 48 * KB; // Inter, latin subset, one variable file
+const FONT = 30 * KB; // v15: Fredoka, latin subset, one variable file (was Inter, 48KB)
 const BANNED = /\.(png|jpe?g|gif|bmp|tiff?|mp4|mov|wav)$/i; // ship WebP/AVIF/SVG instead
 const ALLOW = new Set(["favicon.ico"]);
 
@@ -55,8 +55,10 @@ for (const [id, a] of Object.entries(manifest)) {
 }
 // v7: the outer city under the plate loads on every view (no cloud atlas or water glints any more)
 const motion = size("public/world/outer-0.avif") + size("public/world/outer-1.avif");
-const desktop = base + big + marks + motion + FONT;
-const phone = l0 + mid + marks + motion + FONT;
+// v15: the community HUD on every view: its three icons and the two button frames (Play free, Sign in)
+const hud = ["i-chat", "i-clan", "i-friends", "btn-green", "btn-blue"].reduce((a, f) => a + size(`public/ui/${f}.webp`), 0);
+const desktop = base + big + marks + motion + FONT + hud;
+const phone = l0 + mid + marks + motion + FONT + hud;
 if (desktop > DESKTOP_MAX) problems.push(`desktop first view can reach ${Math.round(desktop / KB)}KB (max ${DESKTOP_MAX / KB}KB)`);
 if (phone > PHONE_MAX) problems.push(`phone first view can reach ${Math.round(phone / KB)}KB (max ${PHONE_MAX / KB}KB)`);
 
