@@ -22,10 +22,11 @@ export default async function AdminPage() {
   const items: QueueItem[] = await Promise.all(
     owned.map(async (r) => {
       const owner = users.find((x) => x.id === r.ownerId);
+      const art = displayArt(r.draft!.art, r.draft!.profile, r.slug);
       return {
         id: r.id, slug: r.slug, status: r.status, reviewNote: r.reviewNote, routes: r.routes ?? {},
         owner: owner ? `${owner.name} · ${owner.email}` : "Unknown",
-        profile: r.draft!.profile, art: displayArt(r.draft!.art, r.draft!.profile, r.slug).url, submittedAt: r.draft!.submittedAt || null,
+        profile: r.draft!.profile, art: art.url, signArt: art.sign ? art : null, submittedAt: r.draft!.submittedAt || null,
         placed: r.gx !== null && r.gy !== null ? [r.gx, r.gy] : null, proposed: await proposedCell(r), live: !!r.live,
       } satisfies QueueItem;
     }),

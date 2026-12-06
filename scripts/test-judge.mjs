@@ -1,0 +1,92 @@
+// Acceptance test (docs/world-v2-plan.md 11.6) against a running local server: the parts a judge checks beyond
+// scripts/smoke-api.sh. Art uploaded over MCP, drafts private until approved, send-back with a note, and visitors
+// keeping the approved version while an edit waits for review. Usage: node scripts/test-judge.mjs [base-url]
+import { readFileSync } from "node:fs";
+const B = process.argv[2] ?? "http://localhost:3000";
+if (!/localhost|127\.0\.0\.1|192\.168\./.test(B)) throw new Error("local servers only (uses the dev access codes)");
+
+let fails = 0;
+const ok = (cond, what) => { console.log(`${cond ? "PASS" : "FAIL"}  ${what}`); if (!cond) fails++; };
+
+async function call(path, { jar, method = "GET", body, bearer, raw } = {}) {
+  const headers = {};
+  if (body) headers["content-type"] = "application/json";
+  if (jar?.c) headers.cookie = jar.c;
+  if (bearer) headers.authorization = `Bearer ${bearer}`;
+  const r = await fetch(B + path, { method, headers, body: body && JSON.stringify(body), redirect: "manual" });
+  const set = r.headers.getSetCookie?.() ?? [];
+  if (jar && set.length) {
+    const m = new Map((jar.c ?? "").split("; ").filter(Boolean).map((s) => s.split(/=(.*)/s).slice(0, 2)));
+    for (const s of set) { const [k, v] = s.split(";")[0].split(/=(.*)/s); m.set(k, v); }
+    jar.c = [...m].map(([k, v]) => `${k}=${v}`).join("; ");
+  }
+  const t = await r.text();
+  let j; try { j = JSON.parse(t); } catch { j = t; }
+  return raw ? { status: r.status, body: j } : j;
+}
+const mcp = (token, id, name, args = {}) =>
+  call("/api/mcp", { method: "POST", bearer: token, body: { jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } } })
+    .then((r) => { const c = r.result?.content?.[0]?.text; return { isError: !!r.result?.isError, data: c ? JSON.parse(c) : r }; });
+
+const stamp = Date.now().toString(36);
+const NAME = `Judge Check ${stamp}`;
+const member = {}, admin = {}, visitor = {};
+await call("/api/auth/join", { jar: member, method: "POST", body: { name: NAME, email: `judge-${stamp}@example.com` } });
+await call("/api/pay", { jar: member, method: "POST" });
+const { token } = await call("/api/keys", { jar: member, method: "POST" });
+
+// 3. the MCP route end to end
+const brief = await mcp(token, 1, "get_room_brief");
+ok(!brief.isError && JSON.stringify(brief.data).length > 200, "MCP get_room_brief returns the brief");
+const saved = await mcp(token, 2, "save_profile", { name: NAME, tagline: `Version one ${stamp}`, story: "First approved story.", category: "Cafe", logo: "https://example.com/logo.png" });
+ok(!saved.isError, "MCP save_profile accepts the profile and a logo link");
+const png = readFileSync("assets/template.png").toString("base64");
+const up = await mcp(token, 3, "upload_room_art", { png_base64: png });
+ok(!up.isError && /\/(img|rooms|uploads)|art/.test(JSON.stringify(up.data.draft?.art ?? up.data)), "MCP upload_room_art takes a transparent PNG");
+const bad = await mcp(token, 4, "upload_room_art", { png_base64: Buffer.from("not a png").toString("base64") });
+ok(bad.isError && bad.data.error, `MCP upload rejects junk with a message: "${bad.data.error}"`);
+const st = await mcp(token, 5, "get_status");
+ok(st.data.routes?.mcp, "the MCP tick is recorded");
+
+// private until approved
+const roomId = st.data.id, slug = st.data.slug;
+const home = await call(`/`, { raw: true });
+ok(!String(home.body).includes(slug), "a draft is not in the public city");
+const pubOne = await call(`/p/${slug}`, { raw: true });
+ok(pubOne.status === 404 || !String(pubOne.body).includes("First approved story"), `a draft has no public profile (status ${pubOne.status})`);
+const peek = await call(`/preview/${roomId}`, { jar: visitor, raw: true });
+ok(peek.status !== 200 || !String(peek.body).includes("First approved story"), `a stranger cannot open the draft preview (status ${peek.status})`);
+const own = await call(`/preview/${roomId}`, { jar: member, raw: true });
+ok(own.status === 200, `the owner can open the preview (status ${own.status})`);
+
+// 5-6. submit, admin approves
+const sub = await mcp(token, 6, "submit_for_review");
+ok(!sub.isError && sub.data.status === "pending", "MCP submit_for_review puts it in the queue");
+await call("/api/auth/code", { jar: admin, method: "POST", body: { email: "admin@example.com", code: "admin-local" } });
+const asMember = await call("/api/admin/review", { jar: member, method: "POST", body: { action: "approve", roomId }, raw: true });
+ok(asMember.status === 401 || asMember.status === 403, `a member cannot approve (status ${asMember.status})`);
+const ap = await call("/api/admin/review", { jar: admin, method: "POST", body: { action: "approve", roomId } });
+ok(ap.ok && ap.cell, `admin approves onto cell ${JSON.stringify(ap.cell)}`);
+const live1 = await call(`/p/${slug}`, { raw: true });
+ok(live1.status === 200 && String(live1.body).includes(`Version one ${stamp}`), "the approved room is public");
+
+// 7. edit, send back with a note, resubmit: visitors keep version one throughout
+await mcp(token, 7, "save_profile", { tagline: `Version two ${stamp}` });
+await mcp(token, 8, "submit_for_review");
+let v = await call(`/p/${slug}`);
+ok(String(v).includes(`Version one ${stamp}`) && !String(v).includes(`Version two ${stamp}`), `visitors still see version one while the edit waits (v1 ${String(v).includes(`Version one ${stamp}`)}, v2 ${String(v).includes(`Version two ${stamp}`)})`);
+await call("/api/admin/review", { jar: admin, method: "POST", body: { action: "sendBack", roomId, note: "Please add a price." } });
+const back = await mcp(token, 9, "get_status");
+ok(JSON.stringify(back.data).includes("Please add a price."), "the owner sees the admin's note");
+await mcp(token, 10, "save_profile", { tagline: `Version two ${stamp}`, price: "$5 a month" });
+await mcp(token, 11, "submit_for_review");
+await call("/api/admin/review", { jar: admin, method: "POST", body: { action: "approve", roomId } });
+v = await call(`/p/${slug}`);
+ok(String(v).includes(`Version two ${stamp}`) && !String(v).includes(`Version one ${stamp}`), "after approval visitors see version two");
+
+// share link
+const share = await call(`/p/${slug}`, { raw: true });
+ok(share.status === 200, `/p/${slug} opens without signing in (status ${share.status})`);
+
+console.log(fails ? `\n${fails} check(s) failed` : "\nall judge checks passed");
+process.exit(fails ? 1 : 0);

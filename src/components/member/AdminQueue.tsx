@@ -2,10 +2,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Profile } from "@/lib/types";
+import type { Profile, RoomArt } from "@/lib/types";
+import Sign from "@/components/world/Sign";
 import Shell from "./Shell";
 import Time from "./Time";
 import s from "./member.module.css";
+
+// where an image of art.w x art.h lands inside a size x size box with object-fit: contain
+const fit = (a: RoomArt, size: number) => {
+  const k = Math.min(size / a.w, size / a.h);
+  return { left: (size - a.w * k) / 2, top: (size - a.h * k) / 2, width: a.w * k, height: a.h * k };
+};
 
 export type QueueItem = {
   id: string;
@@ -16,6 +23,8 @@ export type QueueItem = {
   owner: string;
   profile: Profile;
   art: string;
+  // v14: a starter building's measured rooftop sign, so the admin sees the logo or initials visitors will see
+  signArt: RoomArt | null;
   submittedAt: string | null;
   placed: [number, number] | null;
   proposed: [number, number] | null;
@@ -45,7 +54,10 @@ function Item({ it, open }: { it: QueueItem; open: [number, number][] }) {
   const p = it.profile;
   return (
     <article className={s.card}>
-      <img className={s.art} src={it.art} alt={`${p.name} building`} />
+      <div className={s.artBox}>
+        <img className={s.art} src={it.art} alt={`${p.name} building`} />
+        {it.signArt && <Sign art={it.signArt} box={fit(it.signArt, 220)} name={p.name} logo={p.logo} accent={p.accent ?? "#3ee08a"} />}
+      </div>
       <div>
         <div className={s.row} style={{ justifyContent: "space-between" }}>
           <h2 className={s.h2} style={{ margin: 0 }}>{p.name}</h2>

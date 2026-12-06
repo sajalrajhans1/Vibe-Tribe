@@ -300,6 +300,13 @@
   border: 0;
   transform-origin: 0 0;
 }
+.artBox {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 16px;
+}
 .art {
   width: 220px;
   height: 220px;
