@@ -371,7 +371,8 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
 
   // v14: once the city is in view, every new arrival this visitor has not seen rises from its plot, newest first
   useEffect(() => {
-    if (!reveal || peek) return;
+    // a shared link opens on one room's profile: arrivals wait for an ordinary visit to the city
+    if (!reveal || peek || initialSlug) return;
     let seen: string[] = [];
     try {
       seen = JSON.parse(localStorage.getItem("vt-seen") ?? "[]");
@@ -422,10 +423,13 @@ export default function World({ rooms, openCells, initialSlug, peek = false }: {
     setProfile(slug);
     setFocus(slug);
     window.history.replaceState(null, "", `/p/${slug}`);
+    const r = rooms.find((x) => x.slug === slug);
+    if (r) document.title = `${r.profile.name} — Vibe Tribe`;
   };
   const closeProfile = () => {
     setProfile(null);
     window.history.replaceState(null, "", "/");
+    document.title = "Vibe Tribe — a living city of builders";
   };
 
   // keyboard: arrows / WASD pan, + / - zoom, Esc closes the profile, then the focus

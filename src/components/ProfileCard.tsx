@@ -1,11 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { PublicRoom } from "@/lib/types";
+import { useEffect, useRef, useState } from "react";
+import type { PublicRoom, RoomArt } from "@/lib/types";
+import Sign from "./world/Sign";
 import { VOTES_PER_LEVEL, towerLevels } from "@/lib/iso";
 import styles from "./ProfileCard.module.css";
 
 type Tab = "story" | "work" | "contact";
+
+const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+/** The building, with a starter building's rooftop sign (logo or initials) drawn on like it is on the map. */
+function HeroArt({ art, name, logo, accent }: { art: RoomArt; name: string; logo?: string; accent: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !art.sign) return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [art.sign]);
+  const h = (w * art.h) / art.w;
+  return (
+    <div ref={ref} className={styles.heroArt} style={{ aspectRatio: `${art.w} / ${art.h}`, ["--ar" as string]: art.w / art.h }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={art.url} alt="" />
+      {art.sign && w > 0 && <Sign art={art} box={{ left: 0, top: 0, width: w, height: h }} name={name} logo={logo} accent={accent} />}
+    </div>
+  );
+}
 
 export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: {
   room: PublicRoom; votes: number; onClose: () => void; onVoted: (n: number) => void; onToast: (s: string) => void;
@@ -45,6 +69,15 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
 
   const copy = async () => {
     const url = `${window.location.origin}/p/${room.slug}`;
+    // phones: the system share sheet (WhatsApp, Messages, …); elsewhere, or if it is dismissed, copy the link
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title: `${p.name} on Vibe Tribe`, text: p.tagline, url });
+        return;
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(url);
       onToast("Profile link copied");
@@ -62,7 +95,7 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
         <div className={styles.chrome}>
           <span className={styles.dots}><i /><i /><i /></span>
           <span className={styles.crumb}>World map <b>/</b> {p.name}</span>
-          <button className={styles.link} onClick={copy}>Copy profile link</button>
+          <button className={styles.link} onClick={copy}><span className={styles.wide}>Copy profile link</span><span className={styles.narrow}>Share</span></button>
           <button className={styles.close} onClick={onClose} aria-label="Close profile">✕</button>
         </div>
 
@@ -76,11 +109,11 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
               {p.location && <span>{p.location}</span>}
             </div>
           </div>
-          <img className={styles.heroArt} src={room.art.url} alt="" />
+          <HeroArt art={room.art} name={p.name} logo={p.logo} accent={accent} />
         </div>
 
         <div className={styles.actions}>
-          <a className={styles.primary} href={p.ctaUrl} target="_blank" rel="noopener noreferrer">{p.ctaLabel} ↗</a>
+          {p.ctaUrl && <a className={styles.primary} href={p.ctaUrl} target="_blank" rel="noopener noreferrer">{p.ctaLabel || "Visit"} ↗</a>}
           <div className={styles.voteBox}>
             <button className={`${styles.vote} ${myVote === 1 ? styles.on : ""}`} onClick={() => vote(1)} aria-pressed={myVote === 1}>↑ Upvote</button>
             <span className={styles.count}>{votes} net</span>
@@ -110,14 +143,14 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
                 {p.stat && (<><dt>Traction</dt><dd>{p.stat}</dd></>)}
                 {p.price && (<><dt>Price</dt><dd>{p.price}</dd></>)}
                 {p.location && (<><dt>Based in</dt><dd>{p.location}</dd></>)}
-                <dt>Room</dt><dd>Cell {room.gx}, {room.gy} · {votes} net votes</dd>
+                <dt>Room</dt><dd>{room.approvedAt ? `Moved in ${DAY.format(new Date(room.approvedAt))}` : "Founding campus"} · {votes} net votes</dd>
               </dl>
             </div>
           )}
           {tab === "work" && (
             <div className={styles.work}>
               {(p.featured?.length ? p.featured : [{ title: p.name, description: p.tagline, url: p.ctaUrl }]).map((f) => (
-                <a key={f.title} className={styles.workItem} href={f.url ?? p.ctaUrl} target="_blank" rel="noopener noreferrer">
+                <a key={f.title} className={styles.workItem} href={f.url || p.ctaUrl || undefined} target="_blank" rel="noopener noreferrer">
                   <span className={styles.play}>▶</span>
                   <span><b>{f.title}</b><small>{f.description}</small></span>
                 </a>
@@ -127,9 +160,11 @@ export default function ProfileCard({ room, votes, onClose, onVoted, onToast }: 
           {tab === "contact" && (
             <div className={styles.contact}>
               <p>{p.contact ? p.contact : `Reach ${p.name} through their site.`}</p>
-              <a className={styles.secondary} href={p.contact?.includes("@") ? `mailto:${p.contact}` : p.ctaUrl} target="_blank" rel="noopener noreferrer">
-                Contact {p.owner ?? p.name}
-              </a>
+              {(p.contact?.includes("@") || p.ctaUrl) && (
+                <a className={styles.secondary} href={p.contact?.includes("@") ? `mailto:${p.contact}` : p.ctaUrl} target="_blank" rel="noopener noreferrer">
+                  Contact {p.owner ?? p.name}
+                </a>
+              )}
               <p className={styles.muted}>Portfolio link: <code>/p/{room.slug}</code></p>
             </div>
           )}
