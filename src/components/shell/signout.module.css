@@ -1,0 +1,111 @@
+/* v18.10: the Sign out button (light red) and its "are you sure?" pop-up */
+.btn.btn {
+  background: #fdecec !important;
+  color: #c62828 !important;
+  box-shadow: none;
+}
+.btn.btn:hover {
+  background: #fbdada !important;
+  color: #b71c1c !important;
+}
+.btn.btn svg {
+  color: inherit;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(20, 24, 30, 0.38);
+  animation: fade 0.15s ease-out;
+}
+.box {
+  width: min(380px, 100%);
+  padding: 26px 24px 20px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 30px 70px rgba(20, 30, 40, 0.3);
+  text-align: center;
+  font-family: inherit;
+  color: #1c1c1e;
+  animation: pop 0.18s ease-out;
+}
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: #fdecec;
+  color: #d32f2f;
+}
+.icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.box h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.box p {
+  margin: 0 0 20px;
+  color: #6b6b70;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cancel,
+.confirm {
+  height: 42px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cancel {
+  background: #f0f0f3;
+  color: #1c1c1e;
+}
+.cancel:hover {
+  background: #e5e5ea;
+}
+.confirm {
+  background: #e53935;
+  color: #fff;
+}
+.confirm:hover {
+  background: #d32f2f;
+}
+.cancel:disabled,
+.confirm:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}

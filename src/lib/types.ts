@@ -55,6 +55,8 @@ export const MOTION_HELP: Record<Motion, string> = {
   none: "no effect",
 };
 
+export const FIX_PARTS = ["logo", "banner", "building", "details"] as const;
+export type FixPart = (typeof FIX_PARTS)[number];
 export type RoomStatus = "draft" | "pending" | "approved" | "rejected";
 export type DraftSource = "mcp" | "api" | "pdf" | "upload";
 
@@ -68,6 +70,8 @@ export type Room = {
   live: { profile: Profile; art: RoomArt } | null; // last approved version (what visitors see)
   draft: { profile: Profile; art: RoomArt; source: string; submittedAt: string } | null;
   reviewNote: string | null;
+  // v18: the parts an admin asked to change when sending it back (logo, banner, building, details)
+  reviewFix?: FixPart[];
   // when each of the four routes last touched the draft (a real authenticated call, never a click)
   routes?: Partial<Record<DraftSource, string>>;
   revisions?: { source: DraftSource; at: string }[];

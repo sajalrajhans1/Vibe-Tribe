@@ -16,12 +16,15 @@ import Studio from "./Studio";
 import Hub from "./Hub";
 import Center from "./Center";
 import MeetingRoom from "./MeetingRoom";
+import Tour from "./Tour";
 
 export type Owned = { slug: string; name: string; logo: string | null; accent: string; stats?: { rep: number; up: number; down: number; members: number; active: number } };
 export type Me = {
   id: string; name: string; avatar: string; banner: string; headline: string; bio: string; links: { label: string; url: string }[]; location: string;
   online: boolean; admin: boolean; joinedAt: string; rep: number; level: 0 | 1 | 2; levelName: string; friends: number; hearts: number; projects: string[];
   email: string; listed: boolean; avatarRef: string; bannerRef: string; bells: string[]; owned: Owned[];
+  // v18.3: a project not in the city yet (being made, waiting for review, or sent back)
+  progress: { slug: string; name: string; status: string; sentBack: boolean } | null;
 };
 export type Card = {
   slug: string; name: string; tagline: string; category: string; logo: string | null; accent: string; image: string | null; banner: string; about: string;
@@ -148,6 +151,12 @@ export default function Shell({ initialSlug }: { initialSlug?: string }) {
     setMarks(readMarks());
     const onRead = () => setMarks(readMarks());
     const onOpen = (e: Event) => setScreen((e as CustomEvent<Screen>).detail);
+    // v18.3: /city?open=studio&slug=… opens your project screen (the wizard's "Open my project")
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("open") === "studio") {
+      setScreen({ kind: "studio", slug: q.get("slug") ?? undefined });
+      window.history.replaceState(null, "", "/city");
+    }
     window.addEventListener("vt-read", onRead);
     window.addEventListener("vt-open", onOpen);
     const t = setInterval(() => document.visibilityState === "visible" && beat(), 10_000);
@@ -196,8 +205,11 @@ export default function Shell({ initialSlug }: { initialSlug?: string }) {
   );
 
   const owned = me?.owned ?? [];
+  const wip = me?.progress;
   const primary = !me
     ? { label: "Join Vibe Tribe", icon: "sparkle", go: () => goAuth(router, "signup") }
+    : wip && (wip.status === "pending" || wip.sentBack) && owned.length === 0
+      ? { label: wip.sentBack ? "Changes needed" : "Check status", icon: "clock", go: () => router.push(`/dashboard?project=${wip.slug}`) }
     : owned.length === 0
       ? { label: "Add Project", icon: "plus", go: () => router.push(me.listed ? "/dashboard" : "/join") }
       : { label: owned.length === 1 ? "Your Project" : "Your Projects", icon: "building", go: () => setScreen({ kind: "studio", slug: owned.length === 1 ? owned[0].slug : undefined }) };
@@ -211,7 +223,7 @@ export default function Shell({ initialSlug }: { initialSlug?: string }) {
   return (
     <ShellCtx.Provider value={ctx}>
       <div className={cx(u.root, u.hud)}>
-        <Glass as="button" className={cx(u.countPill, u.enter)} style={{ ["--d" as string]: "0.2s" }} onClick={() => setScreen({ kind: "browse" })} aria-label="Browse projects">
+        <Glass as="button" className={cx(u.countPill, u.enter)} style={{ ["--d" as string]: "0.2s" }} onClick={() => setScreen({ kind: "browse" })} aria-label="Browse projects" data-tour="browse">
           <span className={u.liveDot} />
           <span><b>{count || "—"}</b> listed projects</span>
           <span className={u.pillGo}>Browse</span>
@@ -235,21 +247,21 @@ export default function Shell({ initialSlug }: { initialSlug?: string }) {
           )}
         </div>
 
-        <button className={cx(u.dark, u.chatTab, u.enter, chat.open && u.chatTabHidden)} style={{ ["--d" as string]: "0.4s" }} onClick={() => setChat((c) => ({ ...c, open: true }))} aria-label="Open chat">
+        <button className={cx(u.dark, u.chatTab, u.enter, chat.open && u.chatTabHidden)} style={{ ["--d" as string]: "0.4s" }} onClick={() => setChat((c) => ({ ...c, open: true }))} aria-label="Open chat" data-tour="chat">
           <Icon name="chat" />
           {unreadChats > 0 && <span className={u.badge}>{unreadChats}</span>}
         </button>
 
         <div className={cx(u.dock, u.enter)} style={{ ["--d" as string]: "0.5s" }}>
-          <button className={cx(u.dark, u.fab)} onClick={() => setScreen({ kind: "hub" })} aria-label="Community Hub" title="Community Hub">
+          <button className={cx(u.dark, u.fab)} onClick={() => setScreen({ kind: "hub" })} aria-label="Community Hub" title="Community Hub" data-tour="hub">
             <Icon name="people" />
             {(pulse?.requests ?? 0) > 0 && <span className={u.badge}>{pulse!.requests}</span>}
           </button>
-          <button className={cx(u.dark, u.fab)} onClick={() => (needAccount("friends") ? null : setScreen({ kind: "hub", tab: "friends" }))} aria-label="Messages" title="Messages">
+          <button className={cx(u.dark, u.fab)} onClick={() => (needAccount("friends") ? null : setScreen({ kind: "hub", tab: "friends" }))} aria-label="Messages" title="Messages" data-tour="messages">
             <Icon name="plane" />
             {unreadDms - (pulse?.requests ?? 0) > 0 && <span className={u.badge}>{unreadDms - (pulse?.requests ?? 0)}</span>}
           </button>
-          <button className={u.primary} onClick={primary.go}>
+          <button className={u.primary} onClick={primary.go} data-tour="primary">
             <Icon name={primary.icon} />
             {primary.label}
           </button>
@@ -265,6 +277,7 @@ export default function Shell({ initialSlug }: { initialSlug?: string }) {
       <Studio open={screen?.kind === "studio"} slug={screen?.kind === "studio" ? screen.slug : undefined} tab={screen?.kind === "studio" ? screen.tab : undefined} onClose={() => setScreen(null)} />
       <Hub open={screen?.kind === "hub"} tab={screen?.kind === "hub" ? screen.tab : undefined} id={screen?.kind === "hub" ? screen.id : undefined} dm={screen?.kind === "hub" ? screen.dm : undefined} onClose={() => setScreen(null)} />
       <Center open={screen?.kind === "center"} onClose={() => setScreen(null)} onChat={(tab) => { setScreen(null); setChat({ open: true, channel: null, tab }); }} primary={primary} />
+      <Tour ready={ready} userId={me?.id ?? null} busy={!!screen || chat.open || !!meeting || !!gate} />
       {meeting && <MeetingRoom id={meeting} onClose={() => setMeeting(null)} />}
       <Gate kind={gate} onClose={() => setGate(null)} onAuth={(mode) => goAuth(router, mode)} />
       {toastMsg && <div key={toastMsg.k} className={cx(u.root, u.toast)} onAnimationEnd={() => setToast(null)}>{toastMsg.t}</div>}

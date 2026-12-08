@@ -26,8 +26,8 @@ const SPRITES = [
     (slug) => ({ id: `b-${slug}`, src: `design/cut3/b-${slug}-${slug === "tommyyipxyz" ? 2 : 1}.png`, widths: [320, 480, 720], fill: 0.96, q: { 720: { avif: 46, webp: 72 } } }),
   ),
   // v14 starter buildings (S01-S10): a member without their own art gets one by category, their logo on its sign
-  ...["tech", "studio", "shop", "cafe", "gym", "agency", "academy", "finance", "arcade", "workshop"].map(
-    (t) => ({ id: `s-${t}`, src: `design/cut3/s-${t}.png`, widths: [320, 480], fill: 0.96, sign: true, q: { 320: { avif: 36, webp: 70 }, 480: { avif: 46, webp: 72 } } }),
+  ...["tech", "studio", "shop", "cafe", "gym", "agency", "academy", "finance", "arcade", "workshop", "travel", "lab", "eco", "music", "home", "cowork", "logistics", "clinic"].map(
+    (t) => ({ id: `s-${t}`, src: `design/cut3/s-${t}.png`, widths: [320, 480], fill: 0.96, sign: true, q: { 320: { avif: 22, webp: 70 }, 480: { avif: 46, webp: 72 } } }),
   ),
 ];
 

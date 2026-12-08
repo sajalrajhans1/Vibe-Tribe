@@ -267,3 +267,30 @@
 .judgeBtn {
   margin-top: 0.6rem;
 }
+
+/* v18.11: an icon inside each field, with placeholder text */
+.withIcon {
+  position: relative;
+  display: block;
+}
+.withIcon > svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: #9a9aa0;
+  pointer-events: none;
+  transition: color 0.15s;
+}
+.withIcon > input {
+  width: 100%;
+  padding-left: 42px !important;
+}
+.withIcon:focus-within > svg {
+  color: #10a46b;
+}
+.withIcon > input::placeholder {
+  color: #b0b0b6;
+}

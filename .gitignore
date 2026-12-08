@@ -47,3 +47,10 @@ next-env.d.ts
 # raw Skycastle renders and cutouts (hundreds of MB); the shipped art is in public/, the log in design/ASSETS.md
 /design/raw3/
 /design/cut3/
+
+# private: judge and admin codes (never commit)
+docs/JUDGES-DM.md
+docs/Vibe-Tribe-Agent-Guide*.pdf
+
+# zips for the deploy reviewer, not part of the app
+handoff/

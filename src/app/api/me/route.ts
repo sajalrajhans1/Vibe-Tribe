@@ -3,16 +3,20 @@ import { currentUser, saveUser } from "@/lib/auth";
 import { isPictureRef } from "@/lib/avatars";
 import { fail, json } from "@/lib/http";
 import { builderCard, ownedProjects, REP_RULES, saveUpload, scoreboard } from "@/lib/social";
+import { myRooms } from "@/lib/drafts";
 
 /** v16: you: your card (with reputation and level), the projects you own, and how reputation is worked out. */
 export async function GET() {
   const u = await currentUser();
   if (!u) return json({ me: null, rules: REP_RULES });
-  const [{ builders, projects }, own] = await Promise.all([scoreboard(), ownedProjects(u)]);
+  const [{ builders, projects }, own, mine] = await Promise.all([scoreboard(), ownedProjects(u), myRooms(u)]);
+  // v18: a project not in the city yet (being made, waiting for review, or sent back)
+  const wip = mine.find((r) => r.id === u.activeRoom && !r.live) ?? mine.find((r) => !r.live);
   return json({
     me: {
       ...builderCard(u, builders.get(u.id), { owns: own.map((r) => r.live!.profile.name) }),
       email: u.email, listed: !!u.listingPaidAt, avatarRef: u.avatar ?? "", bannerRef: u.banner ?? "", bells: u.bells ?? [],
+      progress: wip ? { slug: wip.slug, name: wip.draft?.profile.name ?? "", status: wip.status, sentBack: !!wip.reviewNote && wip.status !== "pending" } : null,
       owned: own.map((r) => ({ slug: r.slug, name: r.live!.profile.name, logo: r.live!.profile.logo ?? null, accent: r.live!.profile.accent ?? "#3ee08a", stats: projects.get(r.slug) })),
     },
     rules: REP_RULES,

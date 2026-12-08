@@ -6,8 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { QueueList, type QueueItem } from "./AdminQueue";
-import Shell from "./Shell";
+import b from "./backoffice.module.css";
 import Time from "./Time";
+import SignOut from "@/components/shell/SignOut";
 import s from "./member.module.css";
 
 export type BackOfficeData = {
@@ -20,15 +21,21 @@ export type BackOfficeData = {
   meetings: { id: string; title: string; clan: string; host: string; status: string; startedAt: string; endedAt: string | null; people: number }[];
 };
 
-type Tab = "review" | "city" | "people" | "chat" | "meetings";
+const TONES = ["#10b981", "#3b82f6", "#8b5cf6", "#f59e0b", "#ef4444", "#14b8a6", "#6366f1", "#f97316", "#ec4899"];
+const STAT_ICON: Record<string, string> = {
+  people: "👥", "online now": "🟢", "companies listed": "🏢", "buildings in the city": "🏙️", "waiting for review": "⏳",
+  "clan memberships": "🤝", friendships: "💛", "messages today": "💬", "live meetings": "🎥",
+};
+
+type Tab = "overview" | "review" | "city" | "people" | "chat" | "meetings";
 
 const cell: React.CSSProperties = { padding: "8px 10px", borderBottom: "1px solid rgba(20,33,42,0.08)", textAlign: "left", verticalAlign: "top", fontSize: 14 };
 const head: React.CSSProperties = { ...cell, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.06em", color: "#5d6d76" };
 
-export default function BackOffice({ data }: { data: BackOfficeData }) {
+export default function BackOffice({ data, sandbox = false }: { data: BackOfficeData; sandbox?: boolean }) {
   const router = useRouter();
   const pending = data.queue.filter((q) => q.status === "pending").length;
-  const [tab, setTab] = useState<Tab>(pending ? "review" : "city");
+  const [tab, setTab] = useState<Tab>(pending ? "review" : "overview");
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -42,32 +49,113 @@ export default function BackOffice({ data }: { data: BackOfficeData }) {
     router.refresh();
   }
 
-  const TABS: [Tab, string][] = [
-    ["review", `Review queue${pending ? ` (${pending})` : ""}`],
-    ["city", `City (${data.city.length})`],
-    ["people", `People (${data.people.length})`],
-    ["chat", "Chat"],
-    ["meetings", `Meetings${data.meetings.some((m) => m.status === "live") ? " · live" : ""}`],
+  // v18: a dashboard of its own: a sidebar of sections (with counts), the page on the right
+  const TABS: [Tab, string, string | number | null, string][] = [
+    ["overview", "Overview", null, "How the city is doing, at a glance."],
+    ["review", "Review queue", pending || null, "Approving puts the draft live on the chosen plot."],
+    ["city", "City", data.city.length, "Every building on the map."],
+    ["people", "People", data.people.length, "Everyone with an account."],
+    ["chat", "Chat", data.chat.length || null, "The newest messages in the world chat and every clan chat."],
+    ["meetings", "Meetings", data.meetings.some((m) => m.status === "live") ? "live" : null, "Live and past meetings."],
   ];
+  const ICON: Record<Tab, string> = {
+    overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", review: "M9 12l2 2 4-4M12 3a9 9 0 100 18 9 9 0 000-18z",
+    city: "M4 21V9l5-3v15M9 21V4l11 4v13M3 21h18", people: "M16 19v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M9 10a3 3 0 100-6 3 3 0 000 6zM22 19v-1a4 4 0 00-3-3.9M16 4.1a3 3 0 010 5.8",
+    chat: "M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z", meetings: "M15 10l5-3v10l-5-3M3 7h12v10H3z",
+  };
+  const cur = TABS.find((t) => t[0] === tab)!;
+  // overview charts
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date(Date.now() - (13 - i) * 86400_000), day = d.toISOString().slice(0, 10);
+    return { day, label: i % 2 ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }), n: data.people.filter((p) => p.createdAt.startsWith(day)).length };
+  });
+  const maxDay = Math.max(1, ...days.map((d) => d.n));
+  const top = [...data.city].sort((x, y) => y.votes - x.votes).slice(0, 6);
+  const maxVotes = Math.max(1, ...top.map((r) => r.votes));
   const people = data.people.filter((p) => !q || `${p.name} ${p.email}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <Shell right={<><Link className={s.brand} href="/dashboard">My room</Link><Link className={s.brand} href="/city">The city</Link></>}>
-      <h1 className={s.h1}>Back office</h1>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 10, margin: "8px 0 18px" }}>
-        {data.stats.map((x) => (
-          <div key={x.label} style={{ padding: "12px 14px", borderRadius: 14, background: "rgba(20,33,42,0.05)" }}>
-            <div style={{ fontSize: 24, fontWeight: 700 }}>{x.value}</div>
-            <div style={{ fontSize: 13, color: "#5d6d76" }}>{x.label}</div>
-          </div>
-        ))}
-      </div>
-      <div className={s.tabs} role="tablist">
-        {TABS.map(([t, label]) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? s.tabOn : ""} onClick={() => setTab(t)}>{label}</button>
-        ))}
-      </div>
+    <div className={b.app}>
+      <aside className={b.side}>
+        <div className={b.logo}><img src="/ui/app-1.webp" alt="" /><div><b>Vibe Tribe</b><small>{sandbox ? "JUDGES' BACK OFFICE" : "BACK OFFICE"}</small></div></div>
+        <nav className={b.nav} role="tablist">
+          {TABS.map(([t, label, n]) => (
+            <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? b.on : undefined} onClick={() => setTab(t)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={ICON[t]} /></svg>
+              {label}{n !== null && <span className={b.count}>{n}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className={b.foot}>
+          <Link href="/city">The city</Link>
+          <Link href="/dashboard">My room</Link>
+          <button onClick={() => router.refresh()}>Refresh</button>
+          <SignOut>Sign out</SignOut>
+        </div>
+      </aside>
+      <main className={b.main}>
+      <h1 className={b.h1}>{cur[1]}</h1>
+      <p className={b.sub}>{cur[3]}</p>
       {err && <p className={s.error}>{err}</p>}
+      {tab === "overview" && (
+        <>
+          <div className={b.stats}>
+            {data.stats.map((x, i) => (
+              <div key={x.label} className={b.stat} style={{ ["--c" as string]: TONES[i % TONES.length] }}>
+                <i aria-hidden>{STAT_ICON[x.label] ?? "•"}</i>
+                <span>{x.label}</span>
+                <b>{x.value}</b>
+              </div>
+            ))}
+          </div>
+          <div className={b.two}>
+            <div className={b.card}>
+              <h2>Sign-ups <small>last 14 days</small></h2>
+              <div className={b.chart}>
+                {days.map((d) => (
+                  <div key={d.day} title={`${d.day}: ${d.n}`}>
+                    <i style={{ height: `${Math.max(4, (d.n / maxDay) * 100)}%` }} className={d.n ? undefined : b.zero} />
+                    <small>{d.label}</small>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className={b.card}>
+              <h2>Top projects <small>by votes</small></h2>
+              {top.map((r, i) => (
+                <div key={r.id} className={b.barRow}>
+                  <span>{r.name}</span>
+                  <div><i style={{ width: `${Math.max(3, (Math.max(0, r.votes) / maxVotes) * 100)}%`, background: TONES[i % TONES.length] }} /></div>
+                  <b>{r.votes}</b>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className={b.two} style={{ marginTop: "1.1rem" }}>
+            <div className={b.card}>
+              <h2>Newest people</h2>
+              {[...data.people].sort((x, y) => y.createdAt.localeCompare(x.createdAt)).slice(0, 6).map((p, i) => (
+                <div key={p.id} className={b.line}>
+                  <span className={b.dot} style={{ background: TONES[i % TONES.length] }}>{p.name.slice(0, 1).toUpperCase()}</span>
+                  <div><b>{p.name}{p.role === "admin" && <em className={b.tagAdmin}>admin</em>}</b><small>{p.email}</small></div>
+                  <Time iso={p.createdAt} />
+                </div>
+              ))}
+            </div>
+            <div className={b.card}>
+              <h2>Review queue <small>{pending ? `${pending} waiting` : "all clear"}</small></h2>
+              {data.queue.length ? data.queue.slice(0, 6).map((q) => (
+                <div key={q.id} className={b.line} style={{ cursor: "pointer" }} onClick={() => setTab("review")}>
+                  <span className={b.dot} style={{ background: q.status === "pending" ? "#f59e0b" : q.status === "approved" ? "#10b981" : "#94a3b8" }}>{(q.profile.name || "?").slice(0, 1).toUpperCase()}</span>
+                  <div><b>{q.profile.name || q.slug}</b><small>{q.owner}</small></div>
+                  <em className={`${b.chip} ${b[q.status] ?? ""}`}>{q.status === "pending" ? "waiting" : q.status}</em>
+                </div>
+              )) : <p className={s.note}>Nothing submitted yet.</p>}
+            </div>
+          </div>
+        </>
+      )}
+      <div className={tab === "overview" ? undefined : b.card}>
 
       {tab === "review" && (
         <>
@@ -152,6 +240,8 @@ export default function BackOffice({ data }: { data: BackOfficeData }) {
           </div>
         )) : <p className={s.note}>No meetings yet. Company owners (and admins) host them from their clan.</p>
       )}
-    </Shell>
+      </div>
+      </main>
+    </div>
   );
 }

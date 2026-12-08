@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import type { QueueItem } from "@/components/member/AdminQueue";
 import BackOffice, { type BackOfficeData } from "@/components/member/BackOffice";
+import AdminSignIn from "@/components/member/AdminSignIn";
 import { currentUser, type User } from "@/lib/auth";
 import { recent } from "@/lib/chat-store";
 import { clanMembers, isOnline, meetings, peers, type Friendship } from "@/lib/community";
 import { proposedCell } from "@/lib/drafts";
 import { displayArt } from "@/lib/starter";
 import { listRooms, openCells } from "@/lib/rooms";
-import { all } from "@/lib/store";
+import { all, namespace } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Back office — Vibe Tribe" };
@@ -18,8 +18,9 @@ const ORDER = { pending: 0, rejected: 1, draft: 2, approved: 3 } as Record<strin
 /** v15: the admin back office (review queue, city, people, chat moderation, meetings). */
 export default async function AdminPage() {
   const u = await currentUser();
-  if (!u) redirect("/login");
-  if (u.role !== "admin") redirect("/dashboard");
+  const sandbox = (await namespace()) === "demo:";
+  // v18: the back office has its own door: email + admin code, then straight back here
+  if (!u || u.role !== "admin") return <AdminSignIn signedInAs={u?.name ?? null} sandbox={sandbox} />;
   const [rooms, users, members, friends, ms, chat] = await Promise.all([
     listRooms(), all<User>("users"), clanMembers(), all<Friendship>("friends"), meetings(), recent(["global", "clan:"], 150),
   ]);
@@ -33,7 +34,7 @@ export default async function AdminPage() {
       const owner = byId.get(r.ownerId!);
       const art = displayArt(r.draft!.art, r.draft!.profile, r.slug);
       return {
-        id: r.id, slug: r.slug, status: r.status, reviewNote: r.reviewNote, routes: r.routes ?? {},
+        id: r.id, slug: r.slug, status: r.status, reviewNote: r.reviewNote, reviewFix: r.reviewFix ?? [], routes: r.routes ?? {},
         owner: owner ? `${owner.name} · ${owner.email}` : "Unknown",
         profile: r.draft!.profile, art: art.url, signArt: art.sign ? art : null, submittedAt: r.draft!.submittedAt || null,
         placed: r.gx !== null && r.gy !== null ? [r.gx, r.gy] : null, proposed: await proposedCell(r), live: !!r.live,
@@ -83,5 +84,5 @@ export default async function AdminPage() {
     chat: chat.map((m) => ({ id: m.id, channel: m.channel, user: byId.get(m.userId)?.name ?? "Someone", body: m.body, at: m.at })),
     meetings: meetingRows,
   };
-  return <BackOffice data={data} />;
+  return <BackOffice data={data} sandbox={sandbox} />;
 }

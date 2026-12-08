@@ -2527,3 +2527,33 @@ button.chipOn:hover {
     margin-bottom: 0.8rem;
   }
 }
+
+/* v18.3: "Add another project" at the bottom of the project sidebar */
+.navAdd {
+  margin-top: 0.4rem;
+  height: auto;
+  min-height: 2.6rem;
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding: 0.45rem 0.7rem;
+  background: #10b981;
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+.navAdd svg {
+  color: #fff;
+}
+.navAdd:hover {
+  background: #0ea371;
+}
+.navAdd small {
+  flex-basis: 100%;
+  padding-left: 1.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

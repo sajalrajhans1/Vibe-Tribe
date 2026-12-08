@@ -20,7 +20,8 @@ Without `DATABASE_URL` the app keeps everything in memory (it resets on restart)
 | `DATABASE_URL` | Postgres connection string. Tables are created on first use. Without it, data lives in memory. |
 | `SESSION_SECRET` | Signs the session cookie. Set a long random string in production. |
 | `VT_MEMBER_CODE` | Access code that signs a member in on `/login` with a listed room. |
-| `VT_ADMIN_CODE` | Access code that signs an admin in and opens `/admin`. |
+| `VT_ADMIN_CODE` | The shared admin password: with the admin email it signs an admin in (the Admin tab on `/login`, or `/admin`) and opens the back office. |
+| `VT_ADMIN_EMAIL` | Optional. The shared admin email (default `admin@vibetribe.app`). |
 | `PORT` | Port for `npm start` (default 8080). |
 
 ## Build and deploy

@@ -1,0 +1,468 @@
+/* v18: the back office as a dashboard of its own: a sidebar of sections and a page of cards */
+.app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 16rem 1fr;
+  background: #f6f5f3;
+  color: #1c1c1e;
+  font-size: 15px;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  padding: 1.6rem 1rem 1.2rem;
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
+  background: #fbfaf8;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0 0.5rem;
+}
+.logo img {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.75rem;
+}
+.logo b {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.logo small {
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  color: #6b6b6b;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.nav button,
+.foot a,
+.foot button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: none;
+  color: #2c2c2e;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nav button:hover,
+.foot a:hover,
+.foot button:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.nav svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  color: #8e8e93;
+}
+.nav .on {
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+.nav .on svg {
+  color: #10b981;
+}
+.count {
+  margin-left: auto;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.05);
+  font-size: 0.78rem;
+  color: #6b6b6b;
+}
+.foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.92rem;
+}
+.main {
+  overflow-y: auto;
+  padding: 2.6rem clamp(1.2rem, 3vw, 3rem) 3rem;
+}
+.h1 {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.sub {
+  margin: 0.3rem 0 1.6rem;
+  color: #6b6b6b;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.1rem;
+}
+.stat,
+.card {
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+.stat {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.2rem;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--c) 16%, #fff), #fff 70%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent), 0 6px 18px -10px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.stat i {
+  position: absolute;
+  right: 0.9rem;
+  top: 0.8rem;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--c) 18%, #fff);
+  font-style: normal;
+  font-size: 1.05rem;
+}
+.stat b {
+  color: color-mix(in srgb, var(--c) 70%, #111);
+}
+.stat span {
+  font-size: 0.85rem;
+  color: #6b6b6b;
+  text-transform: capitalize;
+}
+.stat b {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.card {
+  padding: 1.3rem 1.4rem;
+  overflow-x: auto;
+}
+.card h2 {
+  margin: 0 0 0.9rem;
+  font-size: 1.05rem;
+}
+.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.1rem;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  font-size: 0.85rem;
+  color: #8e8e93;
+}
+.line b {
+  display: block;
+  color: #1c1c1e;
+  font-size: 0.95rem;
+}
+.line small {
+  display: block;
+  max-width: 26rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card h2 small {
+  margin-left: 0.4rem;
+  color: #8e8e93;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.chart {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 0.35rem;
+  align-items: end;
+  height: 11rem;
+}
+.chart > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+  gap: 0.3rem;
+}
+.chart i {
+  width: 100%;
+  border-radius: 0.4rem 0.4rem 0.2rem 0.2rem;
+  background: linear-gradient(180deg, #34d399, #10b981);
+}
+.chart i.zero {
+  background: #eef0f2;
+}
+.chart small {
+  height: 0.9rem;
+  font-size: 0.66rem;
+  color: #8e8e93;
+  white-space: nowrap;
+}
+.barRow {
+  display: grid;
+  grid-template-columns: 8rem 1fr 2rem;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.42rem 0;
+  font-size: 0.88rem;
+}
+.barRow span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.barRow div {
+  height: 0.65rem;
+  border-radius: 999px;
+  background: #f1f1ee;
+  overflow: hidden;
+}
+.barRow i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.barRow b {
+  text-align: right;
+}
+.line > div {
+  flex: 1;
+  min-width: 0;
+}
+.dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.tagAdmin,
+.chip {
+  margin-left: 0.4rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 700;
+}
+.chip {
+  margin: 0;
+  background: #f1f1ee;
+  color: #6b6b6b;
+}
+.chip.pending {
+  background: #fff3d6;
+  color: #9a6700;
+}
+.chip.approved {
+  background: #dcfce7;
+  color: #15803d;
+}
+.chip.rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* the back office's own sign-in */
+/* the back office sign-in: half picture, half form */
+.gate {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #fbfaf8;
+}
+.gateArt {
+  position: relative;
+  margin: 0.75rem 0 0.75rem 0.75rem;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  background: #f3e3d8 url("/ui/backoffice.webp") center / cover no-repeat;
+}
+.gateArt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(30, 20, 45, 0.55));
+}
+.gateArtText {
+  position: absolute;
+  z-index: 1;
+  left: 2.2rem;
+  right: 2.2rem;
+  bottom: 2rem;
+  color: #fff;
+}
+.gateArtText b {
+  display: block;
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.gateArtText span {
+  display: block;
+  margin-top: 0.5rem;
+  opacity: 0.85;
+  font-size: 0.95rem;
+}
+.gateChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+.gateChips i {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  font-style: normal;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.gateSide {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+.gateCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: min(24rem, 100%);
+  font-size: 15px;
+}
+@media (max-width: 860px) {
+  .gate {
+    position: static;
+    min-height: 100dvh;
+    grid-template-columns: 1fr;
+    grid-template-rows: 16rem auto;
+  }
+  .gateArt {
+    margin: 0.75rem 0.75rem 0;
+  }
+}
+.gateCard h1 {
+  margin: 0.6rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.gateCard p {
+  margin: 0;
+  color: #6b6b6b;
+  line-height: 1.5;
+}
+.gateCard label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #3a3a3c;
+}
+.gateCard input {
+  height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 0.8rem;
+  font: inherit;
+  outline: none;
+}
+.gateCard input:focus {
+  border-color: rgba(16, 185, 129, 0.55);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+}
+.gateCard button {
+  height: 2.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: #10b981;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.gateCard button:disabled {
+  opacity: 0.6;
+}
+.gateCard a {
+  align-self: center;
+  color: #6b6b6b;
+  font-size: 0.85rem;
+}
+.err {
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.7rem;
+  background: #fee2e2;
+  color: #b91c1c !important;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0.8rem;
+    border-right: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .nav button {
+    width: auto;
+    white-space: nowrap;
+  }
+  .foot {
+    display: none;
+  }
+}
+.note {
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.7rem;
+  background: #ecfdf5;
+  color: #047857 !important;
+  font-size: 0.88rem;
+}

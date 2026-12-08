@@ -17,7 +17,7 @@ function Login() {
   const router = useRouter();
   const qs = useSearchParams();
   const [mode, setMode] = useState<"signin" | "signup">(qs.get("mode") === "signup" ? "signup" : "signin");
-  const [how, setHow] = useState<"password" | "code">("password");
+  const [how, setHow] = useState<"password" | "admin">("password");
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -50,12 +50,13 @@ function Login() {
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const r = how === "password" ? await api<{ user: { role: string } }>("/api/auth/password", { email, password: pw }) : await api<{ user: { role: string } }>("/api/auth/code", { email, code });
+    const r = how === "password" ? await api<{ user: { role: string } }>("/api/auth/password", { email, password: pw }) : await api<{ user: { role: string } }>("/api/auth/admin", { email, password: code });
     setBusy(false);
     if (!r.ok) return setErr(r.data.error ?? "Something went wrong.");
     const d = r.data as { verify?: boolean; email?: string; devCode?: string };
     if (d.verify) return setVerify({ email: d.email ?? email, dev: d.devCode });
-    window.location.href = "/city";
+    // v18: an admin code opens the back office; everyone else goes to the city
+    window.location.href = (r.data as { user?: { role?: string } }).user?.role === "admin" ? "/admin" : "/city";
   }
   async function judgeIn(e: React.FormEvent) {
     e.preventDefault();
@@ -117,7 +118,7 @@ function Login() {
             <form key="judge" className={s.step} onSubmit={judgeIn}>
               <h1 className={s.h1}>Judge sign in</h1>
               <p className={s.lead}>Welcome! Enter the judge password to explore the city as a member.</p>
-              <label className={u.field}>Judge password<input className={u.input} type="password" required autoFocus autoComplete="current-password" value={jpw} onChange={(e) => setJpw(e.target.value)} /></label>
+              <label className={u.field}>Judge password<span className={s.withIcon}><Icon name="star" /><input className={u.input} type="password" required autoFocus autoComplete="current-password" placeholder="Enter the judge password" value={jpw} onChange={(e) => setJpw(e.target.value)} /></span></label>
               <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy || !jpw}>{busy ? <><span className={u.spin} />Signing in…</> : "Sign in as judge"}</button>
               {err && <p className={u.error}>{err}</p>}
               <p className={s.foot}><button type="button" className={s.link} onClick={() => setJudge(false)}>Back to sign in</button></p>
@@ -129,7 +130,7 @@ function Login() {
               <p className={s.lead}>We sent a 6-digit code to <b>{verify.email}</b>. Type it here to confirm it&apos;s you.</p>
               <label className={u.field}>Code<input className={cx(u.input, s.otp)} required inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={7} placeholder="000000"
                 value={otp} onChange={(e) => setOtp(e.target.value.replace(/[^\d ]/g, ""))} /></label>
-              {verify.dev && <p className={s.devCode}>Local test mode (no email service set up): your code is <b>{verify.dev}</b></p>}
+              {verify.dev && <p className={s.devCode}>Our email didn&apos;t go out, so here&apos;s your code: <b>{verify.dev}</b></p>}
               <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy || otp.replace(/\D/g, "").length < 6}>{busy ? <><span className={u.spin} />Checking…</> : "Confirm email"}</button>
               {err && <p className={u.error}>{err}</p>}
               {note && !err && <p className={u.muted} style={{ marginTop: "0.8rem", textAlign: "center" }}>{note}</p>}
@@ -139,14 +140,14 @@ function Login() {
             <form key="in" className={s.step} onSubmit={signIn}>
               <h1 className={s.h1}>Welcome back</h1>
               <p className={s.lead}>Sign in to your Vibe Tribe account.</p>
-              <div style={{ marginBottom: "1.2rem" }}><Seg value={how} options={[["password", "Password"], ["code", "Access code"]]} onChange={setHow} /></div>
-              <label className={u.field}>Email<input className={u.input} type="email" required autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+              <div style={{ marginBottom: "1.2rem" }}><Seg value={how} options={[["password", "Members"], ["admin", "Admin"]]} onChange={setHow} /></div>
+              <label className={u.field}>{how === "admin" ? "Admin email" : "Email"}<span className={s.withIcon}><Icon name="mail" /><input className={u.input} type="email" required autoComplete={how === "admin" ? "username" : "email"} autoFocus placeholder={how === "admin" ? "Admin email" : "you@example.com"} value={email} onChange={(e) => setEmail(e.target.value)} /></span></label>
               {how === "password" ? (
-                <label className={u.field}>Password<input className={u.input} type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label>
+                <label className={u.field}>Password<span className={s.withIcon}><Icon name="lock" /><input className={u.input} type="password" required autoComplete="current-password" placeholder="Your password" value={pw} onChange={(e) => setPw(e.target.value)} /></span></label>
               ) : (
-                <label className={u.field}>Access code <small>for judges and admins</small><input className={u.input} required autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} /></label>
+                <label className={u.field}>Admin password <small>opens the back office</small><span className={s.withIcon}><Icon name="shield" /><input className={u.input} type="password" required autoComplete="current-password" placeholder="Admin password" value={code} onChange={(e) => setCode(e.target.value)} /></span></label>
               )}
-              <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy}>{busy ? <><span className={u.spin} />Signing in…</> : "Sign in"}</button>
+              <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy}>{busy ? <><span className={u.spin} />Signing in…</> : how === "admin" ? "Open the back office" : "Sign in"}</button>
               {err && <p className={u.error}>{err}</p>}
               <div className={s.or}>or</div>
               <Link className={cx(u.btn, u.btnLight, u.btnLg, u.wide)} href="/city" onClick={toCity}>Enter as guest</Link>
@@ -160,9 +161,9 @@ function Login() {
                 <form key="s1" className={s.step} onSubmit={createAccount}>
                   <h1 className={s.h1}>Join Vibe Tribe</h1>
                   <p className={s.lead}>A free account lets you chat, join project communities and meet other builders.</p>
-                  <label className={u.field}>Your name<input className={u.input} required maxLength={60} autoComplete="name" autoFocus value={name} onChange={(e) => setName(e.target.value)} /></label>
-                  <label className={u.field}>Email <small>we&apos;ll send you a code</small><input className={u.input} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-                  <label className={u.field}>Password <small>at least 8 characters</small><input className={u.input} type="password" required minLength={8} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label>
+                  <label className={u.field}>Your name<span className={s.withIcon}><Icon name="user" /><input className={u.input} required maxLength={60} autoComplete="name" autoFocus placeholder="Jane Doe" value={name} onChange={(e) => setName(e.target.value)} /></span></label>
+                  <label className={u.field}>Email <small>we&apos;ll send you a code</small><span className={s.withIcon}><Icon name="mail" /><input className={u.input} type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></span></label>
+                  <label className={u.field}>Password <small>at least 8 characters</small><span className={s.withIcon}><Icon name="lock" /><input className={u.input} type="password" required minLength={8} autoComplete="new-password" placeholder="Pick a password" value={pw} onChange={(e) => setPw(e.target.value)} /></span></label>
                   <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy}>{busy ? <><span className={u.spin} />Creating…</> : "Continue"}</button>
                   {err && <p className={u.error}>{err}</p>}
                   <div className={s.or}>or</div>
@@ -177,7 +178,7 @@ function Login() {
                   <p className={s.lead}>Choose one of ours or upload your own. You can change it any time.</p>
                   <div className={s.preview}><img key={avatar.p} src={avatar.p} alt="" /><div><b>{name}</b><div className={u.muted} style={{ fontSize: "0.88rem" }}>{headline || "Your headline"}</div></div></div>
                   <AvatarPicker value={avatar.v} onChange={(v, p) => setAvatar({ v, p })} />
-                  <label className={u.field} style={{ marginTop: "1.2rem" }}>Headline <small>optional</small><input className={u.input} maxLength={80} placeholder="Founder at Acme" value={headline} onChange={(e) => setHeadline(e.target.value)} /></label>
+                  <label className={u.field} style={{ marginTop: "1.2rem" }}>Headline <small>optional</small><span className={s.withIcon}><Icon name="sparkle" /><input className={u.input} maxLength={80} placeholder="Founder at Acme" value={headline} onChange={(e) => setHeadline(e.target.value)} /></span></label>
                   <button className={cx(u.btn, u.btnLg, u.wide)} disabled={busy}>{busy ? <><span className={u.spin} />Saving…</> : "Continue"}</button>
                   {err && <p className={u.error}>{err}</p>}
                 </form>

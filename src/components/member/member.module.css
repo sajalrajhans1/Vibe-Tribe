@@ -4,7 +4,10 @@
   inset: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 28px 16px 60px;
+  /* v18.7: the bar and the panel sit in the middle of the screen; a tall panel still scrolls from the top */
+  display: flex;
+  flex-direction: column;
+  padding: 28px 24px 40px;
   background:
     linear-gradient(180deg, rgba(233, 238, 239, 0.55), rgba(233, 238, 239, 0.9)),
     url("/world/l0.webp") center / cover no-repeat fixed;
@@ -23,8 +26,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  max-width: 980px;
-  margin: 0 auto 18px;
+  width: 100%;
+  max-width: 1200px;
+  margin: auto auto 18px;
 }
 .brand {
   display: inline-flex;
@@ -40,9 +44,14 @@
 }
 .sheet {
   position: relative;
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 28px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto auto;
+  padding: clamp(24px, 2.6vw, 40px);
+}
+/* v18.8: with no bar above it, the sheet centres on its own */
+.page > .sheet:first-child {
+  margin-top: auto;
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(14px);
@@ -642,4 +651,127 @@ select.input {
   .section {
     padding: 18px 14px 14px;
   }
+}
+
+/* v18.8: the sheet's close button, floating on its top-right corner */
+.close {
+  position: absolute;
+  z-index: 2;
+  top: -14px;
+  right: -14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  color: #1c1c1e;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 8px 22px rgba(20, 35, 45, 0.18);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.close:hover {
+  transform: scale(1.06);
+  background: #f4f4f2;
+}
+.close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+@media (max-width: 640px) {
+  .close {
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* v18.9: the add-project panel as a Mac window: a solid title bar with traffic lights (red closes it) */
+.mac {
+  padding-top: calc(52px + clamp(22px, 2.4vw, 34px));
+  border-radius: 14px;
+  background: #fff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 30px 80px rgba(20, 30, 40, 0.28), 0 8px 20px rgba(20, 30, 40, 0.1);
+}
+.titlebar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 14px 14px 0 0;
+  background: #f3f3f5;
+  border-bottom: 1px solid #e2e2e6;
+}
+.lights {
+  display: flex;
+  gap: 8px;
+}
+.lights > * {
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+}
+.lights svg {
+  width: 8px;
+  height: 8px;
+  fill: none;
+  stroke: rgba(80, 0, 0, 0.75);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.lights:hover svg {
+  opacity: 1;
+}
+.lightR {
+  background: #ff5f57;
+}
+.lightY {
+  background: #febc2e;
+}
+.lightG {
+  background: #28c840;
+}
+.wintitle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #4a4a4f;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.winclose {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: #6b6b70;
+}
+.winclose:hover {
+  background: #e6e6ea;
+  color: #1c1c1e;
+}
+.winclose svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
 }

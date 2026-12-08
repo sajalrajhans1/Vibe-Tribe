@@ -1,7 +1,7 @@
 // Tiny document store: Postgres (DATABASE_URL, injected by breezedeploy) with an
 // in-memory fallback for local development. Data volumes are small, so collections
 // are read whole and filtered in JS — simple and easy to hand over.
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Pool } from "pg";
 
 type Doc = Record<string, unknown> & { id: string };
@@ -18,9 +18,13 @@ const usePg = !!process.env.DATABASE_URL;
 // v18: the judges' city is a world of its own. A judge's browser carries vt_demo=1 and every collection it reads or
 // writes is kept under "demo:", so nothing made there shows up in the public city (and the other way round).
 export const DEMO_COOKIE = "vt_demo";
+// v18.4: an agent calls with only its key, no cookie, so keys made in the judges' city carry this mark
+// (vt_J0…) and lead back there; public keys never start with it
+export const JUDGE_KEY = "vt_J0";
 export async function namespace(): Promise<string> {
   try {
-    return (await cookies()).get(DEMO_COOKIE)?.value === "1" ? "demo:" : "";
+    if ((await cookies()).get(DEMO_COOKIE)?.value === "1") return "demo:";
+    return /^Bearer\s+vt_J0/.test((await headers()).get("authorization") ?? "") ? "demo:" : "";
   } catch {
     return ""; // outside a request (build time, scripts)
   }

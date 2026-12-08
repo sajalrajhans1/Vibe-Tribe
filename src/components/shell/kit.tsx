@@ -39,6 +39,8 @@ const P: Record<string, React.ReactNode> = {
   block: <><circle cx="12" cy="12" r="8" /><path d="M6.5 6.5l11 11" /></>,
   video: <><rect x="3.5" y="6.5" width="12" height="11" rx="2.5" /><path d="M15.5 10.5l5-3v9l-5-3" /></>,
   arrow: <path d="M7 17L17 7M9 7h8v8" />,
+  mail: <><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="M4.5 7l7.5 6 7.5-6" /></>,
+  lock: <><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" /><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" /></>,
   logout: <path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 16l-4-4 4-4M6 12h10" />,
   sparkle: <path d="M12 4l1.8 4.6L18.5 10l-4.7 1.6L12 16l-1.8-4.4L5.5 10l4.7-1.4L12 4zM18 16l.8 2 2 .8-2 .7-.8 2-.7-2-2-.7 2-.8.7-2z" />,
   laurel: <><path d="M12 20c-3.5-1-6-4.5-6-8.5 0-2 .5-3.8 1.5-5.3M12 20c3.5-1 6-4.5 6-8.5 0-2-.5-3.8-1.5-5.3" /><path d="M12 8.5l1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3L12 8.5z" /></>,
@@ -180,7 +182,7 @@ export function Seg<T extends string>({ value, options, onChange, inline }: { va
     <div ref={ref} className={cx(u.seg, inline && u.segInline)} role="tablist">
       <span className={u.segThumb} aria-hidden style={thumb ? { width: thumb.w, transform: `translateX(${thumb.x}px)` } : { opacity: 0 }} />
       {options.map(([v, l]) => (
-        <button key={v} role="tab" aria-selected={value === v} className={value === v ? u.segOn : undefined} onClick={() => onChange(v)}>{l}</button>
+        <button key={v} type="button" role="tab" aria-selected={value === v} className={value === v ? u.segOn : undefined} onClick={() => onChange(v)}>{l}</button>
       ))}
     </div>
   );

@@ -2,6 +2,7 @@
 // v16: the Vibe Center: tapping the tower opens a grid of every destination, like a macOS Launchpad.
 import { Window, u } from "./kit";
 import { useShell } from "./Shell";
+import { startTour } from "./Tour";
 
 export default function Center({ open, onClose, onChat, primary }: {
   open: boolean; onClose: () => void; onChat: (tab: "global" | "joined") => void; primary: { label: string; go: () => void };
@@ -20,6 +21,7 @@ export default function Center({ open, onClose, onChat, primary }: {
     { img: 10, label: "Your Profile", act: () => !needAccount("friends") && go({ kind: "hub", tab: "profile" }) },
     { img: 13, label: "Reputation", act: () => !needAccount("friends") && go({ kind: "hub", tab: "rep" }) },
     { img: 16, label: "Top Builders", act: () => go({ kind: "hub", tab: "builders" }) },
+    { img: 15, label: "Take the Tour", act: () => { onClose(); setTimeout(startTour, 350); } },
   ];
   return (
     <Window open={open} onClose={onClose} label="Vibe Center">

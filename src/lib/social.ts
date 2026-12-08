@@ -8,20 +8,24 @@ import type { User } from "./auth";
 import { clanMembers, friendships, isOnline, meetings, type Meeting } from "./community";
 import { listRooms } from "./rooms";
 import { avatarUrl, bannerUrl } from "./avatars";
+import { removeFlatBackground } from "./flatbg";
 import type { Room } from "./types";
 
 export { PRESET_AVATARS, PRESET_BANNERS, avatarUrl, bannerUrl } from "./avatars";
 
 /** Stores an uploaded picture (data URL) as WebP and returns its URL. */
-export async function saveUpload(dataUrl: string, kind: "avatar" | "banner") {
+export async function saveUpload(dataUrl: string, kind: "avatar" | "banner" | "logo") {
   const m = /^data:image\/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
   if (!m) throw new Error("Upload a PNG, JPG, WebP or GIF image.");
   const buf = Buffer.from(m[2], "base64");
   if (buf.length > 6 * 1024 * 1024) throw new Error("That picture is over 6 MB.");
-  const img = sharp(buf, { animated: false }).rotate();
+  const img = sharp(kind === "logo" ? await removeFlatBackground(await sharp(buf, { animated: false }).rotate().resize(1024, 1024, { fit: "inside", withoutEnlargement: true }).png().toBuffer()) : buf, { animated: false }).rotate();
+  // v18: a project logo keeps its whole shape and its transparency (it sits on the building's rooftop sign)
   const out = kind === "avatar"
     ? await img.resize(256, 256, { fit: "cover" }).webp({ quality: 80 }).toBuffer()
-    : await img.resize(1200, 400, { fit: "cover" }).webp({ quality: 74 }).toBuffer();
+    : kind === "logo"
+      ? await img.trim({ threshold: 1 }).resize(512, 512, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 90, alphaQuality: 100 }).toBuffer()
+      : await img.resize(1200, 400, { fit: "cover" }).webp({ quality: 74 }).toBuffer();
   const id = `${randomUUID()}-${kind === "avatar" ? 480 : 960}`;
   await putImage(id, "image/webp", out);
   return `/api/img/${id}`;

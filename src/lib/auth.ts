@@ -2,7 +2,7 @@
 // Session: an HttpOnly `vt_uid` cookie holding `uid.hmac`. API keys: `vt_` + 32 base62 chars, stored as sha256.
 import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
-import { DEMO_COOKIE, all, get, put } from "./store";
+import { DEMO_COOKIE, JUDGE_KEY, all, get, namespace, put } from "./store";
 
 export type User = {
   id: string;
@@ -28,6 +28,8 @@ export type User = {
   location?: string;
   /** v16: meeting reminders this person turned on, by project slug */
   bells?: string[];
+  // v18: a member can have several projects; the wizard, MCP and API work on this one
+  activeRoom?: string;
   /** v16.3: false until the emailed code is typed (lib/verify.ts); older accounts and access-code accounts have none */
   emailVerified?: boolean;
   verify?: { hash: string; expires: number; tries: number; sentAt: number };
@@ -117,8 +119,11 @@ const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 /** Makes a key and returns its full text once; only the hash is stored. */
 export async function createKey(userId: string) {
-  const bytes = randomBytes(32);
-  const token = "vt_" + Array.from(bytes, (b) => B62[b % 62]).join("");
+  let body = "";
+  do body = Array.from(randomBytes(32), (b) => B62[b % 62]).join("");
+  while (body.startsWith("J0"));
+  // v18.4: a key made in the judges' city is marked so an agent's calls land there too (see namespace())
+  const token = (await namespace()) === "demo:" ? JUDGE_KEY + body.slice(2) : "vt_" + body;
   const k: ApiKey = { id: randomUUID(), userId, prefix: token.slice(0, 7), sha256: sha(token), createdAt: new Date().toISOString(), lastUsedAt: null, revokedAt: null };
   await put("apikeys", k);
   return { key: k, token };

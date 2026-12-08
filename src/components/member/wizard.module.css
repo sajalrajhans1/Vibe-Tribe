@@ -1,0 +1,1003 @@
+/* v18: the Add Project wizard: numbered steps on the member sheet, in the app's own look */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.ways {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ways span {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(20, 33, 42, 0.05);
+  color: #8e8e93;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.ways .wayOn {
+  background: #e6f8ee;
+  color: #0f8a52;
+}
+
+/* the progress line */
+.progress {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 22px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.progress button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(20, 33, 42, 0.04);
+  color: #6b6b6b;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.progress i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  font-style: normal;
+  font-size: 12px;
+}
+.progress .pDone {
+  background: #e6f8ee;
+  color: #0f6b41;
+}
+.progress .pDone i {
+  background: #10b981;
+  color: #fff;
+  box-shadow: none;
+}
+.progress .pOn {
+  background: #262424;
+  color: #fff;
+}
+.progress .pOn i {
+  background: #fff;
+  color: #262424;
+}
+
+/* one step */
+.step {
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 22px 22px 20px;
+  border-radius: 20px;
+  background: rgba(20, 33, 42, 0.028);
+  box-shadow: inset 0 0 0 1px rgba(20, 33, 42, 0.05);
+}
+.num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #262424;
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+}
+.body {
+  flex: 1;
+  min-width: 0;
+}
+.body h2 {
+  margin: 6px 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.body > p {
+  margin: 0 0 12px;
+  color: #6b6b6b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 14px;
+  background:
+    repeating-conic-gradient(#eef0f2 0% 25%, #fff 0% 50%) 0 0 / 14px 14px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* "do this, then this" lists inside a step */
+.how {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 10px 0 4px;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+}
+.how > li {
+  position: relative;
+  padding-left: 34px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #2c2c2e;
+  counter-increment: how;
+}
+.how > li::before {
+  content: counter(how, lower-alpha);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.14);
+  color: #0f8a52;
+  font-size: 12px;
+  font-weight: 800;
+}
+.how > li > span {
+  display: inline-block;
+  margin-left: 10px;
+  color: #6b6b6b;
+  font-size: 13px;
+}
+.copyBox {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07);
+}
+.copyBox p {
+  flex: 1;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 500 12.5px/1.5 ui-monospace, Consolas, monospace;
+  color: #3a3a3c;
+  max-height: 180px;
+  overflow: auto;
+}
+.copyBox small {
+  flex: none;
+  color: #8e8e93;
+  font-weight: 600;
+}
+.dim p {
+  opacity: 0.45;
+}
+.skip {
+  margin: 14px 0 0 !important;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(20, 33, 42, 0.04);
+  font-size: 13px !important;
+}
+.live {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.live span {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #fff7e6;
+  color: #9a6700;
+  font-size: 13px;
+  font-weight: 700;
+}
+.live .liveOn {
+  background: #e6f8ee;
+  color: #0f8a52;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: #8e8e93;
+  font-size: 12.5px;
+}
+.keys span {
+  padding: 4px 4px 4px 10px;
+  border-radius: 999px;
+  background: rgba(20, 33, 42, 0.05);
+  color: #3a3a3c;
+}
+.keys button {
+  border: 0;
+  background: none;
+  color: #c0362c;
+  font-weight: 800;
+  cursor: pointer;
+}
+.more {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.1);
+}
+.more summary {
+  cursor: pointer;
+  color: #3a3a3c;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.more form {
+  margin-top: 14px;
+}
+
+/* after sending: a clear state */
+.state {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding: 22px 24px;
+  border-radius: 22px;
+}
+.state h2 {
+  margin: 2px 0 6px;
+  font-size: 20px;
+  font-weight: 800;
+}
+.state p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.stateIcon {
+  font-size: 34px;
+  line-height: 1;
+}
+.pending {
+  background: #fff4dc;
+  color: #6b4500;
+}
+.approved {
+  background: #dcf5e7;
+  color: #0f5132;
+}
+.rejected {
+  background: #fde4e0;
+  color: #7a1f17;
+}
+.note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+@media (max-width: 640px) {
+  .progress {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .step {
+    padding: 16px 14px;
+    gap: 12px;
+  }
+  .num {
+    width: 30px;
+    height: 30px;
+  }
+  .how > li > span {
+    display: block;
+    margin: 6px 0 0;
+  }
+  .copyBox {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* v18: logo and banner presets */
+.or {
+  margin: 14px 0 8px !important;
+  color: #6b6b6b;
+  font-size: 13px;
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.preset {
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.preset:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 6px 14px -8px rgba(0, 0, 0, 0.3);
+}
+.preset img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0 !important;
+}
+.presetLogo {
+  width: 52px;
+  height: 52px;
+  padding: 6px;
+}
+.presetLogo img {
+  object-fit: contain;
+}
+.presetBanner {
+  width: 132px;
+  height: 44px;
+}
+.presetOn,
+.presetOn:hover {
+  box-shadow: 0 0 0 2.5px #10b981, 0 0 0 5px rgba(16, 185, 129, 0.18);
+}
+.banner {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 3 / 1;
+  margin-top: 10px;
+  object-fit: cover;
+  border-radius: 14px !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* v18.2: the mascot guide, one per screen */
+.guide {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 18px 0 4px;
+}
+.guide img {
+  flex: none;
+  width: 118px;
+  height: 118px;
+  object-fit: contain;
+  border-radius: 0 !important;
+}
+.bubble {
+  position: relative;
+  flex: 1;
+  margin-bottom: 22px;
+  padding: 14px 18px;
+  border-radius: 14px 14px 14px 4px;
+  background: #f2f2f7;
+  box-shadow: none;
+}
+.bubble small {
+  display: block;
+  margin-bottom: 3px;
+  color: #0f8a52;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.bubble p {
+  margin: 0;
+  color: #1c2b27;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.numDone {
+  background: #10b981 !important;
+}
+.stepOf {
+  display: block;
+  margin-top: 2px;
+  color: #8e8e93;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.body h2 + p,
+.body h2 + ol {
+  margin-top: 0;
+}
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0f8a52;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.stateMascot {
+  flex: none;
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  border-radius: 0 !important;
+}
+.state .row {
+  margin-top: 4px;
+}
+@media (max-width: 640px) {
+  .guide img {
+    width: 84px;
+    height: 84px;
+  }
+  .bubble p {
+    font-size: 14px;
+  }
+  .stateMascot {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* v18.3: the whole-screen status after sending */
+.statusPage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-height: min(78vh, 760px);
+  justify-content: center;
+  margin: -6px 0 0;
+  padding: 36px 24px 30px;
+  border-radius: 26px;
+}
+.statusPage.pending {
+  background: #fff8e8;
+}
+.statusPage.approved {
+  background: #eaf8f0;
+}
+.statusPage.rejected {
+  background: #fff0ed;
+}
+.statusMascot {
+  width: 170px;
+  height: 170px;
+  object-fit: contain;
+  border-radius: 0 !important;
+}
+.statusName {
+  margin-top: 6px;
+  color: #8e8e93;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.statusPage h2 {
+  margin: 6px 0 8px;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.statusPage > p {
+  max-width: 520px;
+  margin: 0;
+  color: #4a4a4f;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.timeline {
+  display: flex;
+  gap: 0;
+  margin: 26px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.timeline li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 150px;
+  color: #8e8e93;
+  font-size: 13.5px;
+}
+.timeline li + li::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  margin-right: 18px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.08);
+  z-index: 0;
+}
+.timeline i {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
+  font-style: normal;
+  font-weight: 800;
+}
+.timeline b {
+  color: #3a3a3c;
+}
+.timeline small {
+  margin-top: -4px;
+  font-size: 12px;
+}
+.tDone i {
+  background: #10b981;
+  color: #fff;
+  box-shadow: none;
+}
+.timeline li.tDone::before,
+.timeline li.tNow::before,
+.timeline li.tBack::before {
+  background: #10b981;
+}
+.tNow i {
+  background: #f59e0b;
+  color: #fff;
+  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.18);
+  animation: tPulse 1.6s ease-in-out infinite;
+}
+.tBack i {
+  background: #ef4444;
+  color: #fff;
+  box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.16);
+}
+@keyframes tPulse {
+  50% {
+    box-shadow: 0 0 0 10px rgba(245, 158, 11, 0.08);
+  }
+}
+.fixBox {
+  width: min(560px, 100%);
+  margin-top: 18px;
+  text-align: left;
+}
+.fixLead {
+  margin: 14px 0 8px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.fixList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fixList button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25);
+  color: #b42318;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fixList button span {
+  color: #1c1c1e;
+  font-size: 14.5px;
+}
+.fixList button:hover {
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.45);
+}
+.fixNote {
+  margin-top: 14px;
+  background: #fff1ee;
+  color: #7a1f17;
+}
+.statusBtns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+.statusBtns a {
+  text-decoration: none;
+}
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  color: #8e8e93;
+  font-size: 13px;
+}
+.others a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(20, 33, 42, 0.05);
+  color: #1c1c1e;
+  font-weight: 700;
+  text-decoration: none;
+}
+.others small {
+  color: #8e8e93;
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .timeline li {
+    width: 100px;
+    font-size: 12px;
+  }
+  .statusMascot {
+    width: 120px;
+    height: 120px;
+  }
+}
+.fixBox .note,
+.fixNote {
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.head + .others {
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+
+/* v18.4: Automatic or Manual */
+.choose {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 8px;
+}
+.choice {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 22px 24px 22px;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.choice:hover {
+  transform: translateY(-2px);
+}
+.choiceAuto {
+  background: #e6f6ee;
+  box-shadow: inset 0 0 0 1px #c3e8d5;
+}
+.choiceAuto:hover {
+  box-shadow: inset 0 0 0 1.5px #10a46b, 0 10px 24px -14px rgba(16, 164, 107, 0.5);
+}
+.choiceManual {
+  background: #efebfb;
+  box-shadow: inset 0 0 0 1px #dcd3f6;
+}
+.choiceManual:hover {
+  box-shadow: inset 0 0 0 1.5px #7656d6, 0 10px 24px -14px rgba(118, 86, 214, 0.5);
+}
+.choice img {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  border-radius: 0 !important;
+  margin: -6px 0 2px -8px;
+}
+.choice b {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #1c1c1e;
+}
+.choice p {
+  margin: 0;
+  color: #4a4a4f;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.tag {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: #3a3a3c;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cta {
+  margin-top: 10px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: #262424;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.switch {
+  margin: 16px 0 0;
+  color: #8e8e93;
+  font-size: 13.5px;
+  text-align: center;
+}
+
+/* live checklist while the agent works */
+.watch {
+  margin-top: 14px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: #f2f2f7;
+  box-shadow: none;
+}
+.watch h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.watch h3 small {
+  margin-left: 8px;
+  color: #8e8e93;
+  font-size: 12px;
+  font-weight: 600;
+}
+.watch ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.watch li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+  color: #8e8e93;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+.watch li i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.06);
+  font-style: normal;
+  font-size: 12px;
+}
+.watch .wOk {
+  color: #0f6b41;
+}
+.watch .wOk i {
+  background: #10b981;
+  color: #fff;
+}
+.watch .wNow {
+  color: #9a6700;
+}
+.watch .wNow i {
+  background: #f59e0b;
+  color: #fff;
+  animation: tPulse 1.6s ease-in-out infinite;
+}
+.watch > p {
+  margin: 12px 0 0;
+  color: #4a4a4f;
+  font-size: 13.5px;
+}
+
+/* preset buildings */
+.buildings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+.bTile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 8px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.bTile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 10px 20px -12px rgba(0, 0, 0, 0.35);
+}
+.bTile b {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #1c1c1e;
+}
+.bTile small {
+  color: #8e8e93;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.bImg {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 4px;
+  border-radius: 12px;
+  background: #eef3ef;
+}
+.bImg img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0 !important;
+}
+.bImg .bLogo {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 8px !important;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+.bOn,
+.bOn:hover {
+  box-shadow: 0 0 0 2.5px #10b981, 0 0 0 6px rgba(16, 185, 129, 0.16);
+}
+@media (max-width: 640px) {
+  .choose {
+    grid-template-columns: 1fr;
+  }
+  .watch ul {
+    grid-template-columns: 1fr 1fr;
+  }
+  .buildings {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* v18.7: on big screens the panel is wider, so the chooser and the guide grow with it */
+@media (min-width: 1100px) {
+  .guide img {
+    width: 140px;
+    height: 140px;
+  }
+  .bubble {
+    padding: 18px 24px;
+  }
+  .bubble p {
+    font-size: 17px;
+  }
+  .choose {
+    gap: 22px;
+  }
+  .choice {
+    gap: 10px;
+    padding: 30px 34px;
+  }
+  .choice img {
+    width: 150px;
+    height: 150px;
+  }
+  .choice b {
+    font-size: 28px;
+  }
+  .choice p {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .tag {
+    font-size: 12.5px;
+    padding: 5px 12px;
+  }
+  .cta {
+    padding: 12px 20px;
+    font-size: 15px;
+  }
+}
+
+/* v18.9: Mac-style, solid colours: each way's button takes its card's colour, and the mascot sits on a solid tile */
+.choiceAuto .cta {
+  background: #10a46b;
+}
+.choiceManual .cta {
+  background: #7656d6;
+}
+.choice img {
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 14px !important;
+  margin: 0 0 6px;
+  padding: 6px;
+}
+.choice img,
+.guide img {
+  width: 108px !important;
+  height: 108px !important;
+}
+.choice {
+  padding: 22px 26px !important;
+}
+.choice b {
+  font-size: 24px !important;
+}

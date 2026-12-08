@@ -1,0 +1,173 @@
+/* v18.12: the guided tour: a dimmed city with a spotlight on one button, and the mascot's card next to it */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  font-family: inherit;
+}
+.dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 22, 28, 0.5);
+  animation: fade 0.2s ease-out;
+}
+.hole {
+  position: absolute;
+  border-radius: 16px;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.9), 0 0 0 9999px rgba(16, 22, 28, 0.5);
+  transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease;
+  pointer-events: none;
+}
+.card {
+  position: absolute;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 18px 16px;
+  border-radius: 14px;
+  background: #fff;
+  color: #1c1c1e;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 60px rgba(16, 22, 28, 0.32);
+  animation: pop 0.22s ease-out;
+}
+.center {
+  top: 50%;
+  left: 50%;
+  width: min(460px, calc(100vw - 24px));
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 26px 26px 20px;
+  transform: translate(-50%, -50%);
+  animation: popCenter 0.24s ease-out;
+}
+.mascot {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+.center .mascot {
+  width: 150px;
+  height: 150px;
+  margin-top: -6px;
+}
+.body {
+  flex: 1;
+  min-width: 0;
+}
+.count {
+  display: block;
+  margin-bottom: 4px;
+  color: #10a46b;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.body h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.center .body h2 {
+  font-size: 22px;
+}
+.body p {
+  margin: 0;
+  color: #4a4a4f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.dots {
+  display: flex;
+  gap: 5px;
+  margin: 14px 0 12px;
+}
+.center .dots {
+  justify-content: center;
+}
+.dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e2e6;
+  transition: width 0.2s, background 0.2s;
+}
+.dots i.done {
+  background: #9bdcc0;
+}
+.dots i.on {
+  width: 20px;
+  background: #10a46b;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.grow {
+  flex: 1;
+}
+.skip,
+.back,
+.next {
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.skip {
+  padding: 0 4px;
+  background: none;
+  color: #8e8e93;
+}
+.skip:hover {
+  color: #1c1c1e;
+}
+.back {
+  background: #f0f0f3;
+  color: #1c1c1e;
+}
+.back:hover {
+  background: #e5e5ea;
+}
+.next {
+  min-width: 84px;
+  background: #10a46b;
+  color: #fff;
+}
+.next:hover {
+  background: #0d8f5d;
+}
+@media (max-width: 560px) {
+  .card:not(.center) {
+    flex-direction: column;
+  }
+  .card:not(.center) .mascot {
+    width: 64px;
+    height: 64px;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes popCenter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+}

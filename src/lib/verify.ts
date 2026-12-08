@@ -4,7 +4,7 @@
 //
 // Sending: Resend's HTTP API when RESEND_API_KEY is set (from MAIL_FROM, e.g. "Vibe Tribe <hello@yourdomain.com>").
 // In local development (or a local production build with VT_LOCAL_MAIL=1) without a key the code is printed to the server log and shown on the sign-up screen instead.
-// In production without a key sign-up says it is unavailable rather than skipping the check.
+// v18.5: when mail can't go out (no key, or the provider refuses) the code is shown on the sign-up screen instead.
 import { createHash, randomInt, timingSafeEqual } from "crypto";
 import { promises as dns } from "dns";
 import { saveUser, type User } from "./auth";
@@ -87,8 +87,9 @@ async function deliver(to: string, code: string): Promise<{ ok: true; dev: boole
       console.log(`[verify] (dev, no RESEND_API_KEY) code for ${to}: ${code}`);
       return { ok: true, dev: true };
     }
-    console.error("[verify] RESEND_API_KEY is not set: sign-up emails can't be sent.");
-    return { ok: false, error: "Sign-up emails aren't available right now. Please try again later.", status: 503 };
+    // v18.5: never lock new people out because our mail isn't set up: show the code on screen instead
+    console.error(`[verify] RESEND_API_KEY is not set: showing the code on screen for ${to}.`);
+    return { ok: true, dev: true };
   }
   const from = process.env.MAIL_FROM || "Vibe Tribe <onboarding@resend.dev>";
   const text = `Your Vibe Tribe code is ${code}\n\nType it on the sign-up screen to finish creating your account. It works for 15 minutes.\n\nIf you didn't ask for this, you can ignore this email.`;
@@ -103,8 +104,10 @@ async function deliver(to: string, code: string): Promise<{ ok: true; dev: boole
     body: JSON.stringify({ from, to: [to], subject: `${code} is your Vibe Tribe code`, text, html }),
   }).catch(() => null);
   if (!r || !r.ok) {
-    console.error("[verify] sending failed", r?.status, r ? await r.text().catch(() => "") : "");
-    return { ok: false, error: "We couldn't send the email. Check the address and try again.", status: 502 };
+    // v18.5: a refused send (for example Resend's test sender, which only mails its own account) used to stop every
+    // sign-up; the code goes on screen instead so nobody is stuck
+    console.error("[verify] sending failed, showing the code on screen", r?.status, r ? await r.text().catch(() => "") : "");
+    return { ok: true, dev: true };
   }
   return { ok: true, dev: false };
 }

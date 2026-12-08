@@ -19,6 +19,7 @@ export type QueueItem = {
   slug: string;
   status: string;
   reviewNote: string | null;
+  reviewFix?: string[];
   routes: Record<string, string | undefined>;
   owner: string;
   profile: Profile;
@@ -31,12 +32,14 @@ export type QueueItem = {
   live: boolean;
 };
 
+const FIXES: [string, string][] = [["logo", "Logo"], ["banner", "Banner"], ["building", "Building"], ["details", "Details"]];
 const LABEL: Record<string, string> = { pending: "Waiting for review", rejected: "Sent back", draft: "Draft", approved: "Approved" };
 
 function Item({ it, open }: { it: QueueItem; open: [number, number][] }) {
   const router = useRouter();
   const [cell, setCell] = useState(it.proposed ? it.proposed.join(",") : "");
   const [note, setNote] = useState("");
+  const [fix, setFix] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -48,6 +51,7 @@ function Item({ it, open }: { it: QueueItem; open: [number, number][] }) {
     setBusy(false);
     if (!res.ok) return setErr(data.error ?? "Something went wrong.");
     setNote("");
+    setFix([]);
     router.refresh();
   }
 
@@ -83,11 +87,23 @@ function Item({ it, open }: { it: QueueItem; open: [number, number][] }) {
             Approve
           </button>
         </div>
-        <div className={s.row}>
-          <input className={s.input} style={{ flex: "1 1 220px", width: "auto" }} placeholder="What should they change?" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
-          <button className={s.btn} disabled={busy || !note.trim()} onClick={() => act({ action: "sendBack", note })}>Send back</button>
+        {/* v18.3: tick exactly what to change; the member's wizard then shows only those parts */}
+        <div className={s.row} style={{ marginBottom: 8, gap: 6 }}>
+          <span className={s.note} style={{ margin: 0 }}>Ask them to change:</span>
+          {FIXES.map(([k, label]) => (
+            <button key={k} type="button" onClick={() => setFix((f) => (f.includes(k) ? f.filter((x) => x !== k) : [...f, k]))}
+              style={{ padding: "5px 11px", borderRadius: 999, border: 0, cursor: "pointer", font: "inherit", fontSize: 12.5, fontWeight: 700,
+                background: fix.includes(k) ? "#fee2e2" : "rgba(20,33,42,0.05)", color: fix.includes(k) ? "#b42318" : "#3a3a3c",
+                boxShadow: fix.includes(k) ? "0 0 0 1.5px #f87171" : "none" }}>
+              {fix.includes(k) ? "✓ " : ""}{label}
+            </button>
+          ))}
         </div>
-        {it.status === "rejected" && it.reviewNote && <p className={s.note}>Last note: {it.reviewNote}</p>}
+        <div className={s.row}>
+          <input className={s.input} style={{ flex: "1 1 220px", width: "auto" }} placeholder="What should they change? (optional if you ticked parts)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
+          <button className={s.btn} disabled={busy || (!note.trim() && !fix.length)} onClick={() => act({ action: "sendBack", note, fix })}>Send back</button>
+        </div>
+        {it.status === "rejected" && it.reviewNote && <p className={s.note}>Last note: {it.reviewNote}{it.reviewFix?.length ? ` (change: ${it.reviewFix.join(", ")})` : ""}</p>}
         {err && <p className={s.error}>{err}</p>}
       </div>
     </article>

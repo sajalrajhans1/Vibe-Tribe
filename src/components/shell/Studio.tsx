@@ -63,7 +63,19 @@ export default function Studio({ open, slug, tab, onClose }: { open: boolean; sl
     <Window open={open} onClose={onClose} label="Your project" active={t} nav={nav}
       onNav={(id) => (id.startsWith("p:") ? (setCur(id.slice(2)), setT("chat")) : setT(id))}
       head={<div className={u.sideHead}><img src={p?.logo ?? "/ui/app-3.webp"} alt="" /><div><b>{p?.name ?? "Your project"}</b><small>{d ? `Reputation ${d.stats.rep}` : "Owner"}</small></div></div>}
-      foot={cur && <button className={u.navItem} onClick={() => go({ kind: "browse", slug: cur })}><Icon name="eye" />View public page</button>}>
+      foot={<>
+        {cur && <button className={u.navItem} onClick={() => go({ kind: "browse", slug: cur })}><Icon name="eye" />View public page</button>}
+        {/* v18.3: one member, several projects */}
+        {me?.progress ? (
+          <a className={cx(u.navItem, u.navAdd)} href={`/dashboard?project=${me.progress.slug}`}>
+            <Icon name={me.progress.status === "pending" ? "clock" : "plus"} />
+            {me.progress.status === "pending" ? "Check status" : me.progress.sentBack ? "Changes needed" : "Continue new project"}
+            <small>{me.progress.name}</small>
+          </a>
+        ) : (
+          <a className={cx(u.navItem, u.navAdd)} href="/dashboard?new=1"><Icon name="plus" />Add another project</a>
+        )}
+      </>}>
       {!cur ? (
         <Empty img="/ui/app-11.webp" title="No project yet">List your company to get a building and a community.</Empty>
       ) : !d ? (
@@ -257,7 +269,7 @@ function PageEdit({ d, reload }: { d: Detail; reload: () => void }) {
   return (
     <>
       <Head title="Profile" sub="How your project looks in Browse Projects. Banner, about and links go live straight away."
-        right={<a className={cx(u.btn, u.btnLight)} href="/dashboard"><Icon name="edit" />Edit listing</a>} />
+        right={<a className={cx(u.btn, u.btnLight)} href={`/dashboard?project=${d.slug}`}><Icon name="edit" />Edit listing</a>} />
       <div className={u.scroll}>
         <div className={u.xBanner} style={{ backgroundImage: `url(${preview})` }} />
         <img className={u.heroLogo} src={d.profile.logo ?? "/ui/app-3.webp"} alt="" />

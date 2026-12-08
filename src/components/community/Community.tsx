@@ -10,6 +10,7 @@ import ClansWindow from "./ClansWindow";
 import FriendsWindow from "./FriendsWindow";
 import MeetingRoom from "./MeetingRoom";
 import g from "./game.module.css";
+import SignOut from "@/components/shell/SignOut";
 import c from "./community.module.css";
 
 export type View =
@@ -249,7 +250,7 @@ function MeWindow({ onClose }: { onClose: () => void }) {
         <button className={g.btn} onClick={save} disabled={busy}>Save</button>
         {me.listed ? <a className={`${g.btn} ${g.blue}`} href="/dashboard">My company</a> : <a className={`${g.btn} ${g.yellow}`} href="/join">List your company</a>}
         {me.admin && <a className={`${g.btn} ${g.blue}`} href="/admin">Back office</a>}
-        <button className={`${g.btn} ${g.red}`} onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); location.reload(); }}>Sign out</button>
+        <SignOut className={g.btn}>Sign out</SignOut>
       </div>
     </Window>
   );

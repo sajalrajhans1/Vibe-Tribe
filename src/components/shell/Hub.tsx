@@ -7,6 +7,8 @@ import { api, dmChannel, type Friend, type State } from "@/components/community/
 import ChatThread from "./Chat";
 import { Empty, Head, Icon, Seg, Spinner, Verified, Window, cx, fmtDate, plural, readFile, u } from "./kit";
 import { useShell } from "./Shell";
+import SignOut from "./SignOut";
+import { startTour } from "./Tour";
 
 type B = {
   id: string; name: string; avatar: string; banner: string; headline: string; bio: string; links: { label: string; url: string }[]; location: string;
@@ -47,7 +49,7 @@ export default function Hub({ open, tab, id, dm, onClose }: { open: boolean; tab
   return (
     <Window open={open} onClose={onClose} label="Community Hub" nav={nav} active={id ? "builders" : t} onNav={setTab}
       head={<div className={u.sideHead}><img src="/ui/app-4.webp" alt="" /><div><b>Community Hub</b><small>{me ? me.name : "Builders of Vibe Tribe"}</small></div></div>}
-      foot={me && <button className={u.navItem} onClick={signOut}><Icon name="logout" />Sign out</button>}>
+      foot={me && <SignOut className={u.navItem}><Icon name="logout" />Sign out</SignOut>}>
       <div key={`${t}:${id ?? ""}`} className={u.pane} style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
         {id ? <Builder id={id} friends={friends} onFriends={loadFriends} onBack={() => go({ kind: "hub", tab: "builders" })} />
           : !me && t !== "builders" ? <SignInFirst />
@@ -158,7 +160,6 @@ function Builder({ id, friends, onFriends, onBack }: { id: string; friends: Frie
             {d.me ? (
               <>
                 <button className={cx(u.btn, u.btnLight)} onClick={() => go({ kind: "hub", tab: "profile" })}><Icon name="edit" />Edit profile</button>
-                <button className={cx(u.btn, u.btnLight)} onClick={signOut}><Icon name="logout" />Sign out</button>
               </>
             ) : (
               <>
@@ -304,11 +305,11 @@ function Requests({ list, onChange }: { list: Friend[]; onChange: () => void }) 
   );
 }
 
-export function AvatarPicker({ value, onChange, upload }: { value: string; onChange: (v: string, preview: string) => void; upload?: boolean }) {
+export function AvatarPicker({ value, onChange, upload, cols }: { value: string; onChange: (v: string, preview: string) => void; upload?: boolean; cols?: number }) {
   const [err, setErr] = useState<string | null>(null);
   return (
     <>
-      <div className={u.pickGrid}>
+      <div className={u.pickGrid} style={cols ? { gridTemplateColumns: `repeat(${cols}, 1fr)` } : undefined}>
         {Array.from({ length: 16 }, (_, i) => `av-${i + 1}`).map((k) => (
           <button type="button" key={k} className={cx(u.pick, value === k && u.pickOn)} onClick={() => onChange(k, `/ui/${k}.webp`)} aria-label={`Picture ${k.slice(3)}`}><img src={`/ui/${k}.webp`} alt="" /></button>
         ))}
@@ -329,12 +330,6 @@ export function AvatarPicker({ value, onChange, upload }: { value: string; onCha
   );
 }
 
-/** v18: sign out from anywhere in the hub (a judge also leaves the judges' city) */
-async function signOut() {
-  await api("/api/auth/logout", {});
-  window.location.href = "/";
-}
-
 function YourProfile() {
   const { me, refresh, toast, open: go } = useShell();
   const [f, setF] = useState(() => ({ name: me?.name ?? "", headline: me?.headline ?? "", bio: me?.bio ?? "", location: me?.location ?? "", links: me?.links?.length ? me.links : [{ label: "", url: "" }] }));
@@ -345,13 +340,13 @@ function YourProfile() {
   if (!me) return null;
   return (
     <>
-      <Head title="Your Profile" sub="What other builders see. Make it yours." right={<div className={u.actions}><button className={cx(u.btn, u.btnLight)} onClick={() => go({ kind: "hub", tab: "builders", id: me.id })}><Icon name="eye" />View</button><button className={cx(u.btn, u.btnLight)} onClick={signOut}><Icon name="logout" />Sign out</button></div>} />
-      <div className={u.scroll} style={{ maxWidth: "52rem" }}>
+      <Head title="Your Profile" sub="What other builders see. Make it yours." right={<div className={u.actions}><button className={cx(u.btn, u.btnLight)} onClick={() => { go(null); setTimeout(startTour, 350); }}><Icon name="sparkle" />Take the tour</button><button className={cx(u.btn, u.btnLight)} onClick={() => go({ kind: "hub", tab: "builders", id: me.id })}><Icon name="eye" />View</button></div>} />
+      <div className={u.scroll}>
         <div className={u.xBanner} style={{ backgroundImage: `url(${banner?.p ?? me.banner})` }} />
         <img className={u.xPic} src={avatar?.p ?? me.avatar} alt="" />
         <div className={u.xName}>{f.name || me.name}<LevelPill level={me.level} name={me.levelName} /></div>
         <div className={u.groupTitle}>Picture</div>
-        <AvatarPicker value={avatar?.v ?? me.avatarRef} onChange={(v, p) => setAvatar({ v, p })} />
+        <AvatarPicker cols={9} value={avatar?.v ?? me.avatarRef} onChange={(v, p) => setAvatar({ v, p })} />
         <div className={u.groupTitle}>Banner</div>
         <div className={u.bannerPicks} style={{ gridTemplateColumns: "repeat(7, 1fr)" }}>
           {Array.from({ length: 6 }, (_, i) => `banner-${i + 1}`).map((k) => (

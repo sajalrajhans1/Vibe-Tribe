@@ -5,6 +5,9 @@ import { MOTION_HELP, MOTIONS } from "@/lib/types";
 import { userFromBearer, type User } from "@/lib/auth";
 import { brief, draftView, myRoom, ProfileInput, submitDraft, touchDraft } from "@/lib/drafts";
 import { HOW_TO_KEY, origin } from "@/lib/http";
+import { choosePresets } from "@/lib/choose";
+import { presetsForAgents } from "@/lib/presets";
+import { saveUpload } from "@/lib/social";
 
 const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -39,6 +42,21 @@ const TOOLS = [
     name: "upload_room_art",
     description: "Upload the room's building as a transparent PNG built on the template (512-4096 px a side, at most 8 MB, at least 25% transparent, clear corners and edges). Send png_base64 or an https url.",
     inputSchema: { type: "object", properties: { png_base64: str("The PNG file, base64-encoded"), url: str("An https URL of the PNG") } },
+  },
+  {
+    name: "get_presets",
+    description: "Ready-made buildings (each with a rooftop sign that shows the logo), logos and banners, with what each one suits. Use them when the member has no building art: pick what fits their answers.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "choose_presets",
+    description: "Save preset picks from get_presets on the member's draft: a building, a banner, and a logo only if the member has none of their own. Send any of them.",
+    inputSchema: { type: "object", properties: { building: str("A building id, e.g. tech"), banner: str("A banner id, e.g. banner-4"), logo: str("A logo id, e.g. logo-5 (only if the member has no logo)") } },
+  },
+  {
+    name: "upload_logo",
+    description: "Upload the member's own logo (PNG, JPG or WebP; a square works best). Send image_base64 (the file's bytes, base64, optionally as a data: URL) or an https url. It goes on the building's rooftop sign.",
+    inputSchema: { type: "object", properties: { image_base64: str("The image file, base64-encoded"), url: str("An https URL of the image") } },
   },
   {
     name: "post_update",
@@ -77,6 +95,31 @@ async function callTool(u: User, name: string, args: Record<string, unknown>, re
       } catch (e) {
         if (e instanceof ArtError) return text({ error: e.message }, true);
         throw e;
+      }
+    }
+    case "get_presets":
+      await touchDraft(u, "mcp");
+      return text(presetsForAgents());
+    case "choose_presets": {
+      const out = await choosePresets(u, "mcp", { building: args.building as string | undefined, logo: args.logo as string | undefined, banner: args.banner as string | undefined });
+      return "error" in out ? text({ error: out.error }, true) : text(out.view);
+    }
+    case "upload_logo": {
+      try {
+        let dataUrl = String(args.image_base64 ?? "");
+        if (!dataUrl && typeof args.url === "string" && args.url.startsWith("https://")) {
+          const res = await fetch(args.url, { signal: AbortSignal.timeout(10_000) });
+          if (!res.ok) return text({ error: "That link couldn't be downloaded." }, true);
+          const buf = Buffer.from(await res.arrayBuffer());
+          if (buf.length > 8_000_000) return text({ error: "The logo must be at most 8 MB." }, true);
+          dataUrl = `data:${res.headers.get("content-type") ?? "image/png"};base64,${buf.toString("base64")}`;
+        }
+        if (!dataUrl) return text({ error: "Send image_base64 or an https url." }, true);
+        if (!dataUrl.startsWith("data:")) dataUrl = `data:image/png;base64,${dataUrl}`;
+        const logo = await saveUpload(dataUrl, "logo");
+        return text({ logo, ...draftView(await touchDraft(u, "mcp", { profile: { logo } })) });
+      } catch (e) {
+        return text({ error: (e as Error).message || "That image couldn't be read." }, true);
       }
     }
     case "post_update": {

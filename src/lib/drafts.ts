@@ -3,9 +3,9 @@
 import { randomUUID } from "crypto";
 import { z } from "zod";
 import MANIFEST from "./art-manifest.json";
-import type { User } from "./auth";
+import { saveUser, type User } from "./auth";
 import { listRooms, openCells, roomById, saveRoom, uniqueSlug, isLot } from "./rooms";
-import { MOTION_HELP, MOTIONS, type DraftSource, type Profile, type Room, type RoomArt } from "./types";
+import { MOTION_HELP, MOTIONS, type DraftSource, type FixPart, type Profile, type Room, type RoomArt } from "./types";
 
 type Outcome = Promise<{ error: string } | { room: Room }>;
 
@@ -27,7 +27,7 @@ export const ProfileInput = z.object({
   contact: z.string().trim().max(200),
   accent: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, "a hex colour like #3ee08a"),
   // v14: a square logo image, shown on the rooftop sign of the starter building until the member sends their own art
-  logo: z.string().trim().max(300).refine((u) => !u || /^https:\/\//.test(u), "must start with https://"),
+  logo: z.string().trim().max(300).refine((u) => !u || /^https:\/\//.test(u) || /^\/api\/img\/[a-f0-9-]{36}-960$/.test(u) || /^\/ui\/logo-[1-8]\.webp$/.test(u), "must start with https://"),
   featured: z.array(z.object({ title: z.string().trim().min(1).max(80), description: z.string().trim().max(300), url: z.string().trim().max(300).optional() })).max(6),
   owner: z.string().trim().max(80),
   // v14: dated updates for the profile's Updates tab (brief p17), newest first
@@ -59,8 +59,40 @@ const blankProfile = (u: User): Profile => ({
   name: u.name, owner: u.name, tagline: "", story: "", category: "Builder", ctaLabel: "Visit", ctaUrl: "", accent: "#3ee08a",
 });
 
+/** The project the member is working on: the one they picked, else one not in the city yet, else their first. */
 export async function myRoom(u: User) {
-  return (await listRooms()).find((r) => r.ownerId === u.id) ?? null;
+  const mine = (await listRooms()).filter((r) => r.ownerId === u.id);
+  return mine.find((r) => r.id === u.activeRoom) ?? mine.find((r) => !r.live) ?? mine[0] ?? null;
+}
+/** Everything the member owns, newest first. */
+export async function myRooms(u: User) {
+  return (await listRooms()).filter((r) => r.ownerId === u.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+/** v18: "Add another project": a fresh draft (or the unfinished one, if there already is one) becomes the active project. */
+export async function startAnotherProject(u: User) {
+  const open = (await myRooms(u)).find((r) => !r.live);
+  let r = open;
+  if (!r) {
+    const now = new Date().toISOString();
+    r = {
+      id: randomUUID(), slug: await uniqueSlug(`${u.name} new`), ownerId: u.id, gx: null, gy: null, status: "draft",
+      live: null, draft: { profile: { ...blankProfile(u), name: "My new project" }, art: STARTER_ART, source: "web", submittedAt: "" },
+      reviewNote: null, routes: {}, revisions: [], votes: 0, createdAt: now, approvedAt: null,
+    } satisfies Room;
+    await saveRoom(r);
+  }
+  u.activeRoom = r.id;
+  await saveUser(u);
+  return r;
+}
+/** v18: work on one of your own projects (the wizard's "Make changes" for a project that's already live). */
+export async function pickProject(u: User, slugOrId: string) {
+  const r = (await myRooms(u)).find((x) => x.slug === slugOrId || x.id === slugOrId);
+  if (r && u.activeRoom !== r.id) {
+    u.activeRoom = r.id;
+    await saveUser(u);
+  }
+  return r ?? null;
 }
 
 /** Creates the member's room and private draft if missing, and records which route touched it. */
@@ -99,6 +131,7 @@ export async function submitDraft(u: User): Outcome {
   if (!r.draft.profile.tagline || !r.draft.profile.story) return { error: "Add at least a tagline and a story before submitting." };
   r.status = "pending";
   r.reviewNote = null;
+  r.reviewFix = [];
   r.draft.submittedAt = new Date().toISOString();
   await saveRoom(r);
   return { room: r };
@@ -124,16 +157,18 @@ export async function approve(roomId: string, cell?: [number, number]): Outcome 
   r.live = { profile: r.draft.profile, art: r.draft.art };
   r.status = "approved";
   r.reviewNote = null;
+  r.reviewFix = [];
   r.approvedAt = new Date().toISOString();
   await saveRoom(r);
   return { room: r };
 }
 
-export async function sendBack(roomId: string, note: string): Outcome {
+export async function sendBack(roomId: string, note: string, fix: FixPart[] = []): Outcome {
   const r = await roomById(roomId);
   if (!r) return { error: "Room not found" };
   r.status = "rejected";
-  r.reviewNote = note.trim().slice(0, 1000) || "Please revise and resubmit.";
+  r.reviewFix = [...new Set(fix)];
+  r.reviewNote = note.trim().slice(0, 1000) || "Please change the parts marked below and send it again.";
   await saveRoom(r);
   return { room: r };
 }
@@ -190,7 +225,7 @@ export function brief(origin: string, u: User, r: Room | null) {
 
 /** What the API, MCP and dashboard report about a member's room. */
 export const draftView = (r: Room) => ({
-  id: r.id, slug: r.slug, status: r.status, reviewNote: r.reviewNote, routes: r.routes ?? {},
+  id: r.id, slug: r.slug, status: r.status, reviewNote: r.reviewNote, reviewFix: r.reviewFix ?? [], routes: r.routes ?? {},
   draft: r.draft && { profile: r.draft.profile, art: r.draft.art.url, submittedAt: r.draft.submittedAt || null },
   live: !!r.live,
 });
